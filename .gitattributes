@@ -1,0 +1,2 @@
+# Fim de linha igual em qualquer computador; sem isto o Git do Windows troca e o formatador reclama de tudo.
+* text=auto eol=lf

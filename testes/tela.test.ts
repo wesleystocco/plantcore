@@ -7,8 +7,9 @@ import { gunzipSync, gzipSync } from 'node:zlib'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import { origem, tela } from '../server/tela.ts'
 
-const TEMA = 'document.documentElement.dataset.tema = "claro"'
-const PAGINA = `<!doctype html><html><head><script>${TEMA}</script><script type="module" src="/assets/index.js"></script></head></html>`
+const TEMA = 'const tema = "claro"\ndocument.documentElement.dataset.tema = tema'
+// Com o fim de linha do Windows, como fica o arquivo baixado pelo Git de lá. O navegador desfaz a troca antes de conferir a assinatura.
+const PAGINA = `<!doctype html><html><head><script>${TEMA.replaceAll('\n', '\r\n')}</script><script type="module" src="/assets/index.js"></script></head></html>`
 let pasta: string, app: ReturnType<typeof tela>
 const pedir = (caminho: string, cabecalhos: Record<string, string> = {}) => app.request(caminho, { headers: cabecalhos })
 

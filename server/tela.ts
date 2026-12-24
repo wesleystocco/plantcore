@@ -12,7 +12,8 @@ export const origem = (url: string) => (url.match(/^https?:\/\/[^/]+/)?.[0] ?? '
 export function tela(pasta = './dist') {
   const pagina = readFileSync(`${pasta}/index.html`, 'utf8')
   // O único trecho de código dentro da página é o que escolhe o tema antes de pintar; só ele é liberado, pela assinatura.
-  const trechos = [...pagina.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
+  // O navegador confere com fim de linha simples, mesmo que o arquivo tenha o do Windows.
+  const trechos = [...pagina.replace(/\r\n?/g, '\n').matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
     m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`,
   )
   const mapas = [process.env.VITE_SATELITE_URL || SATELITE_PADRAO, process.env.VITE_RELEVO_URL || RELEVO_PADRAO].map(origem)
