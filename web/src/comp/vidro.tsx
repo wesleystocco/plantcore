@@ -223,7 +223,7 @@ export function Curvas({ series, min, max, fmt, fmtX, marcas, altura = 210, agor
   const lidos = alvo === null ? [] : series.map((s) => ({ s, p: s.pontos.reduce((m, p) => (Math.abs(p.x - alvo) < Math.abs(m.x - alvo) ? p : m), s.pontos[0]) })).filter((l) => l.p && Math.abs(px(l.p.x) - px(alvo)) < 26)
   return (
     <div className="curvas" ref={ref}>
-      <svg width={W} height={altura} role="img" aria-label={rotulo} onPointerMove={mover} onPointerDown={mover} onPointerLeave={() => setAlvo(null)}>
+      <svg width={W} height={altura} viewBox={`0 0 ${W} ${altura}`} role="img" aria-label={rotulo} onPointerMove={mover} onPointerDown={mover} onPointerLeave={() => setAlvo(null)}>
         {niveis.map((v) => (
           <g key={v}>
             <line x1={E} x2={W - D} y1={py(v)} y2={py(v)} className="curva-grade" />

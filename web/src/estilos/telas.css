@@ -557,11 +557,49 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 24px;
 }
 .caderno-folha h1 {
-  font-size: 42px;
-  font-weight: 300;
-  letter-spacing: -0.03em;
+  font-size: 54px;
+  font-weight: 250;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+.caderno-resumo {
+  margin-top: 12px;
+  max-width: 52ch;
+  font-size: 17px;
+  color: var(--tinta-2);
+}
+.caderno-folha figure {
+  flex: none;
+  width: 190px;
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+.caderno-folha .desenho-fazenda {
+  max-height: 190px;
+}
+.caderno-folha .desenho-fazenda path {
+  stroke: #fff;
+  stroke-opacity: 1;
+}
+.caderno-folha .desenho-fazenda .marcada {
+  stroke: #15231a;
+  stroke-width: 5;
+}
+.caderno-folha section {
+  break-inside: avoid;
+}
+.caderno-folha dl.caderno-solo {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  margin-top: 14px;
+}
+.caderno-solo small {
+  display: block;
+  color: var(--tinta-2);
 }
 .caderno-folha h2 {
   font-size: 21px;
@@ -621,6 +659,13 @@
   .caderno-folha {
     padding: 22px;
   }
+  .caderno-folha > header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .caderno-folha h1 {
+    font-size: 38px;
+  }
   .caderno-folha dl {
     grid-template-columns: 1fr 1fr;
   }
@@ -662,6 +707,24 @@
   }
   .caderno-folha tr {
     break-inside: avoid;
+  }
+  .caderno-folha h1 {
+    font-size: 36px;
+  }
+  .caderno-folha figure {
+    width: 130px;
+  }
+  .caderno-folha footer {
+    margin-top: 64px;
+    break-inside: avoid;
+  }
+  .caderno-folha .curvas svg {
+    width: 100%;
+    height: auto;
+  }
+  .caderno-folha * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
   .caderno-barra,
   .topo,

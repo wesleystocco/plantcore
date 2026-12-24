@@ -4,10 +4,19 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { TIPOS_OPERACAO } from '../../../shared/esquemas.ts'
 import { diasEntre } from '../../../shared/regras.ts'
-import { Silhueta, Vazio } from '../comp/base.tsx'
+import { lerSolo } from '../../../shared/solo.ts'
+import { Foto, Vazio } from '../comp/base.tsx'
+import { DesenhoFazenda } from '../comp/desenho.tsx'
+import { nomeOcorrencia } from '../comp/ocorrencia.tsx'
 import { foiFeita } from '../comp/operacao.tsx'
+import { Curvas, fotoLavoura } from '../comp/vidro.tsx'
+import { ndviTxt } from '../comp/vigor.ts'
 import { useDados, useIndice } from '../dados.tsx'
-import { dataAno, n1, qtd } from '../formato.ts'
+import { data, dataAno, n0, n1, qtd } from '../formato.ts'
+
+const DIA = 86_400_000, GRAVIDADE = ['', 'leve', 'moderada', 'grave']
+
+const diaDoPlantio = (d: number) => (d === 0 ? 'no dia' : `${Math.abs(d)} ${d < 0 ? 'antes' : 'depois'}`)
 
 export default function Caderno() {
   const { id } = useParams(), { r, safra } = useDados(), ix = useIndice(), a = ix.area.get(id ?? ''), ciclos = ix.ciclos.get(id ?? '') ?? []
@@ -26,6 +35,10 @@ export default function Caderno() {
   const f = r.fazendas.find((x) => x.id === a.fazendaId)!, plantio = k.plantioReal ?? k.plantioPrevisto
   const ops = r.operacoes.filter((o) => o.cultivoId === k.id && foiFeita(o)).sort((x, y) => x.concluidaEm!.localeCompare(y.concluidaEm!))
   const cargas = r.cargas.filter((x) => x.cultivoId === k.id), chuva = r.chuvas.filter((x) => x.fazendaId === f.id && x.data >= plantio && x.data <= (k.colheitaFinal ?? ix.hoje)).reduce((s, x) => s + x.mm, 0)
+  const fim = k.colheitaFinal ?? ix.hoje, vigor = (ix.ndvi.get(a.id) ?? []).filter((v) => v.data >= plantio && v.data <= fim).map((v) => ({ x: Date.parse(v.data) / DIA, v: v.media })), dia = (x: number) => data(new Date(x * DIA).toISOString().slice(0, 10))
+  const ocorrencias = r.ocorrencias.filter((o) => o.areaId === a.id && o.em.slice(0, 10) >= plantio && o.em.slice(0, 10) <= fim).sort((x, y) => x.em.localeCompare(y.em))
+  const analise = r.solo.filter((s) => s.areaId === a.id && s.data <= fim).sort((x, y) => y.data.localeCompare(x.data))[0], solo = analise && lerSolo(analise, undefined, f.uf)
+  const areas = r.areas.filter((x) => x.fazendaId === f.id)
   const dados: [string, string][] = [
     ['Produtor', r.org.nome],
     ['Propriedade', [f.nome, f.municipio, f.uf].filter(Boolean).join(', ')],
@@ -39,6 +52,9 @@ export default function Caderno() {
   ]
   return (
     <div className="caderno">
+      <div className="cenario" aria-hidden>
+        <Foto nome={fotoLavoura(c.nome)} />
+      </div>
       <div className="caderno-barra">
         <Link className="bt claro" to={`/talhao/${a.id}`}>
           <ArrowLeft size={17} />
@@ -60,13 +76,25 @@ export default function Caderno() {
           </button>
         </div>
       </div>
-      <article className="caderno-folha">
+      <article className="caderno-folha" data-tema="claro">
         <header>
           <div>
             <p>Caderno de campo, safra {safra?.nome}</p>
             <h1>Talhão {a.nome}</h1>
+            <p className="caderno-resumo">
+              {c.nome} em {n1(k.areaHa)} ha,{' '}
+              {k.situacao === 'colhido'
+                ? `${n1(k.producaoKg / c.kgSaca / k.areaHa)} sacas por hectare`
+                : k.situacao === 'em_campo'
+                  ? `no dia ${diasEntre(plantio, ix.hoje)} de ${diasEntre(plantio, k.colheitaPrevista)}, com meta de ${n1(k.metaScHa)} sacas por hectare`
+                  : `com meta de ${n1(k.metaScHa)} sacas por hectare`}
+              .
+            </p>
           </div>
-          <Silhueta area={a} cor={c.cor} tam={84} />
+          <figure>
+            <DesenhoFazenda areas={areas} cor={(x) => (x.id === a.id ? c.cor : '#d9e1d6')} marcada={a.id} />
+            <figcaption>Posição na fazenda</figcaption>
+          </figure>
         </header>
         <dl>
           {dados.map(([t, d]) => (
@@ -76,6 +104,12 @@ export default function Caderno() {
             </div>
           ))}
         </dl>
+        {vigor.length > 2 && (
+          <section>
+            <h2>Vigor da lavoura por satélite</h2>
+            <Curvas series={[{ nome: 'NDVI', cor: c.cor, pontos: vigor, fundo: true }]} min={0} max={1} fmt={ndviTxt} fmtX={dia} marcas={[vigor[0].x, (vigor[0].x + vigor.at(-1)!.x) / 2, vigor.at(-1)!.x]} altura={170} rotulo={`Índice de vigor de ${a.nome} no ciclo`} />
+          </section>
+        )}
         <h2>Operações realizadas</h2>
         {ops.length ? (
           <table>
@@ -101,7 +135,7 @@ export default function Caderno() {
                       {!j && (
                         <>
                           <td rowSpan={n}>{dataAno(dia)}</td>
-                          <td rowSpan={n}>{diasEntre(plantio, dia.slice(0, 10))}</td>
+                          <td rowSpan={n}>{diaDoPlantio(diasEntre(plantio, dia.slice(0, 10)))}</td>
                           <td rowSpan={n}>
                             {o.titulo}
                             <small>{TIPOS_OPERACAO[o.tipo as keyof typeof TIPOS_OPERACAO]}</small>
@@ -145,6 +179,58 @@ export default function Caderno() {
               {cargas.length} cargas pesadas, {n1(k.producaoKg / 1000)} t após os descontos, {n1(k.producaoKg / c.kgSaca)} sacas de {c.kgSaca} kg, {n1(k.producaoKg / c.kgSaca / k.areaHa)} sacas por hectare.
             </p>
           </>
+        )}
+        {ocorrencias.length > 0 && (
+          <section>
+            <h2>Ocorrências e vistorias</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>O que foi visto</th>
+                  <th>Gravidade</th>
+                  <th>Situação</th>
+                  <th>Registrado por</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ocorrencias.map((o) => (
+                  <tr key={o.id}>
+                    <td>{dataAno(o.em.slice(0, 10))}</td>
+                    <td>
+                      {nomeOcorrencia(o)}
+                      {o.descricao && <small>{o.descricao}</small>}
+                    </td>
+                    <td>{GRAVIDADE[o.severidade]}</td>
+                    <td>{o.situacao}</td>
+                    <td>{o.usuario}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        )}
+        {solo && solo.leituras.length > 0 && (
+          <section>
+            <h2>Solo, análise de {dataAno(analise.data)}</h2>
+            <dl className="caderno-solo">
+              {analise.argila != null && (
+                <div>
+                  <dt>Argila</dt>
+                  <dd>{n0(analise.argila)}%</dd>
+                </div>
+              )}
+              {solo.leituras.map((x) => (
+                <div key={x.chave}>
+                  <dt>{x.nome}</dt>
+                  <dd>
+                    {n1(x.valor)} {x.un}
+                    <small>{x.classe}</small>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
         )}
         <footer>
           <div>Responsável pela propriedade</div>

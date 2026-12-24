@@ -1,10 +1,12 @@
 import { Download, Plus } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { type CSSProperties, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router'
+import { somarDias } from '../../../shared/regras.ts'
 import { csv, Faixa, Opcoes, Pilha, Secao, Selo, Silhueta, useDica, Vazio } from '../comp/base.tsx'
 import { useCustos } from '../comp/custos.ts'
 import { Formulario } from '../comp/formulario.tsx'
-import { corArea, custoDireto, type Indice, useAgir, useDados, useIndice } from '../dados.tsx'
+import { CartaoFoto, fotoCultura, Rosca } from '../comp/vidro.tsx'
+import { corArea, custoDireto, custoOperacoes, type Indice, useAgir, useDados, useIndice } from '../dados.tsx'
 import { data, dataAno, mes, n0, n1, plural, quando, reais, reaisCurto } from '../formato.ts'
 import type { Area, Cultivo, Cultura, Lancamento } from '../tipos.ts'
 
@@ -33,6 +35,7 @@ export default function Resultado() {
 
   const res = r.cultivos.map((k) => ({ k, x: ix.resultado(k) })), soma = (f: (l: (typeof res)[number]) => number) => res.reduce((s, l) => s + f(l), 0)
   const receita = soma((l) => l.x.receita), custo = soma((l) => l.x.custo), margem = receita - custo, gasto = r.cultivos.reduce((s, k) => s + custoDireto(k), 0), projetado = res.some((l) => l.x.projetado)
+  const partes = custos(r.cultivos), gerais = r.cultivos.reduce((s, k) => s + (r.rateioHa ?? 0) * k.areaHa, 0)
   const porCultura = r.culturas.flatMap((c) => {
     const l = res.filter((x) => x.k.culturaId === c.id), ha = l.reduce((s, x) => s + x.k.areaHa, 0)
     if (!ha) return []
@@ -59,92 +62,127 @@ export default function Resultado() {
         ]}
       />
       <div className="conteudo">
-        <Secao
-          titulo="Margem por talhão"
-          sub="Soma dos cultivos da safra, em reais por hectare."
-          acao={
-            <button className="bt claro" onClick={baixar}>
-              <Download size={16} />
-              Baixar planilha
-            </button>
-          }
-        >
-          <MargemTalhoes res={res} />
-        </Secao>
+        <div className="duas estica">
+          <Secao
+            titulo="Margem por talhão"
+            sub="Soma dos cultivos da safra, em reais por hectare."
+            acao={
+              <button className="bt claro" onClick={baixar}>
+                <Download size={16} />
+                Baixar planilha
+              </button>
+            }
+          >
+            <MargemTalhoes res={res} />
+          </Secao>
+          <Secao titulo="Para onde vai o dinheiro" sub={`${reais(gasto)} já lançados em operações e contas da lavoura.`}>
+            <div className="miolo encosta espalha para-onde">
+              <div>
+                <p className="de-cada">
+                  {margem >= 0 ? (
+                    <>
+                      De cada R$ 100 que entram, <b>{reais(receita ? (margem / receita) * 100 : 0)}</b> ficam na fazenda.
+                    </>
+                  ) : (
+                    <>
+                      De cada R$ 100 gastos, só <b>{reais((receita / custo) * 100)}</b> voltam.
+                    </>
+                  )}
+                </p>
+                <Pilha
+                  partes={[
+                    { nome: 'Já gasto na lavoura', v: gasto, cor: 'var(--terra)' },
+                    { nome: 'Ainda previsto no orçamento', v: Math.max(0, custo - gasto - gerais), cor: 'color-mix(in srgb, var(--terra) 46%, var(--cartao-2))' },
+                    { nome: 'Custos gerais da fazenda', v: gerais, cor: 'var(--tinta-3)' },
+                    { nome: 'Fica na fazenda', v: Math.max(0, margem), cor: 'var(--folha)' },
+                  ]}
+                  fmt={(v) => reaisCurto(v)}
+                />
+              </div>
+              {gasto > 0 && (
+                <div className="custo-roda estreita">
+                  <h3>O que já foi gasto na lavoura</h3>
+                  <Rosca partes={partes} fmt={(v) => reais(v)} traco={30} rotulo="O que já foi gasto na lavoura">
+                    <span className="rosca-meio">
+                      <b>{reaisCurto(gasto)}</b>
+                      <small>já gastos</small>
+                    </span>
+                  </Rosca>
+                  <ul className="legenda">
+                    {partes.map((p) => (
+                      <li key={p.nome}>
+                        <i className="ponto" style={{ background: p.cor }} />
+                        {p.nome}
+                        <span>{n0((p.v / gasto) * 100)}%</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </Secao>
+        </div>
 
-        <Secao titulo="Por cultura">
-          <div className="tab">
-            <table className="empilha">
-              <thead>
-                <tr>
-                  <th>Cultura</th>
-                  <th className="n">Área</th>
-                  <th className="n">Produtividade</th>
-                  <th className="n">Preço médio</th>
-                  <th className="n">Custo por hectare</th>
-                  <th className="n">Custo por saca</th>
-                  <th className="n">Empata com</th>
-                  <th className="n">Margem por hectare</th>
-                </tr>
-              </thead>
-              <tbody>
-                {porCultura.map(({ c, ha, sc, custo, margem, preco }) => (
-                  <tr key={c.id}>
-                    <td>
-                      <span className="linha">
-                        <i className="ponto" style={{ background: c.cor }} />
-                        <b>{c.nome}</b>
-                      </span>
-                    </td>
-                    <td data-r="Área" className="n">
-                      {n1(ha)} ha
-                    </td>
-                    <td data-r="Produtividade" className="n">
-                      {n1(sc / ha)} sc/ha
-                    </td>
-                    <td data-r="Preço médio" className="n">
-                      {preco ? `${reais(preco, 2)}/sc` : 'sem preço'}
-                    </td>
-                    <td data-r="Custo por hectare" className="n">
-                      {reais(custo / ha)}
-                    </td>
-                    <td data-r="Custo por saca" className="n">
-                      {sc ? reais(custo / sc, 2) : ''}
-                    </td>
-                    <td data-r="Empata com" className="n">
-                      {preco ? `${n1(custo / preco / ha)} sc/ha` : ''}
-                    </td>
-                    <td data-r="Margem por hectare" className="n">
-                      <b className={margem < 0 ? 'neg' : 'pos'}>{reais(margem / ha)}</b>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Secao>
+        <div className="ganhos">
+          {porCultura.map((x) => (
+            <Ganho key={x.c.id} {...x} projetado={res.some((l) => l.k.culturaId === x.c.id && l.x.projetado)} />
+          ))}
+        </div>
 
         <div className="duas iguais">
           <Simulador res={res} culturas={porCultura.map((x) => x.c)} />
-          <Secao titulo="Para onde foi o dinheiro" sub={`${reais(gasto)} já lançados em operações e contas da lavoura.`}>
-            {gasto > 0 ? (
-              <div className="folha pilha-v">
-                <Pilha partes={custos(r.cultivos)} fmt={(v) => reais(v)} />
-                {!!r.rateioHa && (
-                  <p className="fraco">
-                    Além disso, {reais(r.rateioHa, 2)} por hectare de custos gerais são divididos entre todos os cultivos.
-                  </p>
-                )}
-              </div>
-            ) : (
-              <Vazio titulo="Nenhum gasto lançado">Os custos entram quando as operações são concluídas.</Vazio>
-            )}
-          </Secao>
+          <Orcado ks={r.cultivos} />
         </div>
-        <Orcado ks={r.cultivos} />
         {contas}
       </div>
     </>
+  )
+}
+
+/** Quanto a cultura deixa por hectare e a folga até o ponto em que ela só se paga. */
+function Ganho({ c, ha, sc, custo, margem, preco, projetado }: { c: Cultura; ha: number; sc: number; custo: number; margem: number; preco: number; projetado: boolean }) {
+  const colhe = sc / ha, empata = preco ? custo / preco / ha : 0, topo = Math.max(colhe, empata) * 1.16 || 1, folga = colhe - empata
+  return (
+    <CartaoFoto foto={fotoCultura(c.nome)} className="ganho">
+      <div className="entre">
+        <b>{c.nome}</b>
+        <span>{n1(ha)} ha</span>
+      </div>
+      <div className="ganho-dados">
+        <p className="numero-grande">
+          {reais(margem / ha)}
+          <small>/ha</small>
+        </p>
+        <p>{projetado ? 'de margem projetada' : 'de margem'}</p>
+        {empata > 0 && (
+          <>
+            <div className="empate" role="img" aria-label={`${projetado ? 'Deve colher' : 'Colheu'} ${n1(colhe)} sacas por hectare e empata com ${n1(empata)}`}>
+              <i style={{ width: `${(colhe / topo) * 100}%` }} className={folga < 0 ? 'ruim' : ''} />
+              <u style={{ left: `${(empata / topo) * 100}%` }} />
+            </div>
+            <p>{folga >= 0 ? `Pode perder ${n1(folga)} sc/ha antes de dar prejuízo` : `Faltam ${n1(-folga)} sc/ha para empatar`}</p>
+          </>
+        )}
+        <dl>
+          <div>
+            <dt>{projetado ? 'Deve colher' : 'Colheu'}</dt>
+            <dd>{n1(colhe)} sc/ha</dd>
+          </div>
+          <div>
+            <dt>Empata com</dt>
+            <dd>{empata ? `${n1(empata)} sc/ha` : 'sem preço'}</dd>
+          </div>
+          <div>
+            <dt>Preço médio</dt>
+            <dd>{preco ? reais(preco, 2) : 'sem preço'}</dd>
+          </div>
+          <div>
+            <dt>Custo da saca</dt>
+            <dd>{sc ? reais(custo / sc, 2) : 'sem produção'}</dd>
+          </div>
+        </dl>
+      </div>
+    </CartaoFoto>
   )
 }
 
@@ -226,6 +264,14 @@ function Simulador({ res, culturas }: { res: Linha[]; culturas: Cultura[] }) {
             <span className="cresce">Nesta produtividade, empata com</span>
             <b>{reais(base.custo / (sc * base.ha), 2)}/sc</b>
           </li>
+          <li>
+            <span className="cresce">Cada R$ 1 a mais na saca vale</span>
+            <b>{reaisCurto(sc * base.ha)}</b>
+          </li>
+          <li>
+            <span className="cresce">Cada saca a mais por hectare vale</span>
+            <b>{reaisCurto(preco * base.ha)}</b>
+          </li>
         </ul>
         {atual && (
           <div>
@@ -240,13 +286,13 @@ function Simulador({ res, culturas }: { res: Linha[]; culturas: Cultura[] }) {
 }
 
 function Orcado({ ks }: { ks: Cultivo[] }) {
-  const { r } = useDados(), ix = useIndice(), linhas = ks.filter((k) => k.orcamentoHa && k.situacao !== 'planejado').map((k) => ({ k, gasto: custoDireto(k) / k.areaHa, orcado: k.orcamentoHa! })).sort((a, b) => b.gasto / b.orcado - a.gasto / a.orcado)
+  const ix = useIndice(), [todos, setTodos] = useState(false), linhas = ks.filter((k) => k.orcamentoHa && k.situacao !== 'planejado').map((k) => ({ k, gasto: custoOperacoes(k) / k.areaHa, orcado: k.orcamentoHa! })).sort((a, b) => b.gasto / b.orcado - a.gasto / a.orcado)
   if (!linhas.length) return null
   const max = Math.max(...linhas.map((l) => Math.max(l.gasto, l.orcado))) * 1.02
   return (
-    <Secao titulo="Orçado e gasto" sub={`Reais por hectare em cada cultivo já plantado${r.rateioHa ? ', sem os custos gerais' : ''}. O traço marca o orçamento.`}>
+    <Secao titulo="Orçado e gasto" sub="Custo das operações por hectare. O traço marca o orçamento.">
       <ul className="lista produtividade">
-        {linhas.map(({ k, gasto, orcado }) => {
+        {(todos ? linhas : linhas.slice(0, 7)).map(({ k, gasto, orcado }) => {
           const a = ix.area.get(k.areaId), c = ix.cultura.get(k.culturaId)!, passou = gasto / orcado - 1
           return (
             <li key={k.id}>
@@ -268,6 +314,11 @@ function Orcado({ ks }: { ks: Cultivo[] }) {
           )
         })}
       </ul>
+      {!todos && linhas.length > 7 && (
+        <button className="bt claro mais-itens" onClick={() => setTodos(true)}>
+          Mostrar mais {linhas.length - 7}
+        </button>
+      )}
     </Secao>
   )
 }
@@ -275,7 +326,7 @@ function Orcado({ ks }: { ks: Cultivo[] }) {
 // ───────────── Contas ─────────────
 const CATEGORIAS_CONTA = ['Insumos', 'Combustível', 'Manutenção', 'Mão de obra', 'Arrendamento', 'Energia', 'Frete', 'Seguro', 'Impostos e taxas', 'Financiamento', 'Venda de grãos', 'Outros']
 function Contas() {
-  const { r } = useDados(), ix = useIndice(), { agir, ocupado } = useAgir(), [ver, setVer] = useState<'pagar' | 'receber' | 'baixadas'>('pagar'), [form, setForm] = useState<{ l?: Lancamento } | null>(null), [mostrar, setMostrar] = useState(15)
+  const { r } = useDados(), ix = useIndice(), { agir, ocupado } = useAgir(), [ver, setVer] = useState<'pagar' | 'receber' | 'baixadas'>('pagar'), [form, setForm] = useState<{ l?: Lancamento } | null>(null), [mostrar, setMostrar] = useState(8)
   const abertas = r.lancamentos.filter((l) => !l.pagoEm), l = ver === 'baixadas' ? r.lancamentos.filter((x) => x.pagoEm).sort((a, b) => b.pagoEm!.localeCompare(a.pagoEm!)) : abertas.filter((x) => x.tipo === ver)
   const soma = (x: Lancamento[]) => x.reduce((s, y) => s + y.valor, 0)
   const baixar = () => csv('contas', [['Tipo', 'Descrição', 'Categoria', 'Valor (R$)', 'Vencimento', 'Baixa'], ...r.lancamentos.map((x) => [x.tipo === 'pagar' ? 'A pagar' : 'A receber', x.descricao, x.categoria, x.valor, x.vencimento, x.pagoEm])])
@@ -300,8 +351,8 @@ function Contas() {
         }
       >
         <Caixa abertas={abertas} />
-        <div className="separa separa-baixo">
-          <Opcoes rotulo="Contas" valor={ver} mudar={(v) => { setVer(v); setMostrar(15) }} itens={[['pagar', 'A pagar'], ['receber', 'A receber'], ['baixadas', 'Já baixadas']]} />
+        <div className="filtro-contas">
+          <Opcoes rotulo="Contas" valor={ver} mudar={(v) => { setVer(v); setMostrar(8) }} itens={[['pagar', 'A pagar'], ['receber', 'A receber'], ['baixadas', 'Já baixadas']]} />
         </div>
         {l.length ? (
           <>
@@ -340,39 +391,76 @@ function Contas() {
 
 /** Quanto entra e sai por mês, com o saldo somando mês a mês. */
 function Caixa({ abertas }: { abertas: Lancamento[] }) {
-  const ix = useIndice(), grupos = new Map<string, { entra: number; sai: number }>()
+  const ix = useIndice(), dica = useDica(), grupos = new Map<string, { entra: number; sai: number }>()
   for (const l of abertas) {
     const k = l.vencimento < ix.hoje ? 'vencidas' : l.vencimento.slice(0, 7), g = grupos.get(k) ?? { entra: 0, sai: 0 }
     grupos.set(k, l.tipo === 'pagar' ? { ...g, sai: g.sai + l.valor } : { ...g, entra: g.entra + l.valor })
   }
-  const meses = [...grupos].sort(([a], [b]) => (a === 'vencidas' ? -1 : b === 'vencidas' ? 1 : a.localeCompare(b))).slice(0, 8)
-  if (meses.length < 2) return null
+  if (grupos.size < 2) return null
+  // Mês sem conta também aparece, senão o eixo do tempo engana.
+  const comConta = [...grupos.keys()].filter((k) => k !== 'vencidas').sort(), eixo = grupos.has('vencidas') ? ['vencidas'] : []
+  for (let d = new Date(`${comConta[0]}-15T12:00:00Z`); eixo.length < 10 && d.toISOString().slice(0, 7) <= (comConta.at(-1) ?? ''); d.setUTCMonth(d.getUTCMonth() + 1)) eixo.push(d.toISOString().slice(0, 7))
+  const meses = eixo.map((k) => [k, grupos.get(k) ?? { entra: 0, sai: 0 }] as const)
+  // A mesma escala para cima e para baixo: a altura das colunas pode ser comparada.
+  const cima = Math.max(...meses.map(([, g]) => g.entra)), baixo = Math.max(...meses.map(([, g]) => g.sai)), total = cima + baixo || 1
+  const em30 = somarDias(ix.hoje, 30), soma = (f: (l: Lancamento) => boolean) => abertas.filter(f).reduce((s, l) => s + l.valor, 0), vencidas = abertas.filter((l) => l.vencimento < ix.hoje)
+  const recebe = soma((l) => l.tipo === 'receber' && l.vencimento >= ix.hoje && l.vencimento <= em30), paga = soma((l) => l.tipo === 'pagar' && l.vencimento >= ix.hoje && l.vencimento <= em30)
   let acumulado = 0
   return (
-    <div className="tab">
-      <table>
-        <thead>
-          <tr>
-            <th>Vencimento</th>
-            <th className="n">A receber</th>
-            <th className="n">A pagar</th>
-            <th className="n">Saldo somado</th>
-          </tr>
-        </thead>
-        <tbody>
+    <div className="caixa">
+      <div>
+        <div className="caixa-meses" style={{ '--cima': `${Math.max(0.12, cima / total)}fr`, '--baixo': `${Math.max(0.12, baixo / total)}fr` } as CSSProperties}>
           {meses.map(([k, g]) => {
             acumulado += g.entra - g.sai
+            const nome = k === 'vencidas' ? 'vencidas' : mes(`${k}-15`) + (k.endsWith('-01') ? ` ${k.slice(2, 4)}` : '')
             return (
-              <tr key={k}>
-                <td>{k === 'vencidas' ? <Selo tipo="ruim">já vencidas</Selo> : `${mes(`${k}-15`)} ${k.slice(0, 4)}`}</td>
-                <td className="n">{g.entra ? reais(g.entra) : ''}</td>
-                <td className="n">{g.sai ? reais(g.sai) : ''}</td>
-                <td className={`n ${acumulado < 0 ? 'neg' : 'pos'}`}>{reais(acumulado)}</td>
-              </tr>
+              <div key={k} {...dica(`${k === 'vencidas' ? 'Já vencidas' : `${mes(`${k}-15`)} de ${k.slice(0, 4)}`}\nA receber: ${reais(g.entra)}\nA pagar: ${reais(g.sai)}\nSaldo somado: ${reais(acumulado)}`)}>
+                <span>
+                  {g.entra > 0 && <em>{reaisCurto(g.entra)}</em>}
+                  <i style={{ '--p': cima ? g.entra / cima : 0 } as CSSProperties} />
+                </span>
+                <span>
+                  <i style={{ '--p': baixo ? g.sai / baixo : 0 } as CSSProperties} />
+                  {g.sai > 0 && <em>{reaisCurto(g.sai)}</em>}
+                </span>
+                <b>{nome}</b>
+                <small className={acumulado < 0 ? 'neg' : 'pos'}>{reaisCurto(acumulado)}</small>
+              </div>
             )
           })}
-        </tbody>
-      </table>
+        </div>
+        <ul className="legenda legenda-linha">
+          <li>
+            <i className="ponto" style={{ background: 'var(--folha)' }} />
+            <span>a receber</span>
+          </li>
+          <li>
+            <i className="ponto" style={{ background: 'var(--terra)' }} />
+            <span>a pagar</span>
+          </li>
+          <li>
+            <span>Embaixo do mês, o saldo somado até ali.</span>
+          </li>
+        </ul>
+      </div>
+      <dl className="caixa-resumo">
+        <div>
+          <dt>A receber em 30 dias</dt>
+          <dd>{reaisCurto(recebe)}</dd>
+        </div>
+        <div>
+          <dt>A pagar em 30 dias</dt>
+          <dd>{reaisCurto(paga)}</dd>
+        </div>
+        <div>
+          <dt>{paga > recebe ? 'Falta nos próximos 30 dias' : 'Sobra nos próximos 30 dias'}</dt>
+          <dd className={paga > recebe ? 'neg' : 'pos'}>{reaisCurto(Math.abs(recebe - paga))}</dd>
+        </div>
+        <div>
+          <dt>Já vencidas</dt>
+          <dd className={vencidas.length ? 'neg' : ''}>{vencidas.length ? `${plural(vencidas.length, 'conta', 'contas')}, ${reaisCurto(vencidas.reduce((s, l) => s + l.valor, 0))}` : 'nenhuma'}</dd>
+        </div>
+      </dl>
     </div>
   )
 }

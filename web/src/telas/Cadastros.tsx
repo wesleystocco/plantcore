@@ -1,13 +1,17 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Download, Plus } from 'lucide-react'
+import { Download, FileText, KeyRound, Plus, Trash2 } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
-import { NOMES_ACAO, NOMES_PAPEL } from '../../../shared/esquemas.ts'
+import { Link, useNavigate } from 'react-router'
+import { NOMES_ACAO, NOMES_PAPEL, TIPOS_AREA } from '../../../shared/esquemas.ts'
 import { type Papel, PAPEIS } from '../../../shared/regras.ts'
-import { Faixa, Gaveta, Secao, Selo, Vazio } from '../comp/base.tsx'
+import { Faixa, Gaveta, Pilha, Secao, Selo, Vazio } from '../comp/base.tsx'
 import { FormFazenda, FormSafra } from '../comp/cadastro.tsx'
+import { DesenhoFazenda } from '../comp/desenho.tsx'
 import { Formulario } from '../comp/formulario.tsx'
-import { api, limparAparelho, useDados } from '../dados.tsx'
-import { data, n0, n1, quando, reais } from '../formato.ts'
+import { foiFeita } from '../comp/operacao.tsx'
+import { CartaoFoto, fotoCultura } from '../comp/vidro.tsx'
+import { api, COR_TIPO, corArea, limparAparelho, useDados, useIndice } from '../dados.tsx'
+import { dataAno, n0, n1, plural, quando, reais } from '../formato.ts'
 import type { Cultura, Retrato } from '../tipos.ts'
 
 type Pessoa = Retrato['equipe'][number]
@@ -23,146 +27,174 @@ const PAPEL_FAZ: Record<Papel, string> = {
 }
 
 export default function Cadastros() {
-  const { r, pode } = useDados(), [abrir, setAbrir] = useState<Abrir>(null), fechar = () => setAbrir(null)
-  const mapa = (id: string) => r.areas.filter((a) => a.fazendaId === id).reduce((s, a) => s + a.areaHa, 0), dono = r.usuario.papel === 'proprietario'
+  const { r, pode } = useDados(), ix = useIndice(), ir = useNavigate(), [abrir, setAbrir] = useState<Abrir>(null), fechar = () => setAbrir(null)
+  const dono = r.usuario.papel === 'proprietario', ativos = r.equipe.filter((p) => p.ativo).length, total = r.areas.reduce((s, a) => s + a.areaHa, 0)
   const botao = (texto: string, abre: Abrir) => (
     <button className="bt claro" onClick={() => setAbrir(abre)}>
       <Plus size={16} />
       {texto}
     </button>
   )
+  const editaCultura = (pode('planejar') || pode('financeiro')) && r.veValores
   return (
     <>
-      <Faixa foto="talhao" foco="center 70%" titulo="Cadastros e equipe" sub={r.org.nome} />
+      <Faixa
+        foto="cadastros"
+        foco="center 60%"
+        titulo="Cadastros e equipe"
+        sub={r.org.nome}
+        numeros={[
+          [<>{n1(total)}<small>ha</small></>, 'desenhados no mapa'],
+          [n0(ix.talhoes.length), ix.talhoes.length === 1 ? 'talhão' : 'talhões'],
+          [n0(r.culturas.length), r.culturas.length === 1 ? 'cultura' : 'culturas'],
+          ...(pode('equipe') ? [[n0(ativos), ativos === 1 ? 'pessoa com acesso' : 'pessoas com acesso'] as [string, string]] : []),
+        ]}
+      />
       <div className="conteudo">
-        <div className="duas iguais">
-          <div>
-            <Secao titulo="Fazendas" acao={pode('areas') && botao('Cadastrar fazenda', { que: 'fazenda' })}>
-              {r.fazendas.length ? (
-                <ul className="lista">
-                  {r.fazendas.map((f) => {
-                    const m = mapa(f.id), dif = f.areaDocumentoHa ? m - f.areaDocumentoHa : 0
-                    return (
-                      <li key={f.id}>
-                        <div className="cresce">
-                          <b>{f.nome}</b>
-                          <div className="fraco">{[f.municipio, f.uf].filter(Boolean).join(', ') || 'Sem município'}</div>
-                          <div className="fraco">
-                            {n1(m)} ha no mapa{f.areaDocumentoHa ? `, ${n1(f.areaDocumentoHa)} ha no documento` : ''}
-                            {f.areaDocumentoHa && Math.abs(dif) / f.areaDocumentoHa > 0.02 && ` (${dif > 0 ? 'sobram' : 'faltam'} ${n1(Math.abs(dif))} ha)`}
-                          </div>
-                          {(f.car || f.matriculas) && <div className="fraco quebra-texto">{[f.car && `CAR ${f.car}`, f.matriculas && `matrícula ${f.matriculas}`].filter(Boolean).join(', ')}</div>}
-                        </div>
-                        {pode('areas') && (
-                          <button className="bt claro p" onClick={() => setAbrir({ que: 'fazenda', x: f })}>
-                            Editar
-                          </button>
-                        )}
-                      </li>
-                    )
-                  })}
-                </ul>
-              ) : (
-                <Vazio titulo="Nenhuma fazenda cadastrada" />
-              )}
-            </Secao>
+        <Secao titulo="Fazendas" sub="O desenho mostra cada área no lugar certo. Toque em um talhão para abrir." acao={pode('areas') && botao('Cadastrar fazenda', { que: 'fazenda' })}>
+          {r.fazendas.length ? (
+            r.fazendas.map((f) => <FichaFazenda key={f.id} f={f} editar={pode('areas') ? () => setAbrir({ que: 'fazenda', x: f }) : undefined} abrir={(id) => ir(`/talhao/${id}`)} />)
+          ) : (
+            <Vazio titulo="Nenhuma fazenda cadastrada">Comece pelo nome e pelo município. Depois desenhe os talhões no mapa ou importe o arquivo do CAR.</Vazio>
+          )}
+        </Secao>
 
-            <Secao titulo="Culturas" sub="O peso da saca e o padrão de umidade valem na balança. O preço vale enquanto não há contrato." acao={pode('planejar') && botao('Cadastrar cultura', { que: 'cultura' })}>
-              <ul className="lista">
-                {r.culturas.map((c) => (
-                  <li key={c.id}>
-                    <i className="ponto" style={{ background: c.cor }} />
-                    <div className="cresce">
-                      <b>{c.nome}</b>
-                      <div className="fraco">
-                        Saca de {n0(c.kgSaca)} kg, {n1(c.umidadePadrao)} % de umidade
-                        {c.precoRef ? `, ${reais(c.precoRef, 2)}` : ''}
+        {pode('equipe') && (
+          <Secao solta titulo="Equipe" sub="Cada pessoa entra com o próprio e-mail e vê só o que o perfil permite." acao={botao('Adicionar pessoa', { que: 'pessoa' })}>
+            <ul className="pessoas">
+              {r.equipe.map((p) => {
+                const feitas = r.operacoes.filter((o) => o.operadorId === p.id && foiFeita(o)), ha = feitas.reduce((s, o) => s + (o.areaFeitaHa ?? 0), 0)
+                return (
+                  <li key={p.id} className="pessoa" data-inativo={!p.ativo || undefined}>
+                    <div className="linha">
+                      <span className="iniciais" aria-hidden>
+                        {p.nome.split(' ').filter((x) => x[0] === x[0].toUpperCase()).slice(0, 2).map((x) => x[0]).join('')}
+                      </span>
+                      <div className="cresce">
+                        <b>{p.nome}</b>
+                        <span>{NOMES_PAPEL[p.papel]}</span>
                       </div>
+                      {!p.ativo && <Selo>sem acesso</Selo>}
                     </div>
-                    {(pode('planejar') || pode('financeiro')) && r.veValores && (
-                      <button className="bt claro p" onClick={() => setAbrir({ que: 'cultura', x: c })}>
+                    <p>{PAPEL_FAZ[p.papel]}</p>
+                    <div className="entre">
+                      <small>{feitas.length ? `${plural(feitas.length, 'operação', 'operações')}, ${n0(ha)} ha` : p.email}</small>
+                      <button className="bt claro p" onClick={() => setAbrir({ que: 'pessoa', x: p })}>
                         Editar
                       </button>
-                    )}
+                    </div>
                   </li>
-                ))}
-              </ul>
-            </Secao>
+                )
+              })}
+              <li>
+                <button className="pessoa nova" onClick={() => setAbrir({ que: 'pessoa' })}>
+                  <span className="iniciais">
+                    <Plus size={20} />
+                  </span>
+                  Adicionar pessoa
+                  <small>Operador, agrônomo, almoxarife, financeiro ou gerente</small>
+                </button>
+              </li>
+            </ul>
+          </Secao>
+        )}
 
-            <Secao titulo="Safras" acao={pode('planejar') && botao('Criar safra', { que: 'safra' })}>
-              {r.safras.length ? (
-                <ul className="lista">
-                  {r.safras.map((s) => (
+        <Secao solta titulo="Culturas" sub="O peso da saca e a umidade padrão valem na balança. O preço vale enquanto não há contrato." acao={pode('planejar') && botao('Cadastrar cultura', { que: 'cultura' })}>
+          <div className="grade-culturas">
+            {r.culturas.map((c) => {
+              const ha = r.cultivos.filter((k) => k.culturaId === c.id).reduce((s, k) => s + k.areaHa, 0)
+              return (
+                <CartaoFoto key={c.id} foto={fotoCultura(c.nome)} tocar={editaCultura ? () => setAbrir({ que: 'cultura', x: c }) : undefined} rotulo={editaCultura ? `Editar ${c.nome.toLowerCase()}` : undefined}>
+                  <span className="cultura-nome">
+                    <i className="ponto" style={{ background: c.cor }} />
+                    {c.nome}
+                  </span>
+                  <span className="cultura-pe">
+                    <b>{c.precoRef ? `${reais(c.precoRef, 2)}/sc` : 'sem preço'}</b>
+                    <span>
+                      saca de {n0(c.kgSaca)} kg, {n1(c.umidadePadrao)}% de umidade
+                    </span>
+                    <span>{ha ? `${n0(ha)} ha nesta safra` : 'fora desta safra'}</span>
+                  </span>
+                </CartaoFoto>
+              )
+            })}
+          </div>
+        </Secao>
+
+        <div className="duas iguais">
+          <Secao titulo="Safras" acao={pode('planejar') && botao('Criar safra', { que: 'safra' })}>
+            {r.safras.length ? (
+              <ul className="lista">
+                {r.safras.map((s) => {
+                  const h = r.historico.filter((x) => x.safra === s.nome), kg = h.reduce((t, x) => t + x.producaoKg, 0), atual = s.id === r.safraId
+                  return (
                     <li key={s.id}>
                       <div className="cresce">
-                        <b>{s.nome}</b>
+                        <b>{s.nome}</b> {atual && <Selo tipo="bom">aberta</Selo>}
                         <div className="fraco">
-                          {data(s.inicio)} de {s.inicio.slice(0, 4)} a {data(s.fim)} de {s.fim.slice(0, 4)}
+                          {dataAno(s.inicio)} a {dataAno(s.fim)}
                         </div>
                       </div>
+                      {h.length > 0 && (
+                        <div className="fraco direita">
+                          {plural(h.length, 'cultivo', 'cultivos')}
+                          <div>{kg ? `${n0(kg / 1000)} t colhidas` : `${n0(h.reduce((t, x) => t + x.areaHa, 0))} ha`}</div>
+                        </div>
+                      )}
                       {pode('planejar') && (
                         <button className="bt claro p" onClick={() => setAbrir({ que: 'safra', x: s })}>
                           Editar
                         </button>
                       )}
                     </li>
-                  ))}
-                </ul>
-              ) : (
-                <Vazio titulo="Nenhuma safra criada" />
-              )}
-            </Secao>
-          </div>
-
-          <div>
-            {pode('equipe') && (
-              <Secao titulo="Equipe" sub="Cada pessoa entra com o próprio e-mail e vê só o que o perfil permite." acao={botao('Adicionar pessoa', { que: 'pessoa' })}>
-                <ul className="lista">
-                  {r.equipe.map((p) => (
-                    <li key={p.id} data-inativo={!p.ativo || undefined}>
-                      <div className="cresce">
-                        <b>{p.nome}</b> {!p.ativo && <Selo>sem acesso</Selo>}
-                        <div className="fraco">{NOMES_PAPEL[p.papel]}</div>
-                        <div className="fraco quebra-texto">{p.email}</div>
-                      </div>
-                      <button className="bt claro p" onClick={() => setAbrir({ que: 'pessoa', x: p })}>
-                        Editar
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </Secao>
-            )}
-            <Secao titulo="Seu acesso">
-              <ul className="lista">
-                <li>
-                  <div className="cresce">
-                    <b>{r.usuario.nome}</b>
-                    <div className="fraco">{NOMES_PAPEL[r.usuario.papel]}</div>
-                    <div className="fraco quebra-texto">{r.usuario.email}</div>
-                  </div>
-                  <button className="bt claro p" onClick={() => setAbrir({ que: 'senha' })}>
-                    Trocar senha
-                  </button>
-                </li>
+                  )
+                })}
               </ul>
-            </Secao>
-            {pode('equipe') && <Atividades />}
-            {dono && (
-              <Secao titulo="Seus dados" sub="Tudo o que foi registrado é da fazenda. Baixe quando quiser, em formato aberto.">
-                <div className="folha linha quebra">
-                  <a className="bt claro" href="/api/exportar" download>
-                    <Download size={16} />
-                    Baixar todos os dados
-                  </a>
-                  <button className="bt perigo" onClick={() => setAbrir({ que: 'excluir' })}>
-                    Excluir conta
-                  </button>
-                </div>
-              </Secao>
+            ) : (
+              <Vazio titulo="Nenhuma safra criada" />
             )}
-          </div>
+          </Secao>
+          <Secao titulo="Seu acesso e seus dados" sub={`${r.usuario.nome}, ${NOMES_PAPEL[r.usuario.papel].toLowerCase()}`}>
+            <ul className="lista">
+              <li>
+                <KeyRound size={20} strokeWidth={1.6} aria-hidden />
+                <div className="cresce">
+                  <b>Senha</b>
+                  <div className="fraco quebra-texto">{r.usuario.email}</div>
+                </div>
+                <button className="bt claro p" onClick={() => setAbrir({ que: 'senha' })}>
+                  Trocar senha
+                </button>
+              </li>
+              {dono && (
+                <>
+                  <li>
+                    <Download size={20} strokeWidth={1.6} aria-hidden />
+                    <div className="cresce">
+                      <b>Tudo o que foi registrado é da fazenda</b>
+                      <div className="fraco">Baixe quando quiser, em formato aberto.</div>
+                    </div>
+                    <a className="bt claro p" href="/api/exportar" download>
+                      Baixar dados
+                    </a>
+                  </li>
+                  <li>
+                    <Trash2 size={20} strokeWidth={1.6} aria-hidden />
+                    <div className="cresce">
+                      <b>Encerrar o uso</b>
+                      <div className="fraco">Apaga a conta e tudo o que foi registrado.</div>
+                    </div>
+                    <button className="bt perigo p" onClick={() => setAbrir({ que: 'excluir' })}>
+                      Excluir conta
+                    </button>
+                  </li>
+                </>
+              )}
+            </ul>
+          </Secao>
         </div>
+        {pode('equipe') && <Atividades />}
       </div>
       {abrir?.que === 'fazenda' && <FormFazenda f={abrir.x} fechar={fechar} />}
       {abrir?.que === 'safra' && <FormSafra s={abrir.x} fechar={fechar} />}
@@ -171,6 +203,79 @@ export default function Cadastros() {
       {abrir?.que === 'senha' && <TrocarSenha fechar={fechar} />}
       {abrir?.que === 'excluir' && <ExcluirConta fechar={fechar} />}
     </>
+  )
+}
+
+const TIPO_USO = [['talhao', 'Lavoura', 'var(--folha)'], ['preservacao', 'Preservação', COR_TIPO.preservacao], ['agua', 'Água', COR_TIPO.agua], ['instalacao', 'Instalações', COR_TIPO.instalacao]] as const
+/** A fazenda inteira em uma ficha: desenho, uso da terra e diferença para o documento. */
+function FichaFazenda({ f, editar, abrir }: { f: Retrato['fazendas'][number]; editar?(): void; abrir(id: string): void }) {
+  const { r, pode } = useDados(), ix = useIndice(), areas = r.areas.filter((a) => a.fazendaId === f.id), ha = (t?: string) => areas.filter((a) => !t || a.tipo === t).reduce((s, a) => s + a.areaHa, 0)
+  const mapa = ha(), doc = f.areaDocumentoHa, dif = doc ? mapa - doc : 0, culturas = [...new Set(areas.map((a) => ix.cultura.get(ix.atual.get(a.id)?.culturaId ?? '')).filter((c) => !!c))]
+  return (
+    <div className="ficha-fazenda">
+      {areas.length > 0 && (
+        <div>
+          <DesenhoFazenda areas={areas} cor={(a) => corArea(a, ix)} detalhe={(a) => (a.tipo === 'talhao' ? (ix.cultura.get(ix.atual.get(a.id)?.culturaId ?? '')?.nome ?? 'sem cultivo') : TIPOS_AREA[a.tipo])} tocar={(a) => abrir(a.id)} />
+          <ul className="legenda deitada">
+            {culturas.map((c) => (
+              <li key={c.id}>
+                <i className="ponto" style={{ background: c.cor }} />
+                {c.nome}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div>
+        <div className="entre">
+          <div>
+            <h3>{f.nome}</h3>
+            <p className="fraco">{[f.municipio, f.uf].filter(Boolean).join(', ') || 'Sem município'}</p>
+          </div>
+          {editar && (
+            <button className="bt claro" onClick={editar}>
+              Editar
+            </button>
+          )}
+        </div>
+        <dl className="pares quatro-pares">
+          <div>
+            <dt>No mapa</dt>
+            <dd>{n1(mapa)} ha</dd>
+          </div>
+          <div>
+            <dt>No documento</dt>
+            <dd>{doc ? `${n1(doc)} ha` : 'não informado'}</dd>
+          </div>
+          <div>
+            <dt>Lavoura</dt>
+            <dd>{n1(ha('talhao'))} ha</dd>
+          </div>
+          <div>
+            <dt>Preservação</dt>
+            <dd>{mapa ? `${n1((ha('preservacao') / (doc ?? mapa)) * 100)}%` : ''}</dd>
+          </div>
+        </dl>
+        {mapa > 0 && (
+          <div className="uso-terra">
+            <h4>Uso da terra</h4>
+            <Pilha partes={[...TIPO_USO.map(([t, nome, cor]) => ({ nome, cor, v: ha(t) })), { nome: 'Sem desenho no mapa', cor: 'var(--tinta-3)', v: Math.max(0, -dif) }]} fmt={(v) => `${n1(v)} ha`} />
+          </div>
+        )}
+        {doc && Math.abs(dif) / doc > 0.02 && (
+          <p className="recado atencao">
+            O mapa tem {n1(Math.abs(dif))} ha {dif > 0 ? 'a mais' : 'a menos'} que o documento. {dif > 0 ? 'Confira os contornos antes de usar no custeio.' : 'Pode ser estrada, baixada ou área que ainda não foi desenhada.'}
+          </p>
+        )}
+        <p className="fraco quebra-texto">{[f.car ? `CAR ${f.car}` : 'CAR não informado', f.matriculas ? `matrícula ${f.matriculas}` : 'matrícula não informada'].join(', ')}</p>
+        {pode('documentos') && (
+          <Link className="bt claro" to="/documentos">
+            <FileText size={16} />
+            Ver documentos
+          </Link>
+        )}
+      </div>
+    </div>
   )
 }
 

@@ -349,5 +349,6 @@ function indexar(r: Retrato, tudo: Retrato) {
 }
 export type Indice = ReturnType<typeof indexar>
 export const COR_NEUTRA = '#9aa79c'
+export const COR_TIPO = { preservacao: '#2f7a63', agua: '#4489c9', instalacao: '#b9a37c' }
 export const corArea = (a: Area | undefined, ix: Indice) =>
-  !a ? COR_NEUTRA : a.tipo === 'talhao' ? (ix.cultura.get(ix.atual.get(a.id)?.culturaId ?? '')?.cor ?? COR_NEUTRA) : { preservacao: '#1f5a37', agua: '#3b7fa6', instalacao: '#8d8577' }[a.tipo]
+  !a ? COR_NEUTRA : a.tipo === 'talhao' ? (ix.cultura.get(ix.atual.get(a.id)?.culturaId ?? '')?.cor ?? COR_NEUTRA) : COR_TIPO[a.tipo]
