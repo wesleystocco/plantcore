@@ -4,7 +4,11 @@ import type { Banco, Linha } from './db/banco.ts'
 
 const camel = (l: Linha) => Object.fromEntries(Object.entries(l).map(([k, v]) => [k.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase()), v]))
 
-const FORMATO = 3 // aumente quando o formato do retrato mudar
+/** Ordem alfabética do português, igual em qualquer banco: Óleo antes de Protioconazol e Talhão 2 antes do Talhão 10. */
+const alfabeto = new Intl.Collator('pt-BR', { numeric: true })
+const az = (ls: Linha[]) => ls.sort((a, b) => alfabeto.compare(a.nome, b.nome))
+
+const FORMATO = 4 // aumente quando o formato do retrato mudar
 /** Assinatura barata do estado da conta. Se não mudou, o aparelho não baixa o retrato de novo. */
 export async function versaoRetrato(b: Banco, c: Ctx, safra = '') {
   const [v] = await b.q('select (select max(id) from auditoria where org_id=$1) a, (select count(*) from ndvi where org_id=$1) n', [c.orgId])
@@ -76,14 +80,14 @@ export async function retrato(b: Banco, c: Ctx, safraPedida?: string) {
   const m = (ls: Linha[], custos: string[] = [], fora: string[] = []) => ls.map(l => { const x = semValor(custos)(camel(l)); delete x.orgId; for (const f of fora) delete x[f]; return x })
   return {
     versao, geradoEm: new Date().toISOString(), safraId, org: org[0], usuario: usuario[0], veValores: $, rateioHa: $ ? (rateio[0]?.v ?? 0) : null,
-    fazendas: m(fazendas), areas: m(areas), solo: m(solo), safras: m(safras), culturas: m(culturas, ['precoRef']),
+    fazendas: m(az(fazendas)), areas: m(az(areas)), solo: m(solo), safras: m(safras), culturas: m(az(culturas), ['precoRef']),
     cultivos: m(cultivos, ['orcamentoHa', 'custoInsumos', 'custoMaquinas', 'custoCombustivel', 'custoMaoObra', 'custoOutros']), historico: m(historico),
-    produtos: m(produtos, ['custoMedio']), lotes: m(lotes, pode(c.papel, 'estoque') ? [] : ['custoUnit']), movimentos: m(movimentos),
-    maquinas: m(maquinas, ['custoHora', 'custoManutencao']), manutencoes: m(manutencoes, ['custo']), abastecimentos: m(abastecimentos, ['custoTotal']),
+    produtos: m(az(produtos), ['custoMedio']), lotes: m(lotes, pode(c.papel, 'estoque') ? [] : ['custoUnit']), movimentos: m(movimentos),
+    maquinas: m(az(maquinas), ['custoHora', 'custoManutencao']), manutencoes: m(manutencoes, ['custo']), abastecimentos: m(abastecimentos, ['custoTotal']),
     operacoes: m(operacoes, ['custoInsumos', 'custoMaquina', 'custoCombustivel', 'custoMaoObra']).map(x => ({ ...x, insumos: (x as any).insumos.map((i: Linha) => $ ? i : { ...i, custo: null }) })),
-    ocorrencias: m(ocorrencias), silos: m(silos), cargas: m(cargas), contratos: m(contratos), lancamentos: m(lancamentos), chuvas: m(chuvas), ndvi: m(ndvi),
-    documentos: m(documentos), notas: m(notas),
-    equipe: m(equipe, ['custoHora'], pode(c.papel, 'equipe') ? [] : ['email']),
+    ocorrencias: m(ocorrencias), silos: m(az(silos)), cargas: m(cargas), contratos: m(contratos), lancamentos: m(lancamentos), chuvas: m(chuvas), ndvi: m(ndvi),
+    documentos: m(az(documentos)), notas: m(notas),
+    equipe: m(az(equipe), ['custoHora'], pode(c.papel, 'equipe') ? [] : ['email']),
   }
 }
 const hoje = () => new Intl.DateTimeFormat('sv-SE', { timeZone: FUSO }).format()

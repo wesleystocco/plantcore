@@ -8,16 +8,16 @@ import './estilos/paginas.css'
 import './estilos/celular.css'
 import { QueryClient } from '@tanstack/react-query'
 import { type PersistedClient, PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
-import { del, get, set } from 'idb-keyval'
 import { BarChart3, CalendarRange, ClipboardList, CloudSun, FolderOpen, LayoutDashboard, LogOut, Map as IconeMapa, Menu, Moon, Package, RefreshCw, Search, Settings, Sun, Tractor, Wheat, WifiOff, X } from 'lucide-react'
 import { Component, lazy, type ReactNode, StrictMode, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, NavLink, Route, Routes, useLocation } from 'react-router'
 import { NOMES_PAPEL } from '../../shared/nomes.ts'
 import { PAPEIS } from '../../shared/regras.ts'
+import { apagar, copiar, ler } from './aparelho.ts'
 import { ComDica, Foto, Marca, useTema } from './comp/base.tsx'
 import { api, Dados, limparAparelho, useDados } from './dados.tsx'
-import { data } from './formato.ts'
+import { data, iniciais } from './formato.ts'
 import Entrar from './telas/Entrar.tsx'
 
 const TELAS = [
@@ -44,10 +44,10 @@ let espera: ReturnType<typeof setTimeout> | undefined
 const guardar = {
   persistClient: (c: PersistedClient) => {
     clearTimeout(espera)
-    espera = setTimeout(() => void set('cache-plantcore', c), 800)
+    espera = setTimeout(() => void copiar('cache-plantcore', c), 800)
   },
-  restoreClient: () => get<PersistedClient>('cache-plantcore'),
-  removeClient: () => del('cache-plantcore'),
+  restoreClient: () => ler<PersistedClient>('cache-plantcore'),
+  removeClient: () => apagar('cache-plantcore'),
 }
 const GUARDADOS = new Set(['retrato', 'clima'])
 const opcoesGuardar = {
@@ -176,11 +176,7 @@ function Moldura() {
           )}
           <div className="menu">
             <button className="redondo vidro" aria-expanded={aberto === 'conta'} aria-label="Sua conta" onClick={() => alternar('conta')}>
-              {r.usuario.nome
-                .split(' ')
-                .map((p) => p[0])
-                .slice(0, 2)
-                .join('')}
+              {iniciais(r.usuario.nome)}
             </button>
             {aberto === 'conta' && (
               <div className="menu-caixa">

@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { Link, useSearchParams } from 'react-router'
 import { focoDaFoto } from './foco.ts'
 import { tomDaFoto } from './tons.ts'
@@ -102,9 +103,10 @@ export function Opcoes<T extends string>({ valor, mudar, itens, rotulo }: { valo
 export function Gaveta({ titulo, sub, fechar, children, travada, foto }: { titulo: string; sub?: ReactNode; fechar(): void; children: ReactNode; /** Com algo digitado, tocar fora não descarta. */ travada?: boolean; /** Foto do assunto atrás do título. */ foto?: string }) {
   const ref = useRef<HTMLDialogElement>(null), id = useId()
   useEffect(() => { const d = ref.current!; d.showModal(); return () => d.close() }, [])
-  return <dialog ref={ref} aria-labelledby={id} onCancel={e => { e.preventDefault(); fechar() }} onMouseDown={e => { if (e.target === ref.current && !travada) fechar() }}>
+  // No corpo da página, e não dentro do cartão que a abriu, para seguir o tema e não as cores do cartão.
+  return createPortal(<dialog ref={ref} aria-labelledby={id} onCancel={e => { e.preventDefault(); fechar() }} onMouseDown={e => { if (e.target === ref.current && !travada) fechar() }}>
     <div className="gaveta"><header className={foto ? 'com-foto escuro' : undefined}>{foto && <FotoCartao key={foto} nome={foto} sizes="560px" />}<div><h2 id={id}>{titulo}</h2>{sub && <p className="fraco">{sub}</p>}</div><button type="button" className="redondo neutro" onClick={fechar} aria-label="Fechar"><X size={19} /></button></header>{children}</div>
-  </dialog>
+  </dialog>, document.body)
 }
 
 /** Botão para ações que apagam algo: o primeiro toque pede confirmação, o segundo faz. */

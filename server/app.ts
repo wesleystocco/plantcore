@@ -125,7 +125,20 @@ export function criarApp(b: Banco, opc: { demo?: (b: Banco, papel?: Papel) => Pr
   })
   app.get('/auditoria', async c => {
     const ctx = c.get('ctx'); if (!pode(ctx.papel, 'equipe')) return c.json({ erro: 'Seu perfil não permite esta ação.' }, 403)
-    return c.json(await b.q('select a.id,a.acao,a.em,u.nome usuario from auditoria a left join usuarios u on u.id=a.usuario_id where a.org_id=$1 order by a.id desc limit 100', [ctx.orgId]))
+    // Além de quem fez, mostra em que: o talhão, o produto, a máquina ou o documento.
+    return c.json(await b.q(`select a.id,a.acao,a.em,u.nome usuario,x.oque from (select * from auditoria where org_id=$1 order by id desc limit 100) a
+      left join usuarios u on u.id=a.usuario_id left join lateral (
+        select o.titulo||', '||t.nome oque from operacoes o join areas t on t.id=o.area_id where o.org_id=$1 and o.id=a.entidade_id
+        union all select t.nome from ocorrencias n join areas t on t.id=n.area_id where n.org_id=$1 and n.id=a.entidade_id
+        union all select nome from areas where org_id=$1 and id=a.entidade_id union all select nome from fazendas where org_id=$1 and id=a.entidade_id
+        union all select nome from maquinas where org_id=$1 and (id=a.entidade_id or id::text=a.dados->>'maquinaId')
+        union all select nome from produtos where org_id=$1 and (id=a.entidade_id or id::text=a.dados->>'produtoId')
+        union all select nome from silos where org_id=$1 and id=a.entidade_id union all select nome from documentos where org_id=$1 and id=a.entidade_id
+        union all select nome from usuarios where org_id=$1 and id=a.entidade_id union all select nome from culturas where org_id=$1 and id=a.entidade_id
+        union all select 'Safra '||nome from safras where org_id=$1 and id=a.entidade_id union all select comprador from contratos where org_id=$1 and id=a.entidade_id
+        union all select descricao from lancamentos where org_id=$1 and id=a.entidade_id union all select 'Romaneio nº '||numero from cargas where org_id=$1 and id=a.entidade_id
+        union all select replace(a.dados->>'mm','.',',')||' mm' where a.acao='chuva'
+        limit 1) x on true order by a.id desc`, [ctx.orgId]))
   })
 
   app.post('/acao/:nome', async c => {

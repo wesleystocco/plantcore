@@ -9,7 +9,7 @@ import { Comeco, type Entrada } from '../comp/comeco.tsx'
 import { EditarCultivo, EncerrarCultivo, PlanejarCultivo, SeloCultivo } from '../comp/cultivo.tsx'
 import { Anel, FotoCartao, fotoCultura, Medida } from '../comp/vidro.tsx'
 import { corArea, useDados, useIndice } from '../dados.tsx'
-import { data, ha as txtHa, mes, n0, n1, plural, quando, reais } from '../formato.ts'
+import { data, fino, ha as txtHa, mes, n0, n1, plural, quando, reais } from '../formato.ts'
 import type { Cultivo, Cultura } from '../tipos.ts'
 
 export default function Safra() {
@@ -168,7 +168,7 @@ export default function Safra() {
                             <Silhueta area={a} cor={c.cor} tam={34} />
                             <span>
                               <b>{a?.nome}</b>
-                              <small>{n1(k.areaHa)} ha</small>
+                              <small>{fino(k.areaHa)} ha</small>
                             </span>
                           </Link>
                         </td>
@@ -305,7 +305,7 @@ function Ritmo({ so }: { so: string }) {
               <Silhueta area={t} cor={corArea(t, ix)} tam={28} />
               <span className="ritmo-nome">
                 {t.nome}
-                <small>{n1(t.areaHa)} ha</small>
+                <small>{fino(t.areaHa)} ha</small>
               </span>
             </Link>
             <div className="ritmo-pista">
@@ -396,7 +396,7 @@ function Rotacao() {
       </div>
       {nome && (
         <p className="nota-pe">
-          {n0(nomes.get(cultura!)!)} ha recebem {nome.toLowerCase()} pela terceira safra seguida ou mais. Encaixar {trocaBoa(nome)} ajuda a cortar doenças e pragas que passam de um ano para o outro na palha.
+          {txtHa(nomes.get(cultura!)!)} ha recebem {nome.toLowerCase()} pela terceira safra seguida ou mais. Encaixar {trocaBoa(nome)} ajuda a cortar doenças e pragas que passam de um ano para o outro na palha.
         </p>
       )}
     </Secao>

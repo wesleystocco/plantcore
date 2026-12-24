@@ -12,7 +12,7 @@ import { foiFeita } from '../comp/operacao.tsx'
 import { Curvas, fotoLavoura } from '../comp/vidro.tsx'
 import { ndviTxt } from '../comp/vigor.ts'
 import { useDados, useIndice } from '../dados.tsx'
-import { data, dataAno, n0, n1, qtd } from '../formato.ts'
+import { data, dataAno, fino, n0, n1, qtd } from '../formato.ts'
 
 const DIA = 86_400_000, GRAVIDADE = ['', 'leve', 'moderada', 'grave']
 
@@ -45,7 +45,7 @@ export default function Caderno() {
     ...(f.car ? [['CAR', f.car] as [string, string]] : []),
     ...(f.matriculas ? [['Matrícula', f.matriculas] as [string, string]] : []),
     ['Cultura', `${c.nome}${k.variedade ? `, ${k.variedade}` : ''}`],
-    ['Área plantada', `${n1(k.areaHa)} ha`],
+    ['Área plantada', `${fino(k.areaHa)} ha`],
     ['Plantio', k.plantioReal ? dataAno(k.plantioReal) : `previsto para ${dataAno(k.plantioPrevisto)}`],
     ['Colheita', k.colheitaFinal ? dataAno(k.colheitaFinal) : `prevista para ${dataAno(k.colheitaPrevista)}`],
     ...(chuva ? [['Chuva no período', `${n1(chuva)} mm`] as [string, string]] : []),
@@ -82,7 +82,7 @@ export default function Caderno() {
             <p>Caderno de campo, safra {safra?.nome}</p>
             <h1>Talhão {a.nome}</h1>
             <p className="caderno-resumo">
-              {c.nome} em {n1(k.areaHa)} ha,{' '}
+              {c.nome} em {fino(k.areaHa)} ha,{' '}
               {k.situacao === 'colhido'
                 ? `${n1(k.producaoKg / c.kgSaca / k.areaHa)} sacas por hectare`
                 : k.situacao === 'em_campo'
@@ -150,12 +150,12 @@ export default function Caderno() {
                           </small>
                         )}
                       </td>
-                      <td className="n">{p && `${n1((i.usado ?? 0) / (o.areaFeitaHa || 1))} ${p.unidade}/ha`}</td>
+                      <td className="n">{p && `${fino((i.usado ?? 0) / (o.areaFeitaHa || 1))} ${p.unidade}/ha`}</td>
                       <td className="n">{p && qtd(i.usado ?? 0, p.unidade)}</td>
                       {!j && (
                         <>
                           <td className="n" rowSpan={n}>
-                            {n1(o.areaFeitaHa ?? 0)} ha
+                            {fino(o.areaFeitaHa ?? 0)} ha
                           </td>
                           <td rowSpan={n}>
                             {ix.pessoa.get(o.operadorId ?? '')?.nome}

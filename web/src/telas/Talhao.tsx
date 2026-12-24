@@ -22,7 +22,7 @@ import { EscalaVigor, useSatelite } from '../comp/satelite.tsx'
 import { Anel, CartaoFoto, Curvas, fotoCultura, fotoLavoura, Rosca, type Serie, useLargura } from '../comp/vidro.tsx'
 import { corNdvi, ndviTxt, tendencia } from '../comp/vigor.ts'
 import { api, corArea, custoDireto, custoOperacoes, useAgir, useDados, useIndice } from '../dados.tsx'
-import { data, dataAno, ha as txtHa, lerNumero, mes, n0, n1, plural, reais, reaisCurto, semana } from '../formato.ts'
+import { data, dataAno, fino, ha as txtHa, lerNumero, mes, n0, n1, plural, reais, reaisCurto, semana } from '../formato.ts'
 import type { Area, Cultivo, Historico as Passada, Ocorrencia, Operacao } from '../tipos.ts'
 
 const Mapa = lazy(() => import('../comp/Mapa.tsx'))
@@ -140,7 +140,7 @@ export default function Talhao() {
           <div className="retrato-titulo">
             <h1>{a.nome}</h1>
             <p>
-              {POSSES[a.posse]}, {n1(a.areaHa)} ha{molhado && `. ${fraseAgua(molhado.a, ix.hoje)}`}
+              {POSSES[a.posse]}, {fino(a.areaHa)} ha{molhado && `. ${fraseAgua(molhado.a, ix.hoje)}`}
             </p>
             <div className="linha quebra acoes-faixa">
               {pode('operar') && r.safraId && (
@@ -171,7 +171,7 @@ export default function Talhao() {
           <div className="numeros vidro retrato-numeros">
             <div>
               <b>
-                {n1(k?.areaHa ?? a.areaHa)}
+                {fino(k?.areaHa ?? a.areaHa)}
                 <small>ha</small>
               </b>
               <span>{k && k.areaHa !== a.areaHa ? 'plantados' : 'de área'}</span>
@@ -839,7 +839,7 @@ function Historico({ a }: { a: Area }) {
           altura={210}
           itens={l.map((h) => {
             const c = ix.cultura.get(h.culturaId)!, v = h.producaoKg / c.kgSaca / h.areaHa
-            return { nome: `${c.nome} ${h.fim.slice(2, 4)}`, v, txt: n1(v), cor: c.cor, dica: `${c.nome}${h.variedade ? `, ${h.variedade}` : ''}\nSafra ${h.safra}: ${n1(v)} sc/ha em ${n1(h.areaHa)} ha` }
+            return { nome: `${c.nome} ${h.fim.slice(2, 4)}`, v, txt: n1(v), cor: c.cor, dica: `${c.nome}${h.variedade ? `, ${h.variedade}` : ''}\nSafra ${h.safra}: ${n1(v)} sc/ha em ${fino(h.areaHa)} ha` }
           })}
         />
       </div>
@@ -858,7 +858,7 @@ function Contorno({ a }: { a: Area }) {
         <dl className="pares">
           <div>
             <dt>Área pelo desenho</dt>
-            <dd>{n1(a.areaHa)} ha</dd>
+            <dd>{fino(a.areaHa)} ha</dd>
           </div>
           <div>
             <dt>Volta completa</dt>
@@ -891,7 +891,7 @@ function Contorno({ a }: { a: Area }) {
               <li key={x.id}>
                 <Silhueta area={{ ...a, geometria: x.geometria }} cor={i ? 'var(--tinta-3)' : 'var(--folha)'} tam={34} />
                 <div className="cresce">
-                  <b>{n1(x.areaHa)} ha</b>
+                  <b>{fino(x.areaHa)} ha</b>
                   {!i && ' (atual)'}
                   <div className="fraco">
                     {dataAno(x.em)}

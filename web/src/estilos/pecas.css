@@ -338,7 +338,7 @@ button.cartao-foto:hover > .foto-cartao img {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, rgb(7 20 12 / 0.3), rgb(7 20 12 / 0) 34%, rgb(7 20 12 / 0.12) 48%, rgb(7 20 12 / 0.84));
+  background: linear-gradient(180deg, rgb(7 20 12 / 0.34), rgb(7 20 12 / 0.04) 30%, rgb(7 20 12 / 0.34) 54%, rgb(7 20 12 / 0.9));
 }
 .medida {
   display: inline-flex;
@@ -353,7 +353,6 @@ button.cartao-foto:hover > .foto-cartao img {
   background: rgb(18 40 27 / 0.62);
   border: 1px solid rgb(255 255 255 / 0.18);
   backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
 }
 .medida i {
   width: 8px;

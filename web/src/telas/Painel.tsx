@@ -15,7 +15,7 @@ import { V_ALVO } from '../comp/situacao.ts'
 import { Anel, Bussola, Cartao, CartaoFoto, Curvas, fotoCultura, fotoMaquina, Medida, Rosca, rumo, type Serie } from '../comp/vidro.tsx'
 import { corNdvi, ndviTxt } from '../comp/vigor.ts'
 import { COR_TIPO, corArea, custoDireto, useDados, useIndice } from '../dados.tsx'
-import { data, ha as txtHa, n0, n1, plural, quando, reaisCurto, semana } from '../formato.ts'
+import { data, fino, ha as txtHa, iniciais, n0, n1, plural, quando, reaisCurto, semana } from '../formato.ts'
 import type { Area, Cultivo } from '../tipos.ts'
 
 const DIA = 86_400_000
@@ -88,7 +88,7 @@ function Comecando({ nome }: { nome: string }) {
                 {usos.map(([t, rotulo]) => (
                   <div key={t}>
                     <dt>{rotulo}</dt>
-                    <dd>{n1(ha(t))} ha</dd>
+                    <dd>{fino(ha(t))} ha</dd>
                   </div>
                 ))}
               </dl>
@@ -221,7 +221,7 @@ function AreaPorCultura() {
           </p>
           <p>da área plantada na safra é de {maior.c.nome.toLowerCase()}</p>
         </div>
-        <Rosca partes={l.map((x) => ({ nome: x.c.nome, v: x.ha, cor: x.c.cor }))} fmt={(v) => `${n0(v)} ha`} traco={19} rotulo="Área plantada por cultura">
+        <Rosca partes={l.map((x) => ({ nome: x.c.nome, v: x.ha, cor: x.c.cor }))} fmt={(v) => `${txtHa(v)} ha`} traco={19} rotulo="Área plantada por cultura">
           <picture className="espiga" aria-hidden>
             <source type="image/avif" srcSet="/fotos/espiga.avif" />
             <img src="/fotos/espiga.webp" alt="" />
@@ -263,7 +263,7 @@ function Gente() {
         <ul className="rostos">
           {time.slice(0, 8).map((p) => (
             <li key={p.id} title={p.nome} data-agora={agora.some((x) => x.operadorId === p.id) || undefined}>
-              {p.nome.split(' ').map((x) => x[0]).slice(0, 2).join('')}
+              {iniciais(p.nome)}
             </li>
           ))}
           {pode('equipe') && time.length < 8 && (
@@ -342,7 +342,7 @@ function DePerto() {
         <div className="cresce">
           <h2>{c ? `${c.nome} em ${t.nome}` : t.nome}</h2>
           <p>
-            {n1(t.areaHa)} ha
+            {fino(t.areaHa)} ha
             {k && p && (k.situacao === 'em_campo' ? `, dia ${p.dia} de ${p.total}, colheita ${quando(k.colheitaPrevista)}` : k.situacao === 'planejado' ? `, plantio ${quando(k.plantioPrevisto)}` : k.colheitaFinal ? `, colhido em ${data(k.colheitaFinal)}` : '')}
           </p>
         </div>

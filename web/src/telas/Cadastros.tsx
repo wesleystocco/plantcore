@@ -11,7 +11,7 @@ import { Formulario } from '../comp/formulario.tsx'
 import { foiFeita } from '../comp/operacao.tsx'
 import { CartaoFoto, fotoCultura } from '../comp/vidro.tsx'
 import { api, COR_TIPO, corArea, limparAparelho, useDados, useIndice } from '../dados.tsx'
-import { dataAno, n0, n1, plural, quando, reais } from '../formato.ts'
+import { dataAno, fino, ha as txtHa, iniciais, n0, n1, plural, quando, reais } from '../formato.ts'
 import type { Cultura, Retrato } from '../tipos.ts'
 
 type Pessoa = Retrato['equipe'][number]
@@ -68,7 +68,7 @@ export default function Cadastros() {
                   <li key={p.id} className="pessoa" data-inativo={!p.ativo || undefined}>
                     <div className="linha">
                       <span className="iniciais" aria-hidden>
-                        {p.nome.split(' ').filter((x) => x[0] === x[0].toUpperCase()).slice(0, 2).map((x) => x[0]).join('')}
+                        {iniciais(p.nome)}
                       </span>
                       <div className="cresce">
                         <b>{p.nome}</b>
@@ -78,7 +78,7 @@ export default function Cadastros() {
                     </div>
                     <p>{PAPEL_FAZ[p.papel]}</p>
                     <div className="entre">
-                      <small>{feitas.length ? `${plural(feitas.length, 'operação', 'operações')}, ${n0(ha)} ha` : p.email}</small>
+                      <small>{feitas.length ? `${plural(feitas.length, 'operação', 'operações')}, ${txtHa(ha)} ha` : p.email}</small>
                       <button className="bt claro p" onClick={() => setAbrir({ que: 'pessoa', x: p })}>
                         Editar
                       </button>
@@ -114,7 +114,7 @@ export default function Cadastros() {
                     <span>
                       saca de {n0(c.kgSaca)} kg, {n1(c.umidadePadrao)}% de umidade
                     </span>
-                    <span>{ha ? `${n0(ha)} ha nesta safra` : 'fora desta safra'}</span>
+                    <span>{ha ? `${txtHa(ha)} ha nesta safra` : 'fora desta safra'}</span>
                   </span>
                 </CartaoFoto>
               )
@@ -139,7 +139,7 @@ export default function Cadastros() {
                       {h.length > 0 && (
                         <div className="fraco direita">
                           {plural(h.length, 'cultivo', 'cultivos')}
-                          <div>{kg ? `${n0(kg / 1000)} t colhidas` : `${n0(h.reduce((t, x) => t + x.areaHa, 0))} ha`}</div>
+                          <div>{kg ? `${n0(kg / 1000)} t colhidas` : `${txtHa(h.reduce((t, x) => t + x.areaHa, 0))} ha`}</div>
                         </div>
                       )}
                       {pode('planejar') && (
@@ -241,15 +241,15 @@ function FichaFazenda({ f, editar, abrir }: { f: Retrato['fazendas'][number]; ed
         <dl className="pares quatro-pares">
           <div>
             <dt>No mapa</dt>
-            <dd>{n1(mapa)} ha</dd>
+            <dd>{fino(mapa)} ha</dd>
           </div>
           <div>
             <dt>No documento</dt>
-            <dd>{doc ? `${n1(doc)} ha` : 'não informado'}</dd>
+            <dd>{doc ? `${fino(doc)} ha` : 'não informado'}</dd>
           </div>
           <div>
             <dt>Lavoura</dt>
-            <dd>{n1(ha('talhao'))} ha</dd>
+            <dd>{fino(ha('talhao'))} ha</dd>
           </div>
           <div>
             <dt>Preservação</dt>
@@ -259,12 +259,12 @@ function FichaFazenda({ f, editar, abrir }: { f: Retrato['fazendas'][number]; ed
         {mapa > 0 && (
           <div className="uso-terra">
             <h4>Uso da terra</h4>
-            <Pilha partes={[...TIPO_USO.map(([t, nome, cor]) => ({ nome, cor, v: ha(t) })), { nome: 'Sem desenho no mapa', cor: 'var(--tinta-3)', v: Math.max(0, -dif) }]} fmt={(v) => `${n1(v)} ha`} />
+            <Pilha partes={[...TIPO_USO.map(([t, nome, cor]) => ({ nome, cor, v: ha(t) })), { nome: 'Sem desenho no mapa', cor: 'var(--tinta-3)', v: Math.max(0, -dif) }]} fmt={(v) => `${fino(v)} ha`} />
           </div>
         )}
         {doc && Math.abs(dif) / doc > 0.02 && (
           <p className="recado atencao">
-            O mapa tem {n1(Math.abs(dif))} ha {dif > 0 ? 'a mais' : 'a menos'} que o documento. {dif > 0 ? 'Confira os contornos antes de usar no custeio.' : 'Pode ser estrada, baixada ou área que ainda não foi desenhada.'}
+            O mapa tem {fino(Math.abs(dif))} ha {dif > 0 ? 'a mais' : 'a menos'} que o documento. {dif > 0 ? 'Confira os contornos antes de usar no custeio.' : 'Pode ser estrada, baixada ou área que ainda não foi desenhada.'}
           </p>
         )}
         <p className="fraco quebra-texto">{[f.car ? `CAR ${f.car}` : 'CAR não informado', f.matriculas ? `matrícula ${f.matriculas}` : 'matrícula não informada'].join(', ')}</p>
@@ -326,16 +326,20 @@ function FormPessoa({ p, fechar }: { p?: Pessoa; fechar(): void }) {
 }
 
 function Atividades() {
-  const [mostrar, setMostrar] = useState(8), { data: l, error } = useQuery({ queryKey: ['auditoria'], queryFn: () => api<{ id: number; acao: string; em: string; usuario: string | null }[]>('/auditoria'), staleTime: 15_000 })
+  const [mostrar, setMostrar] = useState(8), { data: l, error } = useQuery({ queryKey: ['auditoria'], queryFn: () => api<{ id: number; acao: string; em: string; usuario: string | null; oque: string | null }[]>('/auditoria'), staleTime: 15_000 })
   return (
     <Secao titulo="Últimas atividades" sub="Quem fez o quê. O registro guarda também o valor anterior de cada alteração.">
       {l?.length ? (
         <>
-          <ul className="lista">
+          <ul className="lista atividades">
             {l.slice(0, mostrar).map((x) => (
               <li key={x.id}>
+                <span className="iniciais" aria-hidden>
+                  {iniciais(x.usuario ?? '?')}
+                </span>
                 <span className="cresce">
                   <b>{x.usuario ?? 'Alguém'}</b> {NOMES_ACAO[x.acao] ?? x.acao}
+                  {x.oque && <small>{x.oque}</small>}
                 </span>
                 <span className="fraco">
                   {quando(x.em)}, {new Date(x.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}

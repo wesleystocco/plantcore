@@ -4,7 +4,7 @@ import { type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useStat
 import { useNavigate } from 'react-router'
 import { NOMES_PAPEL, TIPOS_DOCUMENTO } from '../../../shared/nomes.ts'
 import { corArea, useDados, useIndice } from '../dados.tsx'
-import { n1, qtd, quando } from '../formato.ts'
+import { fino, qtd, quando } from '../formato.ts'
 import { Silhueta } from './base.tsx'
 
 interface Achado {
@@ -31,7 +31,7 @@ export function Busca({ telas, fechar }: { telas: { para: string; nome: string; 
     return [
       ...ix.talhoes.map((a) => {
         const k = ix.atual.get(a.id)
-        return { id: a.id, grupo: 'Talhões', nome: a.nome, sub: [k && ix.cultura.get(k.culturaId)?.nome, `${n1(a.areaHa)} ha`].filter(Boolean).join(', '), para: `/talhao/${a.id}`, marca: <Silhueta area={a} cor={corArea(a, ix)} tam={28} /> }
+        return { id: a.id, grupo: 'Talhões', nome: a.nome, sub: [k && ix.cultura.get(k.culturaId)?.nome, `${fino(a.areaHa)} ha`].filter(Boolean).join(', '), para: `/talhao/${a.id}`, marca: <Silhueta area={a} cor={corArea(a, ix)} tam={28} /> }
       }),
       ...telas.map((t) => ({ id: t.para, grupo: 'Telas', nome: t.nome, sub: 'abrir tela', para: t.para, marca: icone(t.Icone) })),
       ...ix.abertas.map((o) => ({ id: o.id, grupo: 'Operações em aberto', nome: o.titulo, sub: `${ix.area.get(o.areaId)?.nome}, ${quando(o.dataPrevista)}`, para: `/operacoes?op=${o.id}`, marca: icone(ClipboardList) })),

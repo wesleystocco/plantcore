@@ -5,7 +5,7 @@ import { Link } from 'react-router'
 import { TIPOS_OPERACAO } from '../../../shared/nomes.ts'
 import { diasEntre, somarDias } from '../../../shared/regras.ts'
 import { corArea, useAgir, useChave, useDados, useIndice } from '../dados.tsx'
-import { data, dataAno, lerNumero, n1, plural, qtd, quando, reais } from '../formato.ts'
+import { data, dataAno, digitado, fino, lerNumero, n1, plural, qtd, quando, reais } from '../formato.ts'
 import type { Operacao } from '../tipos.ts'
 import { BotaoSeguro, Gaveta, Selo, Silhueta } from './base.tsx'
 import { janelaDoDia, useClima } from './clima.tsx'
@@ -59,7 +59,7 @@ export function LinhaOperacao({ o, semTalhao }: { o: Operacao; semTalhao?: boole
   const ix = useIndice(), { r } = useDados(), [ver, setVer] = useState(false)
   const a = ix.area.get(o.areaId), feita = foiFeita(o), atrasada = o.situacao === 'planejada' && o.dataPrevista < ix.hoje
   const detalhes = [
-    `${n1(o.areaFeitaHa ?? o.areaPrevistaHa)} ha`,
+    `${fino(o.areaFeitaHa ?? o.areaPrevistaHa)} ha`,
     o.maquinaId && ix.maquina.get(o.maquinaId)?.nome,
     o.operadorId && ix.pessoa.get(o.operadorId)?.nome,
   ].filter(Boolean)
@@ -95,7 +95,7 @@ export function LinhaOperacao({ o, semTalhao }: { o: Operacao; semTalhao?: boole
             p && (
               <li key={i.produtoId}>
                 <span>{p.nome}</span>
-                <span className="fraco">{`${n1(feita ? total / (ha || 1) : i.doseHa)} ${p.unidade}/ha`}</span>
+                <span className="fraco">{`${fino(feita ? total / (ha || 1) : i.doseHa)} ${p.unidade}/ha`}</span>
                 <b>{qtd(total, p.unidade)}</b>
               </li>
             )
@@ -129,7 +129,7 @@ export function VerOperacao({ o, fechar }: { o: Operacao; fechar(): void }) {
   const a = ix.area.get(o.areaId), feita = foiFeita(o)
   const pares: [string, React.ReactNode][] = [
     ['Tipo', TIPOS_OPERACAO[o.tipo as keyof typeof TIPOS_OPERACAO]],
-    [feita ? 'Área feita' : 'Área prevista', `${n1(o.areaFeitaHa ?? o.areaPrevistaHa)} ha`],
+    [feita ? 'Área feita' : 'Área prevista', `${fino(o.areaFeitaHa ?? o.areaPrevistaHa)} ha`],
     [feita ? 'Concluída em' : 'Prevista para', dataAno(feita ? o.concluidaEm! : o.dataPrevista)],
     ['Máquina', ix.maquina.get(o.maquinaId ?? '')?.nome ?? 'Não definida'],
     ['Responsável', ix.pessoa.get(o.operadorId ?? '')?.nome ?? 'Não definido'],
@@ -159,7 +159,7 @@ export function VerOperacao({ o, fechar }: { o: Operacao; fechar(): void }) {
                     <div className="cresce">
                       {p?.nome ?? 'Produto excluído'}
                       <small>
-                        {feita ? `Dose usada: ${n1((i.usado ?? 0) / (o.areaFeitaHa || 1))} ${un}/ha, planejada: ${n1(i.doseHa)}` : `${n1(i.doseHa)} ${un}/ha`}
+                        {feita ? `Dose usada: ${fino((i.usado ?? 0) / (o.areaFeitaHa || 1))} ${un}/ha, planejada: ${fino(i.doseHa)}` : `${fino(i.doseHa)} ${un}/ha`}
                         {i.lotes && `. Lote ${i.lotes}`}
                       </small>
                     </div>
@@ -231,7 +231,8 @@ export function VerOperacao({ o, fechar }: { o: Operacao; fechar(): void }) {
 }
 
 // ───────────── Conclusão ─────────────
-const texto = (v: number) => String(Math.round(v * 10) / 10).replace('.', ',')
+/** O horímetro marca décimos de hora. Só um serviço de minutos pede mais do que isso. */
+const emHoras = (v: number) => digitado(+v.toFixed(v < 1 ? 2 : 1))
 
 function Concluir({ o, fechar }: { o: Operacao; fechar(): void }) {
   const ix = useIndice(), { enviar, avisar } = useDados(), chave = useChave(), a = ix.area.get(o.areaId), m = ix.maquina.get(o.maquinaId ?? '')
@@ -239,16 +240,16 @@ function Concluir({ o, fechar }: { o: Operacao; fechar(): void }) {
   const desde = o.iniciadaEm ? (Date.now() - Date.parse(o.iniciadaEm)) / 3_600_000 : 0
   const ritmo = m?.haSafra ? m.horasSafra / m.haSafra : 0
   const [estimada] = useState(() => (desde > 0.2 && desde < 14 ? desde : ritmo * o.areaPrevistaHa))
-  const [ha, setHa] = useState(texto(o.areaPrevistaHa)), [dia, setDia] = useState(ix.hoje), [horas, setHoras] = useState(estimada ? texto(estimada) : ''), [diesel, setDiesel] = useState(''), [obs, setObs] = useState('')
-  const [ins, setIns] = useState<Record<string, string>>(() => Object.fromEntries(o.insumos.map((i) => [i.produtoId, texto(i.doseHa * o.areaPrevistaHa)])))
+  const [ha, setHa] = useState(digitado(o.areaPrevistaHa)), [dia, setDia] = useState(ix.hoje), [horas, setHoras] = useState(estimada ? emHoras(estimada) : ''), [diesel, setDiesel] = useState(''), [obs, setObs] = useState('')
+  const [ins, setIns] = useState<Record<string, string>>(() => Object.fromEntries(o.insumos.map((i) => [i.produtoId, digitado(i.doseHa * o.areaPrevistaHa)])))
   const [erro, setErro] = useState(''), [ocupado, setOcupado] = useState(false), [mexeu, setMexeu] = useState(false), [agora] = useState(() => new Date().toISOString())
 
   const mudarHa = (v: string) => {
     setHa(v)
     const x = lerNumero(v)
     if (!x || !(x > 0)) return
-    setIns(Object.fromEntries(o.insumos.map((i) => [i.produtoId, texto(i.doseHa * x)])))
-    if (estimada && horas === texto(estimada * ((lerNumero(ha) || o.areaPrevistaHa) / o.areaPrevistaHa))) setHoras(texto(estimada * (x / o.areaPrevistaHa)))
+    setIns(Object.fromEntries(o.insumos.map((i) => [i.produtoId, digitado(i.doseHa * x)])))
+    if (estimada && horas === emHoras(estimada * ((lerNumero(ha) || o.areaPrevistaHa) / o.areaPrevistaHa))) setHoras(emHoras(estimada * (x / o.areaPrevistaHa)))
   }
   const enviarForm = async (e: FormEvent) => {
     e.preventDefault()
@@ -304,7 +305,7 @@ function Concluir({ o, fechar }: { o: Operacao; fechar(): void }) {
                     <span>{p?.unidade}</span>
                   </div>
                   <small>
-                    Planejado: {n1(i.doseHa)} {p?.unidade}/ha. Em estoque: {p && qtd(p.saldo, p.unidade)}.
+                    Planejado: {fino(i.doseHa)} {p?.unidade}/ha. Em estoque: {p && qtd(p.saldo, p.unidade)}.
                     {p && usado > p.saldo && <b className="neg"> O uso passa do saldo. A diferença ficará para conferir.</b>}
                   </small>
                 </div>
@@ -364,7 +365,7 @@ function Conferir({ v }: { v: any }) {
             <small>em insumos</small>
           </p>
           <p className="fraco">
-            {reais(custoHa)} por hectare em {n1(ha)} ha, pelo custo médio do estoque.
+            {reais(custoHa)} por hectare em {fino(ha)} ha, pelo custo médio do estoque.
           </p>
         </div>
       )}

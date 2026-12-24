@@ -8,7 +8,7 @@ import { useCustos } from '../comp/custos.ts'
 import { Formulario } from '../comp/formulario.tsx'
 import { CartaoFoto, fotoCultura, Rosca } from '../comp/vidro.tsx'
 import { corArea, custoDireto, custoOperacoes, type Indice, useAgir, useDados, useIndice } from '../dados.tsx'
-import { data, dataAno, mes, n0, n1, plural, quando, reais, reaisCurto } from '../formato.ts'
+import { data, dataAno, fino, mes, n0, n1, plural, quando, reais, reaisCurto } from '../formato.ts'
 import type { Area, Cultivo, Cultura, Lancamento } from '../tipos.ts'
 
 export default function Resultado() {
@@ -119,6 +119,18 @@ export default function Resultado() {
                   ]}
                   fmt={(v) => reaisCurto(v)}
                 />
+                {ix.haLavoura > 0 && (
+                  <dl className="pares quatro-pares">
+                    <div>
+                      <dt>Cada hectare rende</dt>
+                      <dd>{reais(receita / ix.haLavoura)}</dd>
+                    </div>
+                    <div>
+                      <dt>Cada hectare custa</dt>
+                      <dd>{reais(custo / ix.haLavoura)}</dd>
+                    </div>
+                  </dl>
+                )}
               </div>
               {gasto > 0 && (
                 <div className="custo-roda estreita">
@@ -167,7 +179,7 @@ function Ganho({ c, ha, sc, custo, margem, preco, projetado }: { c: Cultura; ha:
     <CartaoFoto foto={fotoCultura(c.nome)} className="ganho">
       <div className="entre">
         <b>{c.nome}</b>
-        <span>{n1(ha)} ha</span>
+        <span>{fino(ha)} ha</span>
       </div>
       <div className="ganho-dados">
         <p className="numero-grande">
@@ -254,7 +266,7 @@ function Simulador({ res, culturas }: { res: Linha[]; culturas: Cultura[] }) {
   const preco = atual?.preco ?? base.preco, sc = atual?.sc ?? base.sc, margem = base.ha * sc * preco - base.custo, antes = base.ha * base.sc * base.preco - base.custo, dif = margem - antes
   const mudar = (x: object) => setAjuste({ id: c.id, preco, sc, ...x })
   return (
-    <Secao titulo="E se mudar o preço ou a produtividade?" sub={`Só o que ainda não foi colhido: ${n1(base.ha)} ha de ${c.nome.toLowerCase()}.`}>
+    <Secao titulo="E se mudar o preço ou a produtividade?" sub={`Só o que ainda não foi colhido: ${fino(base.ha)} ha de ${c.nome.toLowerCase()}.`}>
       <div className="folha pilha-v">
         {vivas.length > 1 && <Opcoes rotulo="Cultura" valor={c.id} mudar={setEscolhida} itens={vivas.map((x) => [x.id, x.nome])} />}
         <label className="regua">

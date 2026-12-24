@@ -95,8 +95,9 @@ async function semear(db: Db) {
   const c: Ctx = await criarConta(db, { empresa: 'Fazenda Santa Maria', nome: 'Helena Bortolini', email: EMAIL_DEMO, senhaHash: null })
   await db.q('update usuarios set custo_hora=0 where id=$1', [c.usuarioId])
   const pessoa = async (nome: string, papel: string, custo: number) => (await db.q('insert into usuarios (org_id,nome,email,papel,custo_hora) values ($1,$2,$3,$4,$5) returning id', [c.orgId, nome, `${nome.split(' ')[0].toLowerCase()}@plantcore.local`, papel, custo]))[0].id as string
-  await pessoa('Caio Menezes', 'gerente', 62); const renata = await pessoa('Renata Kist', 'agronomo', 70)
-  await pessoa('Davi Fontana', 'almoxarife', 28); const jonas = await pessoa('Jonas Weber', 'operador', 34), luan = await pessoa('Luan Pires', 'operador', 32); await pessoa('Marta Rech', 'financeiro', 40)
+  const caio = await pessoa('Caio Menezes', 'gerente', 62), renata = await pessoa('Renata Kist', 'agronomo', 70)
+  const davi = await pessoa('Davi Fontana', 'almoxarife', 28), jonas = await pessoa('Jonas Weber', 'operador', 34), luan = await pessoa('Luan Pires', 'operador', 32), marta = await pessoa('Marta Rech', 'financeiro', 40)
+  const como = (usuarioId: string): Ctx => ({ ...c, usuarioId }) // cada registro no nome de quem faria aquilo na fazenda
 
   const { id: fazendaId } = await acoes.fazenda(db, c, { nome: 'Fazenda Santa Maria', municipio: 'Cruz Alta', uf: 'RS', car: 'RS-4306106-0000.0000.0000.0000.0000.0000.0000.0001', matriculas: '10.001 e 10.002', areaDocumentoHa: 1040 })
   const { ids } = await acoes.areas(db, c, { fazendaId, areas: AREAS_DEMO.map(a => ({ nome: a.nome, tipo: a.tipo, posse: a.posse, geometria: poligonoDemo(a) as any })) })
@@ -130,7 +131,7 @@ async function semear(db: Db) {
     const usar: Record<string, number> = {}
     for (const l of lista) for (const [dias, , , ins] of PLANO[l.nome].passos) { const futuro = atual && mais(l.plantio, dias) > mais(hoje, 20); for (const [p, dose] of ins) usar[p] = (usar[p] ?? 0) + dose * l.t.ha * (futuro ? 0.45 : 1.02) }
     for (const [nome, cat, , , , preco] of PRODUTOS) if (usar[nome]) for (const [k, parte] of [0.6, 0.4].entries())
-      await acoes.entrada(db, c, { produtoId: produto[nome], quantidade: Math.ceil(usar[nome] * parte), custoUnit: +(preco * (0.93 + n * 0.035) * entre(0.98, 1.03)).toFixed(2), codigo: `${nome.slice(0, 2).toUpperCase()}${String(a0).slice(2)}${int(1000, 9999)}`, validade: cat === 'Fertilizantes' ? null : mais(`${a0}-04-28`, cat === 'Sementes' ? 330 : k ? 900 : 640), local: cat === 'Fertilizantes' ? 'Galpão de adubo' : cat === 'Sementes' ? 'Câmara de sementes' : 'Depósito de defensivos', fornecedor: ['Cooperativa regional', 'Revenda Planalto'][k], nota: String(int(10000, 99999)), pagarEm: null }, as(`${a0}-04-28`))
+      await acoes.entrada(db, como(davi), { produtoId: produto[nome], quantidade: Math.ceil(usar[nome] * parte), custoUnit: +(preco * (0.93 + n * 0.035) * entre(0.98, 1.03)).toFixed(2), codigo: `${nome.slice(0, 2).toUpperCase()}${String(a0).slice(2)}${int(1000, 9999)}`, validade: cat === 'Fertilizantes' ? null : mais(`${a0}-04-28`, cat === 'Sementes' ? 330 : k ? 900 : 640), local: cat === 'Fertilizantes' ? 'Galpão de adubo' : cat === 'Sementes' ? 'Câmara de sementes' : 'Depósito de defensivos', fornecedor: ['Cooperativa regional', 'Revenda Planalto'][k], nota: String(int(10000, 99999)), pagarEm: null }, as(`${a0}-04-28`))
 
     const RITMO = { plantio: [6.2, 8.5], pulverizacao: [42, 1.3], adubacao: [26, 2], colheita: [7.5, 13] } as const
     const fazer = async (l: (typeof lista)[number], data: string, tipo: keyof typeof RITMO, titulo: string, ins: [string, number][]) => {
@@ -140,8 +141,8 @@ async function semear(db: Db) {
       await db.q('update operacoes set cultivo_id=$2 where id=$1', [id, l.id])
       if (data > mais(hoje, -3)) return
       const [ha, lt] = RITMO[tipo]
-      await acoes.concluirOperacao(db, c, { id, em: as(data), areaFeitaHa: l.t.ha, horas: +(l.t.ha / ha * entre(0.95, 1.15)).toFixed(1), combustivelL: Math.round(l.t.ha * lt * entre(0.95, 1.1)), insumos: ins.map(([p, d]) => ({ produtoId: produto[p], quantidade: +(d * l.t.ha * entre(0.97, 1.02)).toFixed(1) })), obs: '' })
-      if (data < mais(hoje, -12)) await acoes.validarOperacao(db, c, { id })
+      await acoes.concluirOperacao(db, como(operadorId), { id, em: as(data), areaFeitaHa: l.t.ha, horas: +(l.t.ha / ha * entre(0.95, 1.15)).toFixed(1), combustivelL: Math.round(l.t.ha * lt * entre(0.95, 1.1)), insumos: ins.map(([p, d]) => ({ produtoId: produto[p], quantidade: +(d * l.t.ha * entre(0.97, 1.02)).toFixed(1) })), obs: '' })
+      if (data < mais(hoje, -12)) await acoes.validarOperacao(db, como(caio), { id })
     }
     const porSilo: Record<string, Record<string, number>> = {}
     for (const l of lista) {
@@ -167,7 +168,7 @@ async function semear(db: Db) {
     }
     if (atual) {
       // Correção de solo depois da soja, nos dois talhões com a menor saturação por bases.
-      await acoes.entrada(db, c, { produtoId: produto['Calcário dolomítico'], quantidade: 130, custoUnit: 168, codigo: 'PRNT 80', validade: null, local: 'Pátio', fornecedor: 'Calcário do Planalto', nota: String(int(10000, 99999)), pagarEm: null }, as(mais(hoje, -34)))
+      await acoes.entrada(db, como(davi), { produtoId: produto['Calcário dolomítico'], quantidade: 130, custoUnit: 168, codigo: 'PRNT 80', validade: null, local: 'Pátio', fornecedor: 'Calcário do Planalto', nota: String(int(10000, 99999)), pagarEm: null }, as(mais(hoje, -34)))
       for (const [x, dose] of [['Divisa', 2.4], ['Rincão', 1.8]] as const) await acoes.operacao(db, c, { areaIds: [talhao[x].id], safraId, tipo: 'adubacao', titulo: 'Calagem depois da soja', dataPrevista: `${a0 + 1}-04-22`, prioridade: 'normal', maquinaId: M.trator2, operadorId: luan, insumos: [{ produtoId: produto['Calcário dolomítico'], doseHa: dose }], obs: '' })
       await acoes.contrato(db, c, { safraId, culturaId: cultura.Soja.id, comprador: 'Cooperativa regional', sacas: 14000, precoSc: 126.5, entregaAte: `${a0 + 1}-04-30` })
       await acoes.contrato(db, c, { safraId, culturaId: cultura.Soja.id, comprador: 'Cerealista do Porto', sacas: 8000, precoSc: 131, entregaAte: `${a0 + 1}-05-31` })
@@ -210,8 +211,19 @@ async function semear(db: Db) {
     ['receituario', 'Receituário do fungicida, Poente', 'Exemplo 208', null, ['Poente'], ['Ferrugem-asiática na soja', 'Aplicar com vento entre 3 e 10 km/h']],
     ['laudo', `Análise de solo ${ano}`, null, null, AREAS_DEMO.filter(a => a.tipo === 'talhao').map(a => a.nome), ['Amostras de 0 a 20 cm, um laudo por talhão']],
     ['contrato', 'Contrato de soja, Cooperativa regional', null, `${proxima}-04-30`, [], ['14.000 sacas a R$ 126,50', 'Entrega até 30 de abril']],
-  ] as const) await acoes.documento(db, c, { tipo, nome, numero, validade, fazendaId, areaId: areas.length === 1 ? area(areas[0]) : null, obs: '', arquivo: { nome: `${nome}.pdf`, dados: papelDemo(nome, linhas, areas) } })
+  ] as const) await acoes.documento(db, como(marta), { tipo, nome, numero, validade, fazendaId, areaId: areas.length === 1 ? area(areas[0]) : null, obs: '', arquivo: { nome: `${nome}.pdf`, dados: papelDemo(nome, linhas, areas) } })
   // Os últimos dez dias quase sem chuva deixam o balanço de água com o que mostrar.
   for (let d = 380; d >= 0; d--) if (ale() < 0.27) await acoes.chuva(db, c, { fazendaId, data: mais(hoje, -d), mm: +((ale() ** 1.8 * 62 + 1.5) * (d < 10 ? 0.12 : 1)).toFixed(1) })
+  await db.q("update documentos d set em=now() - make_interval(days => 3 + 11 * x.n::int, hours => 2 * x.n::int) from (select id, row_number() over (order by nome) n from documentos where org_id=$1) x where x.id=d.id", [c.orgId])
+  // Quem fez o quê nos últimos meses, com as datas do que foi registrado acima.
+  await db.q(`insert into auditoria (org_id,usuario_id,acao,entidade_id,dados,em) select $1,quem,acao,id,dados,em from (
+      select operador_id quem,'concluirOperacao' acao,id,null::jsonb dados,concluida_em em from operacoes where org_id=$1 and concluida_em is not null
+      union all select operador_id,'iniciarOperacao',id,null,iniciada_em from operacoes where org_id=$1 and situacao='em_andamento'
+      union all select validada_por,'validarOperacao',id,null,concluida_em + interval '21 hours' from operacoes where org_id=$1 and situacao='validada'
+      union all select usuario_id,'ocorrencia',id,null,em from ocorrencias where org_id=$1
+      union all select usuario_id,'documento',id,null,em from documentos where org_id=$1
+      union all select usuario_id,'entrada',null,jsonb_build_object('produtoId',produto_id),em from movimentos where org_id=$1 and motivo='entrada'
+      union all select $2::uuid,'chuva',null,jsonb_build_object('mm',mm),data + time '10:40' from chuvas where org_id=$1
+    ) x where em between now() - interval '150 days' and now() order by em`, [c.orgId, jonas])
   return { usuarioId: c.usuarioId, orgId: c.orgId }
 }

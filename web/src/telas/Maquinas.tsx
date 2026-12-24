@@ -8,7 +8,7 @@ import { Formulario } from '../comp/formulario.tsx'
 import { foiFeita } from '../comp/operacao.tsx'
 import { FotoCartao, fotoMaquina, Medida } from '../comp/vidro.tsx'
 import { useAgir, useDados, useIndice } from '../dados.tsx'
-import { data, mes, n0, n1, plural, reais } from '../formato.ts'
+import { data, ha as txtHa, mes, n0, n1, plural, reais } from '../formato.ts'
 import type { Maquina } from '../tipos.ts'
 
 type Modo = 'fichas' | 'tabela'
@@ -139,7 +139,7 @@ export default function Maquinas() {
                       <td data-r="Na safra" className="n">
                         {m.horasSafra ? (
                           <>
-                            {n0(m.horasSafra)} h<small>{n0(m.haSafra)} ha</small>
+                            {n0(m.horasSafra)} h<small>{txtHa(m.haSafra)} ha</small>
                           </>
                         ) : (
                           ''

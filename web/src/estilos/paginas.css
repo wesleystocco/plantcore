@@ -1804,6 +1804,23 @@ dialog.busca[open] {
   color: #12281b;
   background: linear-gradient(145deg, #f7e08a, #8fc46a);
 }
+/* Atividades: duas colunas quando cabem, para a linha não atravessar a tela inteira quase vazia. */
+.atividades {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(49%, min(100%, 400px)), 1fr));
+}
+.atividades > li {
+  border-top: 1px solid var(--risco);
+  margin-top: -1px;
+}
+.atividades .iniciais {
+  width: 38px;
+  height: 38px;
+  font-size: 13.5px;
+}
+.atividades .fraco {
+  text-align: right;
+}
 .pessoa.nova {
   justify-content: center;
   border-style: dashed;

@@ -279,6 +279,20 @@
     display: none;
   }
 
+  /* Atividades: a data desce para baixo do texto, que assim usa a linha toda */
+  .atividades > li {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 2px 14px;
+  }
+  .atividades .iniciais {
+    grid-row: span 2;
+  }
+  .atividades .fraco {
+    text-align: left;
+    font-size: 13px;
+  }
+
   /* No celular as telas moram em "Mais"; o menu da conta fica só com o que é da pessoa */
   .menu > .menu-caixa > a {
     display: none;

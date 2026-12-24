@@ -75,7 +75,6 @@
   background: var(--vidro);
   border-color: var(--vidro-borda);
   backdrop-filter: var(--desfoque);
-  -webkit-backdrop-filter: var(--desfoque);
 }
 
 /* Nome da fazenda e ferramentas */

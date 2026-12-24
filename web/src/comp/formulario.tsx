@@ -2,7 +2,7 @@ import { Camera, Crosshair, FileUp, Plus, Trash2 } from 'lucide-react'
 import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { NomeAcao } from '../../../server/acoes.ts'
 import { corArea, useChave, useDados, useIndice } from '../dados.tsx'
-import { lerNumero, n1, plural, qtd } from '../formato.ts'
+import { fino, lerNumero, plural, qtd } from '../formato.ts'
 import { BotaoSeguro, Gaveta, Silhueta } from './base.tsx'
 import { fotoCultura, fotoInsumo, fotoMaquina, fotoServico } from './vidro.tsx'
 
@@ -81,8 +81,8 @@ function CampoForm({ c, v, mudar, todos }: { c: Campo; v: any; mudar(x: any): vo
   if (c.tipo === 'talhoes') {
     const marca = (x: string) => mudar(c.multiplos === false ? [x] : v.includes(x) ? v.filter((y: string) => y !== x) : [...v, x])
     const ha = ix.talhoes.filter(t => v.includes(t.id)).reduce((s, t) => s + t.areaHa, 0)
-    return <fieldset className={cls}><legend>{c.rotulo}</legend><div className="escolhe-talhao">{ix.talhoes.map(t => { const s = v.includes(t.id); return <button key={t.id} type="button" aria-pressed={s} onClick={() => marca(t.id)}><Silhueta area={t} cor={s ? '#f2cf3a' : corArea(t, ix)} tam={30} /><span>{t.nome}<small style={{ display: 'block' }}>{n1(t.areaHa)} ha</small></span></button> })}</div>
-      <small>{v.length ? `${plural(v.length, 'escolhido', 'escolhidos')}, ${n1(ha)} ha` : 'Toque nos talhões.'}{c.multiplos !== false && ix.talhoes.length > 1 && <> <button type="button" style={{ textDecoration: 'underline' }} onClick={() => mudar(v.length === ix.talhoes.length ? [] : ix.talhoes.map(t => t.id))}>{v.length === ix.talhoes.length ? 'Limpar' : 'Escolher todos'}</button></>}</small></fieldset>
+    return <fieldset className={cls}><legend>{c.rotulo}</legend><div className="escolhe-talhao">{ix.talhoes.map(t => { const s = v.includes(t.id); return <button key={t.id} type="button" aria-pressed={s} onClick={() => marca(t.id)}><Silhueta area={t} cor={s ? '#f2cf3a' : corArea(t, ix)} tam={30} /><span>{t.nome}<small style={{ display: 'block' }}>{fino(t.areaHa)} ha</small></span></button> })}</div>
+      <small>{v.length ? `${plural(v.length, 'escolhido', 'escolhidos')}, ${fino(ha)} ha` : 'Toque nos talhões.'}{c.multiplos !== false && ix.talhoes.length > 1 && <> <button type="button" style={{ textDecoration: 'underline' }} onClick={() => mudar(v.length === ix.talhoes.length ? [] : ix.talhoes.map(t => t.id))}>{v.length === ix.talhoes.length ? 'Limpar' : 'Escolher todos'}</button></>}</small></fieldset>
   }
   if (c.tipo === 'insumos') {
     const ha = ix.talhoes.filter(t => todos.areaIds?.includes(t.id)).reduce((s, t) => s + t.areaHa, 0)

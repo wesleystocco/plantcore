@@ -1,7 +1,7 @@
 // Formulários de cultivo, usados na safra e na página do talhão.
 import { diasEntre, somarDias } from '../../../shared/regras.ts'
 import { useDados, useIndice } from '../dados.tsx'
-import { data, n0, n1, plural, reais } from '../formato.ts'
+import { data, fino, n0, n1, plural, reais } from '../formato.ts'
 import type { Cultivo } from '../tipos.ts'
 import { Pilha, Selo } from './base.tsx'
 import { type Campo, Formulario } from './formulario.tsx'
@@ -39,7 +39,7 @@ function Projecao({ v, ha: fixa }: { v: any; ha?: number }) {
         <small>sacas</small>
       </p>
       <p className="fraco">
-        em {n1(ha)} ha{dias > 0 && `, ${dias} dias depois do plantio`}
+        em {fino(ha)} ha{dias > 0 && `, ${dias} dias depois do plantio`}
       </p>
       {r.veValores && preco > 0 && (
         <>
@@ -109,7 +109,7 @@ export function EditarCultivo({ k, fechar }: { k: Cultivo; fechar(): void }) {
     <Formulario
       acao="cultivoEditar"
       titulo="Editar cultivo"
-      sub={`Talhão ${ix.area.get(k.areaId)?.nome}, ${n1(k.areaHa)} ha`}
+      sub={`Talhão ${ix.area.get(k.areaId)?.nome}, ${fino(k.areaHa)} ha`}
       botao="Salvar"
       feito="Cultivo salvo."
       fechar={fechar}

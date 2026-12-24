@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { alqueires, perimetroM } from '../../../shared/regras.ts'
 import { corArea, useDados, useIndice } from '../dados.tsx'
-import { n1 } from '../formato.ts'
+import { fino, n1 } from '../formato.ts'
 import type { Area } from '../tipos.ts'
 import { useDica } from './base.tsx'
 
@@ -23,7 +23,7 @@ export function DesenhoFazenda({ areas, cor, detalhe, tocar, marcada }: { areas:
   return (
     <svg className="desenho-fazenda" viewBox={`0 0 ${W.toFixed(0)} ${H.toFixed(0)}`} role="img" aria-label={`Desenho de ${areas.length} áreas da fazenda`}>
       {formas.map(({ a, d }) => (
-        <path key={a.id} d={d} fill={cor(a)} fillRule="evenodd" className={marcada === a.id ? 'marcada' : undefined} {...dica(`${a.nome}, ${n1(a.areaHa)} ha${detalhe ? `\n${detalhe(a)}` : ''}`)} style={tocar && a.tipo === 'talhao' ? { cursor: 'pointer' } : undefined} onClick={tocar && a.tipo === 'talhao' ? () => tocar(a) : undefined} />
+        <path key={a.id} d={d} fill={cor(a)} fillRule="evenodd" className={marcada === a.id ? 'marcada' : undefined} {...dica(`${a.nome}, ${fino(a.areaHa)} ha${detalhe ? `\n${detalhe(a)}` : ''}`)} style={tocar && a.tipo === 'talhao' ? { cursor: 'pointer' } : undefined} onClick={tocar && a.tipo === 'talhao' ? () => tocar(a) : undefined} />
       ))}
     </svg>
   )
@@ -53,7 +53,7 @@ export function MedidasArea({ nova }: { nova: Pick<Area, 'geometria' | 'areaHa' 
       <dl className="pares">
         <div>
           <dt>Área</dt>
-          <dd>{n1(nova.areaHa)} ha</dd>
+          <dd>{fino(nova.areaHa)} ha</dd>
         </div>
         <div>
           <dt>Volta completa</dt>
@@ -63,7 +63,7 @@ export function MedidasArea({ nova }: { nova: Pick<Area, 'geometria' | 'areaHa' 
         {total > 0 && (
           <div>
             <dt>Fazenda com esta área</dt>
-            <dd>{n1(total + nova.areaHa)} ha</dd>
+            <dd>{fino(total + nova.areaHa)} ha</dd>
           </div>
         )}
       </dl>

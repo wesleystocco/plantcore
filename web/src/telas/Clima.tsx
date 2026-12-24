@@ -199,10 +199,10 @@ function Chuvas({ hoje }: { hoje: string }) {
       }
     >
       {l.length ? (
-        <div className="duas">
-          <div className="folha rola">
+        <div className="duas estica">
+          <div className="folha rola miolo encosta">
             <Colunas
-              altura={220}
+              altura={240}
               itens={meses.map((k) => {
                 const v = soma((d) => d.startsWith(k)), dias = new Set(l.filter((c) => c.data.startsWith(k) && c.mm > 0).map((c) => c.data)).size
                 return { nome: `${mes(`${k}-15`)}${k.endsWith('-01') ? ` ${k.slice(2, 4)}` : ''}`, v, txt: v ? n0(v) : '', cor: 'var(--chuva)', dica: `${mes(`${k}-15`)} de ${k.slice(0, 4)}\n${n1(v)} mm em ${plural(dias, 'dia', 'dias')} de chuva` }

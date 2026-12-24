@@ -10,7 +10,7 @@ import { LinhaOcorrencia, NovaOcorrencia, VerOcorrencia } from '../comp/ocorrenc
 import { AcoesOperacao, custoOperacao, foiFeita, LinhaOperacao, NovaOperacao, VerOperacao } from '../comp/operacao.tsx'
 import { Cartao, FotoCartao, fotoMaquina, fotoServico, Medida } from '../comp/vidro.tsx'
 import { corArea, useDados, useIndice } from '../dados.tsx'
-import { data, ha as txtHa, n0, n1, plural, quando, semana as diaSemana } from '../formato.ts'
+import { data, fino, ha as txtHa, n0, plural, quando, semana as diaSemana } from '../formato.ts'
 import type { Ocorrencia, Operacao } from '../tipos.ts'
 
 type Ver = 'abertas' | 'validar' | 'feitas' | 'ocorrencias'
@@ -26,7 +26,7 @@ const COMECO: [string, string, string, string][] = [
 export default function Operacoes() {
   const { r, safra, pode } = useDados(), ix = useIndice(), [busca, setBusca] = useSearchParams()
   const ver = (busca.get('ver') as Ver) || 'abertas', [pessoa, setPessoa] = useState(r.usuario.papel === 'operador' ? r.usuario.id : ''), [tipo, setTipo] = useState('')
-  const [nova, setNova] = useState<keyof typeof TIPOS_OPERACAO | 'operacao' | 'ocorrencia' | null>(null), [oc, setOc] = useState<Ocorrencia | null>(null), [mostrar, setMostrar] = useState(POR_VEZ), [dia, setDia] = useState(''), [aberta, setAberta] = useState('')
+  const [nova, setNova] = useState<keyof typeof TIPOS_OPERACAO | 'operacao' | 'ocorrencia' | null>(null), [oc, setOc] = useState<Ocorrencia | null>(null), [mostrar, setMostrar] = useState(POR_VEZ), [dia, setDia] = useState(''), [longe, setLonge] = useState(12), [aberta, setAberta] = useState('')
   useAbrirPorLink('op', setAberta)
   const daBusca = r.operacoes.find((o) => o.id === aberta), novata = !r.operacoes.length, falta = !ix.talhoes.length ? 'talhoes' : !r.safraId ? 'safra' : ''
 
@@ -57,7 +57,7 @@ export default function Operacoes() {
       <Faixa
         foto="operacoes"
         titulo="Operações"
-        sub="Do planejamento à conferência, com insumos, máquina e custo de cada serviço."
+        sub={`Do planejamento à conferência, com insumos, máquina ${r.veValores ? 'e custo' : 'e horas'} de cada serviço.`}
         numeros={[
           [n0(ix.abertas.filter((o) => o.situacao === 'em_andamento').length), 'em andamento'],
           [n0(ix.atrasadas.length), ix.atrasadas.length === 1 ? 'atrasada' : 'atrasadas'],
@@ -142,12 +142,17 @@ export default function Operacoes() {
             grupos
               .filter(([, l]) => l.length)
               .map(([titulo, l]) => (
-                <Secao key={titulo} titulo={titulo} sub={`${plural(l.length, 'operação', 'operações')}, ${n0(l.reduce((s, o) => s + o.areaPrevistaHa, 0))} ha`}>
+                <Secao key={titulo} titulo={titulo} sub={`${plural(l.length, 'operação', 'operações')}, ${txtHa(l.reduce((s, o) => s + o.areaPrevistaHa, 0))} ha`}>
                   <ul className="lista">
-                    {l.map((o) => (
+                    {(titulo === 'Mais adiante' ? l.slice(0, longe) : l).map((o) => (
                       <LinhaOperacao key={o.id} o={o} />
                     ))}
                   </ul>
+                  {titulo === 'Mais adiante' && l.length > longe && (
+                    <button className="bt claro mais-itens" onClick={() => setLonge(l.length)}>
+                      Mostrar as outras {l.length - longe}
+                    </button>
+                  )}
                 </Secao>
               ))
           ) : (
@@ -231,7 +236,7 @@ function AoVivo({ o, planejar }: { o?: Operacao; planejar(): void }) {
   const m = ix.maquina.get(o.maquinaId ?? ''), a = ix.area.get(o.areaId), p = ix.pessoa.get(o.operadorId ?? ''), andando = o.situacao === 'em_andamento'
   const passou = andando && o.iniciadaEm ? Math.max(0, (agora - Date.parse(o.iniciadaEm)) / 3_600_000) : 0, previsto = m?.horasSafra ? o.areaPrevistaHa / (m.haSafra / m.horasSafra) : 0
   const itens: [string, string][] = [
-    [n1(o.areaPrevistaHa), 'hectares'],
+    [fino(o.areaPrevistaHa), 'hectares'],
     ...(previsto ? [[duracao(previsto), 'de serviço, pelo ritmo da máquina'] as [string, string]] : []),
     [String(o.insumos.length || 'nenhum'), o.insumos.length > 1 ? 'insumos na receita' : 'insumo na receita'],
   ]

@@ -28,6 +28,22 @@ it('estoque e silos nunca ficam negativos', () => {
     expect(kg / 1000).toBeLessThanOrEqual(s.capacidadeT)
   }
 })
+it('nenhum movimento é de zero, e cada um está no nome de quem faria aquilo', () => {
+  for (const m of r.movimentos) expect(Math.abs(m.quantidade), JSON.stringify(m)).toBeGreaterThan(0.001)
+  expect(new Set(r.movimentos.filter((m: any) => m.motivo === 'aplicacao').map((m: any) => m.usuario))).toEqual(new Set(['Jonas Weber', 'Luan Pires']))
+  expect(new Set(r.movimentos.filter((m: any) => m.motivo === 'entrada').map((m: any) => m.usuario))).toEqual(new Set(['Davi Fontana']))
+})
+it('os nomes seguem a ordem alfabética do português em qualquer banco', () => {
+  const nomes = r.produtos.map((p: any) => p.nome)
+  expect(nomes.indexOf('Óleo mineral')).toBeLessThan(nomes.indexOf('Protioconazol + trifloxistrobina'))
+  expect(r.areas[0].nome).toBe('Açude')
+})
+it('a lista de atividades já nasce com o que a equipe fez, sem nada no futuro', async () => {
+  const l = await b.q('select acao,em,usuario_id from auditoria where org_id=$1 order by id desc', [r.org.id])
+  expect(l.length).toBeGreaterThan(40)
+  expect(new Set(l.map((x) => x.acao)).size).toBeGreaterThan(5)
+  for (const x of l) { expect(Date.parse(x.em)).toBeLessThanOrEqual(Date.now()); expect(x.usuario_id, x.acao).toBeTruthy() }
+})
 it('cada talhão tem histórico de três safras', () => {
   for (const a of r.areas.filter((a: any) => a.tipo === 'talhao')) expect(new Set(r.historico.filter((h: any) => h.areaId === a.id).map((h: any) => h.safra)).size).toBe(3)
 })

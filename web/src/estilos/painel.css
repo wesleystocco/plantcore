@@ -304,7 +304,6 @@
 }
 .perto .bt.vidrado {
   backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
 }
 .mira {
   position: absolute;
@@ -399,7 +398,6 @@
   background: linear-gradient(165deg, rgb(46 76 58 / 0.6), rgb(14 34 23 / 0.72));
   border: 1px solid rgb(255 255 255 / 0.18);
   backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
 }
 .perto-lista button:hover {
   background: rgb(62 94 74 / 0.75);

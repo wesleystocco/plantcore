@@ -21,7 +21,7 @@ import { BarrasVivas, Cartao, CartaoFoto, Matriz, Medida } from '../comp/vidro.t
 import { EscalaVigor, useSatelite } from '../comp/satelite.tsx'
 import { corNdvi, ndviTxt, tendencia } from '../comp/vigor.ts'
 import { COR_NEUTRA, COR_TIPO, corArea, useDados, useIndice } from '../dados.tsx'
-import { data, ha as txtHa, n0, n1, plural, quando, reais } from '../formato.ts'
+import { data, fino, ha as txtHa, n0, n1, plural, quando, reais } from '../formato.ts'
 import type { Area, Ocorrencia } from '../tipos.ts'
 
 type Camada = 'cultura' | 'vigor' | 'tarefas' | 'margem'
@@ -38,7 +38,7 @@ function invade(g: Poli, areas: Area[], exceto?: string) {
     try {
       const x = turfIntersect({ type: 'FeatureCollection', features: [g, a.geometria].map((geometry) => ({ type: 'Feature', properties: {}, geometry })) } as GeoJSON.FeatureCollection<Poli>)
       const ha = x ? areaHa(x.geometry) : 0
-      return ha > 0.3 ? [`${a.nome} (${n1(ha)} ha)`] : []
+      return ha > 0.3 ? [`${a.nome} (${fino(ha)} ha)`] : []
     } catch {
       return []
     }
@@ -297,7 +297,7 @@ export default function Fazenda() {
           <div className="cresce">
             <b>{desenho.modo === 'novo' ? 'Toque no mapa em cada canto da área' : `Arraste os pontos para ajustar ${desenho.area.nome}`}</b>
             <div className="fraco">
-              {traco ? `${n1(traco.ha)} ha` : desenho.modo === 'novo' ? 'Para fechar, toque de novo no primeiro ponto.' : `${n1(desenho.area.areaHa)} ha`}
+              {traco ? `${fino(traco.ha)} ha` : desenho.modo === 'novo' ? 'Para fechar, toque de novo no primeiro ponto.' : `${fino(desenho.area.areaHa)} ha`}
               {desenho.modo === 'editar' && sobre.length > 0 && `, passa por cima de ${sobre.join(', ')}`}
             </div>
           </div>
@@ -318,7 +318,7 @@ export default function Fazenda() {
         <Formulario
           acao="areas"
           titulo="Salvar área"
-          sub={`${n1(traco.ha)} ha medidos no mapa`}
+          sub={`${fino(traco.ha)} ha medidos no mapa`}
           botao="Salvar área"
           feito="Área salva. Desenhe a próxima ou toque em Terminar."
           inicial={{ tipo: 'talhao', posse: 'propria', fazendaId: fazenda?.id }}
@@ -533,7 +533,7 @@ function PainelFoco({ a, escolhida, fechar, ajustar, ocorrencia }: { a: Area; es
         <div>
           <h2>{a.nome}</h2>
           <p className="fraco">
-            {n1(a.areaHa)} ha, {c && k ? `${c.nome.toLowerCase()}` : (talhao ? POSSES[a.posse] : TIPOS_AREA[a.tipo]).toLowerCase()}
+            {fino(a.areaHa)} ha, {c && k ? `${c.nome.toLowerCase()}` : (talhao ? POSSES[a.posse] : TIPOS_AREA[a.tipo]).toLowerCase()}
           </p>
         </div>
         <Silhueta area={a} cor={corArea(a, ix)} tam={54} contorno="#fff" />
@@ -632,7 +632,7 @@ function Importar({ itens, fechar }: { itens: Awaited<ReturnType<typeof lerArqui
   }
   const total = { nome: 'Áreas escolhidas', v: usar.reduce((s, l) => s + l.ha, 0) }
   return (
-    <Gaveta foto="safras" titulo="Importar áreas" sub={`${plural(usar.length, 'área escolhida', 'áreas escolhidas')}, ${n1(total.v)} ha`} fechar={fechar} travada>
+    <Gaveta foto="safras" titulo="Importar áreas" sub={`${plural(usar.length, 'área escolhida', 'áreas escolhidas')}, ${fino(total.v)} ha`} fechar={fechar} travada>
       <div className="meio">
         {!fazenda && (
           <div className="campo separa-baixo">
@@ -659,7 +659,7 @@ function Importar({ itens, fechar }: { itens: Awaited<ReturnType<typeof lerArqui
                   </option>
                 ))}
               </select>
-              <span>{n1(l.ha)} ha</span>
+              <span>{fino(l.ha)} ha</span>
               {l.sobre.length > 0 && <small className="neg">Passa por cima de {l.sobre.join(', ')}</small>}
             </li>
           ))}
@@ -670,7 +670,7 @@ function Importar({ itens, fechar }: { itens: Awaited<ReturnType<typeof lerArqui
           </div>
         )}
         <div className="separa">
-          <Pilha legenda={false} partes={usar.map((l, i) => ({ nome: l.nome, v: l.ha, cor: { talhao: COR_USO.propria, preservacao: COR_USO.preservacao, agua: COR_USO.agua, instalacao: COR_USO.instalacao }[l.tipo] ?? ['#8fc46a', '#f2cf3a'][i % 2] }))} fmt={(v) => `${n1(v)} ha`} />
+          <Pilha legenda={false} partes={usar.map((l, i) => ({ nome: l.nome, v: l.ha, cor: { talhao: COR_USO.propria, preservacao: COR_USO.preservacao, agua: COR_USO.agua, instalacao: COR_USO.instalacao }[l.tipo] ?? ['#8fc46a', '#f2cf3a'][i % 2] }))} fmt={(v) => `${fino(v)} ha`} />
         </div>
         <div role="alert">{erro && <p className="recado erro separa">{erro}</p>}</div>
       </div>

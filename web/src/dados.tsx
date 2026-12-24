@@ -1,9 +1,9 @@
 import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query'
-import { del, get, update } from 'idb-keyval'
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { NomeAcao } from '../../server/acoes.ts'
 import type { Entrada } from '../../shared/esquemas.ts'
 import { type Acao, classificarCarga, diasEntre, hojeISO, necessidadeInsumos, pode, resultadoCultivo, somarDias, vigorAbaixo } from '../../shared/regras.ts'
+import { apagar, ler, mudar } from './aparelho.ts'
 import type { Area, Cultivo, Retrato } from './tipos.ts'
 
 // ───────────── Conversa com o servidor ─────────────
@@ -43,7 +43,7 @@ export interface Envio {
   erro?: string
 }
 const FILA = 'fila-envios'
-const lerFila = async () => (await get<Envio[]>(FILA)) ?? []
+const lerFila = async () => (await ler<Envio[]>(FILA)) ?? []
 /** Ações que o campo precisa fazer sem sinal. As demais pedem conexão. */
 const SEM_SINAL = new Set<NomeAcao>(['iniciarOperacao', 'concluirOperacao', 'ocorrencia', 'chuva', 'abastecimento', 'carga'])
 
@@ -167,7 +167,7 @@ export async function limparAparelho(q: QueryClient) {
   q.clear()
   sessionStorage.clear()
   localStorage.removeItem('fazenda')
-  await Promise.all([del(FILA), del('cache-plantcore'), globalThis.caches?.delete('dados-externos')])
+  await Promise.all([apagar(FILA), apagar('cache-plantcore'), globalThis.caches?.delete('dados-externos')])
 }
 
 let enviando = false
@@ -197,7 +197,7 @@ export function Dados({ children, carregando, semSessao, semConexao }: { childre
   })
   const semAcesso = error instanceof ErroApi && error.status === 401
   // Quem perdeu o acesso não deve continuar com os dados da fazenda guardados no aparelho.
-  useEffect(() => { if (semAcesso) void del('cache-plantcore') }, [semAcesso])
+  useEffect(() => { if (semAcesso) void apagar('cache-plantcore') }, [semAcesso])
 
   const usuarioId = data?.usuario.id, dono = useRef(usuarioId)
   dono.current = usuarioId
@@ -222,11 +222,11 @@ export function Dados({ children, carregando, semSessao, semConexao }: { childre
         vistos.add(e.chave)
         try {
           await api(`/acao/${e.acao}`, { corpo: e.dados, chave: e.chave })
-          await update<Envio[]>(FILA, (f = []) => f.filter((x) => x.chave !== e.chave))
+          await mudar<Envio[]>(FILA, (f = []) => f.filter((x) => x.chave !== e.chave))
           enviados++
         } catch (x) {
           if (semResposta(x) || [401, 429].includes((x as ErroApi).status)) break // tenta de novo depois
-          await update<Envio[]>(FILA, (f = []) => f.map((y) => (y.chave === e.chave ? { ...y, erro: (x as Error).message } : y)))
+          await mudar<Envio[]>(FILA, (f = []) => f.map((y) => (y.chave === e.chave ? { ...y, erro: (x as Error).message } : y)))
         }
       }
       if (enviados) {
@@ -251,7 +251,8 @@ export function Dados({ children, carregando, semSessao, semConexao }: { childre
 
   const enviar = useCallback(async (acao: NomeAcao, dados: any, resumo: string, chave = uuid()) => {
     const enfileirar = async () => {
-      await update<Envio[]>(FILA, (f = []) => [...f, { chave, usuarioId: dono.current!, acao, dados, em: new Date().toISOString(), resumo }])
+      try { await mudar<Envio[]>(FILA, (f = []) => [...f, { chave, usuarioId: dono.current!, acao, dados, em: new Date().toISOString(), resumo }]) }
+      catch { throw new Error('Sem sinal, e não deu para guardar no aparelho. Confira se ele tem espaço livre e tente de novo.') }
       await relerFila()
       avisar('Sem sinal. O registro ficou no aparelho e será enviado quando a internet voltar.')
       return { naFila: true }
@@ -282,7 +283,7 @@ export function Dados({ children, carregando, semSessao, semConexao }: { childre
     safra: r.safras.find((s) => s.id === r.safraId),
     fazenda: r.fazendas.length === 1 ? r.fazendas[0] : r.fazendas.find((f) => f.id === fazendaId),
     online: rede && !(error && semResposta(error)),
-    descartar: async (k) => { await update<Envio[]>(FILA, (f = []) => f.filter((e) => e.chave !== k)); await relerFila() },
+    descartar: async (k) => { await mudar<Envio[]>(FILA, (f = []) => f.filter((e) => e.chave !== k)); await relerFila() },
     pode: (a) => pode(r.usuario.papel, a),
     mudarSafra: (id) => { sessionStorage.setItem('safra', id); setSafraId(id) },
     mudarFazenda: (id) => { localStorage.setItem('fazenda', id); setFazendaId(id) },

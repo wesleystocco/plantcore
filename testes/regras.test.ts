@@ -30,6 +30,11 @@ describe('classificação da carga', () => {
 describe('estoque', () => {
   const lotes = [{ id: 'b', saldo: 100, custoUnit: 12, validade: '2027-10-01' }, { id: 'a', saldo: 50, custoUnit: 10, validade: '2027-01-01' }]
   it('usa primeiro o lote que vence antes', () => expect(baixarLotes(lotes, 80)).toEqual([{ loteId: 'a', quantidade: 50, custoUnit: 10 }, { loteId: 'b', quantidade: 30, custoUnit: 12 }]))
+  it('resto de conta com vírgula em um lote vazio não vira uma baixa de zero', () => {
+    const vazio = { id: 'a', saldo: 0.1 + 0.2 - 0.3, custoUnit: 10, validade: '2027-01-01' }
+    expect(vazio.saldo).toBeGreaterThan(0)
+    expect(baixarLotes([vazio, lotes[0]], 80)).toEqual([{ loteId: 'b', quantidade: 80, custoUnit: 12 }])
+  })
   it('registra a falta sem lote, ao custo médio', () => {
     const b = baixarLotes(lotes, 160)
     expect(b.at(-1)).toMatchObject({ loteId: null, quantidade: 10 })

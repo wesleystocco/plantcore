@@ -44,12 +44,13 @@ export function classificarCarga(p: Pesagem, umidadePadrao = 14, impurezaPadrao 
 // ───────────── Estoque ─────────────
 export interface LoteSaldo { id: string; saldo: number; custoUnit: number; validade: string | null }
 export interface Baixa { loteId: string | null; quantidade: number; custoUnit: number }
+const POUCO = 1e-6 // resto de conta com vírgula, não é produto
 /**
  * Baixa pelo lote que vence primeiro. Se faltar saldo, o restante sai sem lote ao custo médio:
  * o produto já foi aplicado no campo, então o registro não pode ser recusado, e sim conferido.
  */
 export function baixarLotes(lotes: LoteSaldo[], quantidade: number): Baixa[] {
-  const ordem = lotes.filter(l => l.saldo > 0)
+  const ordem = lotes.filter(l => l.saldo > POUCO)
     .sort((a, b) => (a.validade ?? '9999').localeCompare(b.validade ?? '9999'))
   const totalSaldo = ordem.reduce((s, l) => s + l.saldo, 0)
   const medio = totalSaldo > 0
@@ -58,12 +59,12 @@ export function baixarLotes(lotes: LoteSaldo[], quantidade: number): Baixa[] {
   const baixas: Baixa[] = []
   let falta = quantidade
   for (const l of ordem) {
-    if (falta <= 1e-9) break
+    if (falta <= POUCO) break
     const q = Math.min(l.saldo, falta)
     baixas.push({ loteId: l.id, quantidade: q, custoUnit: l.custoUnit })
     falta -= q
   }
-  if (falta > 1e-9) baixas.push({ loteId: null, quantidade: falta, custoUnit: medio })
+  if (falta > POUCO) baixas.push({ loteId: null, quantidade: falta, custoUnit: medio })
   return baixas
 }
 
