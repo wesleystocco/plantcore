@@ -267,13 +267,13 @@ svg {
 .topo::before {
   content: '';
   position: absolute;
-  inset: 0 0 -30px;
+  inset: 0 0 -8px; /* termina antes dos títulos, que ficam logo abaixo */
   z-index: -1;
   pointer-events: none;
   background: linear-gradient(rgb(7 19 12 / 0.82), rgb(7 19 12 / 0));
   backdrop-filter: blur(14px);
-  mask-image: linear-gradient(#000 52%, transparent);
-  -webkit-mask-image: linear-gradient(#000 52%, transparent);
+  mask-image: linear-gradient(#000 66%, transparent);
+  -webkit-mask-image: linear-gradient(#000 66%, transparent);
 }
 [data-tema='claro'] .topo {
   position: absolute;

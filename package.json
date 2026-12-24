@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.18"
+    "node": ">=24"
   },
   "scripts": {
     "dev": "concurrently -k -n servidor,tela -c green,yellow \"node --watch --env-file-if-exists=.env server/index.ts 8787\" \"vite\"",
