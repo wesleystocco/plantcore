@@ -161,6 +161,40 @@ td button:hover b,
 .quando {
   text-align: right;
 }
+/* Produto e dose no meio da linha, quando há largura para isso */
+.lista {
+  container: lista / inline-size;
+}
+.receita {
+  display: none;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+@container lista (min-width: 860px) {
+  .receita {
+    display: grid;
+    gap: 2px;
+    width: 41%;
+    margin-right: 2%;
+  }
+  .lista > li > .quando {
+    min-width: 130px;
+  }
+}
+.receita li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px 92px;
+  gap: 14px;
+}
+.receita li > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.receita li > :not(:first-child) {
+  text-align: right;
+}
 .foto-oc {
   width: 100%;
   border-radius: 16px;

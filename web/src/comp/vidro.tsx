@@ -3,6 +3,7 @@ import { ArrowUpRight, type LucideIcon } from 'lucide-react'
 import { type CSSProperties, type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useDica } from './base.tsx'
+import { tomDaFoto } from './tons.ts'
 
 // ───────────── Fotos ─────────────
 const semAcento = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
@@ -29,7 +30,7 @@ export const fotoInsumo = (categoria: string) =>
 
 /** Foto de cartão, até 1280 px. Os fundos de página usam `Foto`, que vai até 3840. */
 export const FotoCartao = ({ nome, sizes = '420px', alt = '' }: { nome: string; sizes?: string; alt?: string }) => (
-  <picture className="foto-cartao">
+  <picture className="foto-cartao" style={tomDaFoto(nome)}>
     <source type="image/avif" srcSet={`/fotos/${nome}-640.avif 640w, /fotos/${nome}-1280.avif 1280w`} sizes={sizes} />
     <img src={`/fotos/${nome}-1280.webp`} alt={alt} loading="lazy" decoding="async" />
   </picture>

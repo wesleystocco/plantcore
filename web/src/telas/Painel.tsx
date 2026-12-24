@@ -130,6 +130,16 @@ function Numeros() {
             </div>
           ))}
         </dl>
+        {r.veValores && receita > 0 && (
+          <div className="parte-margem">
+            <div className="trilho">
+              <i style={{ width: `${Math.min(100, (custo / receita) * 100)}%` }} />
+            </div>
+            <p className="legenda-num">
+              {custo <= receita ? `De cada R$ 100 que entram, R$ ${n0((custo / receita) * 100)} pagam a lavoura.` : 'O custo previsto passa da receita.'}
+            </p>
+          </div>
+        )}
       </Cartao>
       {proxima && c && (
         <CartaoFoto foto={fotoCultura(c.nome)} para={`/talhao/${proxima.areaId}`} className="foto-canto" sizes="320px">
@@ -445,6 +455,7 @@ function Vendas() {
   const { r } = useDados(), l = useCulturas(), ix = useIndice()
   if (!r.veValores) return <Cargas />
   const linhas = l.map((x) => { const v = r.contratos.filter((c) => c.culturaId === x.c.id); return { ...x, vendidas: v.reduce((s, c) => s + c.sacas, 0), preco: ix.preco(x.c.id), base: Math.max(x.sacas, v.reduce((s, c) => s + c.sacas, 0), 1) } }).filter((x) => x.sacas >= 1).slice(0, 5)
+  const entregas = r.contratos.filter((c) => c.sacas - c.entregue >= 1).sort((a, b) => a.entregaAte.localeCompare(b.entregaAte)).slice(0, 3)
   return (
     <Cartao titulo="Vendas da safra" para="/colheita">
       <ul className="vendas">
@@ -465,6 +476,22 @@ function Vendas() {
         ))}
         {!linhas.length && <li className="fraco">As vendas aparecem quando houver cultivos planejados.</li>}
       </ul>
+      {entregas.length > 0 && (
+        <div className="entregas">
+          <h4>Próximas entregas</h4>
+          <ul>
+            {entregas.map((c) => (
+              <li key={c.id}>
+                <i className="ponto" style={{ background: ix.cultura.get(c.culturaId)?.cor }} />
+                <span className="cresce">{c.comprador}</span>
+                <span>
+                  {n0(c.sacas - c.entregue)} sc até {data(c.entregaAte)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </Cartao>
   )
 }

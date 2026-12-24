@@ -87,6 +87,20 @@ export function LinhaOperacao({ o, semTalhao }: { o: Operacao; semTalhao?: boole
           )}
         </div>
       </div>
+      <ul className="receita">
+        {o.insumos.slice(0, 3).map((i) => {
+          const p = ix.produto.get(i.produtoId), ha = o.areaFeitaHa ?? o.areaPrevistaHa, total = feita ? (i.usado ?? 0) : i.doseHa * ha
+          return (
+            p && (
+              <li key={i.produtoId}>
+                <span>{p.nome}</span>
+                <span className="fraco">{`${n1(feita ? total / (ha || 1) : i.doseHa)} ${p.unidade}/ha`}</span>
+                <b>{qtd(total, p.unidade)}</b>
+              </li>
+            )
+          )
+        })}
+      </ul>
       <div className="quando">
         {feita ? (
           <>

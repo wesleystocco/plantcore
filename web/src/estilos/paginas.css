@@ -1812,3 +1812,139 @@ dialog.busca[open] {
     padding: 14px;
   }
 }
+
+/* Horas de máquina por serviço */
+.coluna {
+  align-content: start;
+}
+.horas-servico {
+  display: grid;
+  gap: 18px;
+}
+.horas-servico > ul:first-child {
+  display: grid;
+  gap: 14px;
+  padding: 0;
+  list-style: none;
+}
+.horas-servico > ul:first-child li {
+  display: grid;
+  grid-template-columns: 104px 1fr 54px;
+  align-items: center;
+  gap: 14px;
+  font-size: 14.5px;
+}
+.horas-servico li b {
+  font-weight: 500;
+  text-align: right;
+}
+.horas-servico .pilha {
+  height: 18px;
+  border-radius: 7px;
+}
+
+/* Safra: rotação e terra ocupada */
+.coluna-ciclo {
+  min-width: 150px;
+}
+.coluna-ciclo .trilho {
+  margin-bottom: 5px;
+}
+.rotacao {
+  table-layout: fixed;
+}
+.rotacao th:first-child {
+  width: 17%;
+}
+.rotacao th:last-child {
+  width: 21%;
+}
+.rotacao tbody th {
+  color: var(--tinta);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.rotacao tbody th,
+.rotacao tbody td {
+  padding-block: 5px;
+  border-top: 0;
+}
+.rotacao tbody tr:first-child > * {
+  padding-top: 12px;
+}
+.rotacao tbody tr:last-child > * {
+  padding-bottom: 14px;
+}
+.rotacao tbody td:not(:last-child) {
+  padding-inline: 4px;
+}
+.rotacao td > div {
+  display: flex;
+  gap: 3px;
+}
+.rotacao i {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  font-style: normal;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #fff;
+  background: color-mix(in srgb, var(--c) 78%, #06140c);
+  overflow: hidden;
+}
+.filtros {
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--risco);
+}
+.rotacao i.nada {
+  color: var(--tinta-2);
+  background: repeating-linear-gradient(135deg, var(--cartao-3) 0 1.5px, transparent 1.5px 9px);
+}
+.nota-pe {
+  margin-top: auto;
+  padding: 14px 22px 18px;
+  font-size: 14.5px;
+  color: var(--tinta-2);
+  border-top: 1px solid var(--risco);
+}
+.ocupada {
+  display: grid;
+  gap: 18px;
+}
+.ocupada ul {
+  display: grid;
+  gap: 13px;
+  padding: 0;
+  list-style: none;
+}
+.ocupada li {
+  display: grid;
+  grid-template-columns: 82px 1fr 42px;
+  align-items: center;
+  gap: 12px;
+  font-size: 14.5px;
+}
+.ocupada li b {
+  font-weight: 500;
+  text-align: right;
+}
+.ocupada li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ocupada .trilho {
+  height: 12px;
+  border-radius: 6px;
+}
+.ocupada .trilho > i {
+  border-radius: 6px;
+}
+.ocupada .numero-grande small {
+  font-size: 15px;
+  letter-spacing: 0;
+}

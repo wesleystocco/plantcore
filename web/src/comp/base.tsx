@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { tomDaFoto } from './tons.ts'
 import type { Area } from '../tipos.ts'
 
 export type Tema = 'escuro' | 'claro'
@@ -29,9 +30,9 @@ export function useAbrirPorLink(chave: string, abrir: (id: string) => void) {
 /** Foto de fundo em alta resolução: o navegador escolhe até 3840 px conforme a tela. */
 export function Foto({ nome, foco = 'center', sizes = '100vw', alt = '' }: { nome: string; foco?: string; sizes?: string; alt?: string }) {
   return (
-    <picture>
+    <picture style={tomDaFoto(nome)}>
       <source type="image/avif" srcSet={[1280, 2560, 3840].map((w) => `/fotos/${nome}-${w}.avif ${w}w`).join(', ')} sizes={sizes} />
-      <img src={`/fotos/${nome}-2560.webp`} alt={alt} decoding="async" style={{ objectPosition: foco }} />
+      <img src={`/fotos/${nome}-2560.webp`} alt={alt} decoding="async" fetchPriority="high" style={{ objectPosition: foco }} />
     </picture>
   )
 }

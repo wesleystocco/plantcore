@@ -2,7 +2,8 @@ import { CalendarPlus, Download, Pencil, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { diasEntre } from '../../../shared/regras.ts'
-import { csv, Faixa, Pilha, Secao, Silhueta, useDica, Vazio } from '../comp/base.tsx'
+import { cobertura, repeticao, trocaBoa } from '../../../shared/rotacao.ts'
+import { csv, Faixa, Secao, Selo, Silhueta, useDica, Vazio } from '../comp/base.tsx'
 import { FormSafra } from '../comp/cadastro.tsx'
 import { EditarCultivo, EncerrarCultivo, PlanejarCultivo, SeloCultivo } from '../comp/cultivo.tsx'
 import { Anel, FotoCartao, fotoCultura, Medida } from '../comp/vidro.tsx'
@@ -103,103 +104,111 @@ export default function Safra() {
           {ix.talhoes.length ? <Ritmo so={so} /> : <Vazio titulo="Nenhum talhão no mapa" acao={<Link className="bt" to="/">Abrir o mapa</Link>}>Desenhe ou importe os talhões para planejar a safra.</Vazio>}
         </Secao>
 
-        <div className="duas">
-          <Secao
-            titulo="Cultivos"
-            sub={ordem.length ? `${plural(ordem.length, 'cultivo', 'cultivos')}${so ? ` de ${ix.cultura.get(so)?.nome.toLowerCase()}` : ''} nesta safra` : undefined}
-            acao={
-              ordem.length ? (
-                <button className="bt claro" onClick={baixar}>
-                  <Download size={16} />
-                  Baixar planilha
-                </button>
-              ) : undefined
-            }
-          >
-            {ordem.length ? (
-              <div className="tab">
-                <table className="empilha">
-                  <thead>
-                    <tr>
-                      <th>Talhão</th>
-                      <th>Cultura</th>
-                      <th>Plantio</th>
-                      <th>Colheita</th>
-                      <th className="n">Meta</th>
-                      <th className="n">Colhido</th>
-                      <th>Situação</th>
-                      <th />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {ordem.map((k) => {
-                      const c = ix.cultura.get(k.culturaId)!, a = ix.area.get(k.areaId)
-                      return (
-                        <tr key={k.id}>
-                          <td>
-                            <Link to={`/talhao/${k.areaId}`} className="linha">
-                              <Silhueta area={a} cor={c.cor} tam={30} />
-                              <span>
-                                <b>{a?.nome}</b>
-                                <small>{n1(k.areaHa)} ha</small>
-                              </span>
-                            </Link>
+        {ix.talhoes.length > 0 && r.cultivos.length > 0 && (
+          <div className="duas estica">
+            <Rotacao />
+            <TerraOcupada />
+          </div>
+        )}
+
+        <Secao
+          titulo="Cultivos"
+          sub={ordem.length ? `${plural(ordem.length, 'cultivo', 'cultivos')}${so ? ` de ${ix.cultura.get(so)?.nome.toLowerCase()}` : ''} nesta safra` : undefined}
+          acao={
+            ordem.length ? (
+              <button className="bt claro" onClick={baixar}>
+                <Download size={16} />
+                Baixar planilha
+              </button>
+            ) : undefined
+          }
+        >
+          {ordem.length ? (
+            <div className="tab">
+              <table className="empilha">
+                <thead>
+                  <tr>
+                    <th>Talhão</th>
+                    <th>Cultura</th>
+                    <th>Plantio</th>
+                    <th>Colheita</th>
+                    <th className="coluna-ciclo">Ciclo</th>
+                    <th className="n">Meta</th>
+                    <th className="n">Colhido</th>
+                    {r.veValores && <th className="n">Orçado</th>}
+                    <th>Situação</th>
+                    {pode('planejar') && <th />}
+                  </tr>
+                </thead>
+                <tbody>
+                  {ordem.map((k) => {
+                    const c = ix.cultura.get(k.culturaId)!, a = ix.area.get(k.areaId), g = ix.progresso(k), sc = k.producaoKg / c.kgSaca / k.areaHa
+                    return (
+                      <tr key={k.id}>
+                        <td>
+                          <Link to={`/talhao/${k.areaId}`} className="linha">
+                            <Silhueta area={a} cor={c.cor} tam={34} />
+                            <span>
+                              <b>{a?.nome}</b>
+                              <small>{n1(k.areaHa)} ha</small>
+                            </span>
+                          </Link>
+                        </td>
+                        <td data-r="Cultura">
+                          {c.nome}
+                          <small>{k.variedade}</small>
+                        </td>
+                        <td data-r="Plantio">{data(k.plantioReal ?? k.plantioPrevisto)}</td>
+                        <td data-r="Colheita">{data(k.colheitaFinal ?? k.colheitaPrevista)}</td>
+                        <td data-r="Ciclo" className="coluna-ciclo">
+                          <div className="trilho">
+                            <i style={{ width: `${(k.situacao === 'colhido' ? 1 : k.situacao === 'em_campo' ? g.p : 0) * 100}%`, background: c.cor }} />
+                          </div>
+                          <small>{k.situacao === 'em_campo' ? (g.dia > g.total ? 'passou do ciclo' : `dia ${g.dia} de ${g.total}`) : k.situacao === 'planejado' ? `planta ${quando(k.plantioPrevisto)}` : `${g.total} dias`}</small>
+                        </td>
+                        <td data-r="Meta" className="n">
+                          {n1(k.metaScHa)} sc/ha
+                        </td>
+                        <td data-r="Colhido" className="n">
+                          {k.producaoKg > 0 && (
+                            <>
+                              {n1(sc)} sc/ha
+                              <small>{n0((sc / (k.metaScHa || 1)) * 100)}% da meta</small>
+                            </>
+                          )}
+                        </td>
+                        {r.veValores && (
+                          <td data-r="Orçado" className="n">
+                            {k.orcamentoHa ? `${reais(k.orcamentoHa)}/ha` : ''}
                           </td>
-                          <td data-r="Cultura">
-                            {c.nome}
-                            <small>{k.variedade}</small>
-                          </td>
-                          <td data-r="Plantio">{data(k.plantioReal ?? k.plantioPrevisto)}</td>
-                          <td data-r="Colheita">{data(k.colheitaFinal ?? k.colheitaPrevista)}</td>
-                          <td data-r="Meta" className="n">
-                            {n1(k.metaScHa)} sc/ha
-                          </td>
-                          <td data-r="Colhido" className="n">
-                            {k.producaoKg > 0 ? `${n1(k.producaoKg / c.kgSaca / k.areaHa)} sc/ha` : ''}
-                          </td>
-                          <td data-r="Situação">
-                            <SeloCultivo k={k} />
-                          </td>
+                        )}
+                        <td data-r="Situação">
+                          <SeloCultivo k={k} />
+                        </td>
+                        {pode('planejar') && (
                           <td className="n">
-                            {(k.situacao === 'planejado' || k.situacao === 'em_campo') && pode('planejar') && (
+                            {(k.situacao === 'planejado' || k.situacao === 'em_campo') && (
                               <button className="bt claro p" onClick={() => setEditar(k)}>
                                 Editar
                               </button>
                             )}{' '}
-                            {k.situacao === 'em_campo' && (pode('planejar') || pode('colheita')) && k.producaoKg > 0 && (
+                            {k.situacao === 'em_campo' && k.producaoKg > 0 && (
                               <button className="bt claro p" onClick={() => setEncerrar(k)}>
                                 Encerrar
                               </button>
                             )}
                           </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <Vazio titulo="Nenhum cultivo planejado">Escolha os talhões, a cultura e as datas. Se já tem uma safra feita, repita o manejo dela.</Vazio>
-            )}
-          </Secao>
-          {porCultura.length > 0 && (
-            <Secao titulo="Área por cultura" sub="Um talhão com dois cultivos no ano conta duas vezes.">
-              <div className="folha pilha-v">
-                <Pilha partes={porCultura.map(({ c, ks }) => ({ nome: c.nome, cor: c.cor, v: ha(ks) }))} fmt={(v) => `${n1(v)} ha`} />
-                {r.veValores && (
-                  <ul className="lista-simples">
-                    {porCultura.map(({ c, ks }) => (
-                      <li key={c.id}>
-                        <span className="cresce">Orçado para {c.nome.toLowerCase()}</span>
-                        <b>{reais(ks.reduce((s, k) => s + (k.orcamentoHa ?? 0) * k.areaHa, 0) / (ha(ks) || 1))}/ha</b>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </Secao>
+                        )}
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <Vazio titulo="Nenhum cultivo planejado">Escolha os talhões, a cultura e as datas. Se já tem uma safra feita, repita o manejo dela.</Vazio>
           )}
-        </div>
+        </Secao>
       </div>
       {formularios}
     </>
@@ -281,7 +290,7 @@ function Ritmo({ so }: { so: string }) {
                       to={`/talhao/${t.id}`}
                       data-apagado={(so && so !== k.culturaId) || undefined}
                       className={k.situacao === 'planejado' ? 'plano' : k.situacao === 'perdido' ? 'perdido' : ''}
-                      style={{ left: `${pos(de)}%`, width: `${Math.max(1, pos(ate) - pos(de))}%`, background: c.cor, '--c': c.cor } as React.CSSProperties}
+                      style={{ left: `${pos(de)}%`, width: `${Math.max(1, pos(ate) - pos(de))}%`, '--c': c.cor } as React.CSSProperties}
                       aria-label={`${c.nome} em ${t.nome}, de ${data(de)} a ${data(ate)}`}
                       {...dica(`${c.nome}${k.variedade ? `, ${k.variedade}` : ''}\n${data(de)} a ${data(ate)}\n${k.situacao === 'colhido' ? `${n1(k.producaoKg / c.kgSaca / k.areaHa)} sc/ha colhidas` : `Meta de ${n1(k.metaScHa)} sc/ha`}`)}
                     >
@@ -301,5 +310,101 @@ function Ritmo({ so }: { so: string }) {
         )}
       </div>
     </div>
+  )
+}
+
+/** O que passou por cada talhão nas últimas safras. A repetição da mesma cultura aparece na leitura. */
+function Rotacao() {
+  const { r } = useDados(), ix = useIndice(), dica = useDica()
+  const safras = [...r.safras].sort((a, b) => a.inicio.localeCompare(b.inicio)).map((s) => s.nome), ate = safras.slice(0, safras.indexOf(r.safras.find((s) => s.id === r.safraId)?.nome ?? safras.at(-1)!) + 1), colunas = ate.slice(-4)
+  const linhas = ix.talhoes.map((a) => {
+    const l = r.historico.filter((h) => h.areaId === a.id)
+    return { a, l, rep: repeticao(l, ate) }
+  }).sort((x, y) => (y.rep?.vezes ?? 0) - (x.rep?.vezes ?? 0) || x.a.nome.localeCompare(y.a.nome))
+  const repetem = linhas.filter((x) => (x.rep?.vezes ?? 0) > 2), nomes = new Map<string, number>()
+  for (const x of repetem) nomes.set(x.rep!.culturaId, (nomes.get(x.rep!.culturaId) ?? 0) + x.a.areaHa)
+  const [cultura] = [...nomes].sort((x, y) => y[1] - x[1])[0] ?? [], nome = ix.cultura.get(cultura ?? '')?.nome
+  return (
+    <Secao titulo="Rotação de culturas" sub="O que passou por cada talhão, na ordem do plantio.">
+      <div className="tab">
+        <table className="rotacao">
+          <thead>
+            <tr>
+              <th>Talhão</th>
+              {colunas.map((s) => (
+                <th key={s}>{s}</th>
+              ))}
+              <th>Repetição</th>
+            </tr>
+          </thead>
+          <tbody>
+            {linhas.map(({ a, l, rep }) => (
+              <tr key={a.id}>
+                <th scope="row">
+                  <Link to={`/talhao/${a.id}`}>{a.nome}</Link>
+                </th>
+                {colunas.map((s) => {
+                  const ks = l.filter((h) => h.safra === s)
+                  return (
+                    <td key={s}>
+                      <div>
+                        {ks.map((h) => {
+                          const c = ix.cultura.get(h.culturaId)
+                          return (
+                            <i key={h.id} style={{ '--c': c?.cor } as React.CSSProperties} {...dica(`${c?.nome}${h.variedade ? `, ${h.variedade}` : ''}\n${data(h.inicio)} a ${data(h.fim)}${h.producaoKg && c ? `\n${n1(h.producaoKg / c.kgSaca / h.areaHa)} sc/ha` : ''}`)}>
+                              {c?.nome}
+                            </i>
+                          )
+                        })}
+                        {!ks.length && <i className="nada">sem registro</i>}
+                      </div>
+                    </td>
+                  )
+                })}
+                <td>{rep ? <Selo tipo={rep.vezes > 2 ? 'atencao' : undefined}>{`${ix.cultura.get(rep.culturaId)?.nome.toLowerCase()} há ${rep.vezes} safras`}</Selo> : l.length ? <Selo tipo="bom">rodou</Selo> : null}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {nome && (
+        <p className="nota-pe">
+          {n0(nomes.get(cultura!)!)} ha recebem {nome.toLowerCase()} pela terceira safra seguida ou mais. Encaixar {trocaBoa(nome)} ajuda a cortar doenças e pragas que passam de um ano para o outro na palha.
+        </p>
+      )}
+    </Secao>
+  )
+}
+
+/** Quanto da safra cada talhão passa com lavoura, e a maior janela sem nada plantado. */
+function TerraOcupada() {
+  const { safra } = useDados(), ix = useIndice(), dica = useDica()
+  const linhas = ix.talhoes.map((a) => ({ a, ...cobertura((ix.ciclos.get(a.id) ?? []).filter((k) => k.situacao !== 'perdido').map((k) => ({ inicio: k.plantioReal ?? k.plantioPrevisto, fim: k.colheitaFinal ?? k.colheitaPrevista })), safra!.inicio, safra!.fim) })).sort((x, y) => x.p - y.p)
+  const ha = linhas.reduce((s, l) => s + l.a.areaHa, 0) || 1, media = linhas.reduce((s, l) => s + l.p * l.a.areaHa, 0) / ha, abertas = linhas.filter((l) => l.parada.dias > 120)
+  return (
+    <Secao titulo="Terra com lavoura" sub="Parte da safra em que o talhão está plantado.">
+      <div className="miolo ocupada">
+        <p className="numero-grande">
+          {n0(media * 100)}
+          <small>% da safra, na média da fazenda</small>
+        </p>
+        <ul>
+          {linhas.map((l) => (
+            <li key={l.a.id} {...dica(`${l.a.nome}\n${l.dias} dias com lavoura\nMaior janela sem lavoura: ${l.parada.dias} dias, de ${data(l.parada.de)} a ${data(l.parada.ate)}`)}>
+              <span>{l.a.nome}</span>
+              <div className="trilho">
+                <i style={{ width: `${l.p * 100}%`, background: corArea(l.a, ix) }} />
+              </div>
+              <b>{n0(l.p * 100)}%</b>
+            </li>
+          ))}
+        </ul>
+        {abertas.length > 0 && (
+          <p className="fraco">
+            {plural(abertas.length, 'talhão tem', 'talhões têm')} mais de quatro meses seguidos sem lavoura. Aveia, nabo ou outra planta de cobertura protege o solo nessa janela.
+          </p>
+        )}
+      </div>
+    </Secao>
   )
 }

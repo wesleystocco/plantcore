@@ -85,6 +85,27 @@
 .seis {
   display: grid;
 }
+.cresce-cartao {
+  display: flex;
+  flex-direction: column;
+}
+.cresce-cartao .degraus {
+  flex: 1;
+  align-content: space-between;
+}
+.parte-margem {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--risco);
+}
+.parte-margem .trilho > i {
+  background: var(--terra);
+}
+.parte-margem .trilho {
+  background: var(--folha);
+}
 .degraus > div,
 .seis > div {
   display: flex;
@@ -554,6 +575,32 @@
   display: block;
   font-size: 13px;
   color: var(--tinta-2);
+}
+.entregas {
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--risco);
+  font-size: 14px;
+}
+.entregas h4 {
+  font-size: 14px;
+  font-weight: 500;
+}
+.entregas ul {
+  display: grid;
+  gap: 7px;
+  margin-top: 9px;
+  padding: 0;
+  list-style: none;
+  color: var(--tinta-2);
+}
+.entregas li {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+.entregas li > span:last-child {
+  white-space: nowrap;
 }
 .vendas-preco {
   text-align: right;

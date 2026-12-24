@@ -278,7 +278,7 @@ export default function Estoque() {
         >
           {r.produtos.length ? (
             <>
-              <div className="linha quebra separa-baixo">
+              <div className="linha quebra filtros">
                 <input className="filtro" type="search" placeholder="Buscar produto" aria-label="Buscar produto" value={busca} onChange={(e) => setBusca(e.target.value)} />
                 <select className="filtro" aria-label="Categoria" value={categoria} onChange={(e) => setCategoria(e.target.value)}>
                   <option value="">Todas as categorias</option>

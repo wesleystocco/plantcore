@@ -1,8 +1,10 @@
 import { ChevronRight, Download, Fuel, Plus, Wrench } from 'lucide-react'
 import { useState } from 'react'
+import { TIPOS_OPERACAO } from '../../../shared/esquemas.ts'
 import { revisao } from '../../../shared/regras.ts'
-import { BotaoSeguro, Colunas, csv, Faixa, Gaveta, Opcoes, Secao, Selo, useAbrirPorLink, Vazio } from '../comp/base.tsx'
+import { BotaoSeguro, Colunas, csv, Faixa, Gaveta, Opcoes, Secao, Selo, useAbrirPorLink, useDica, Vazio } from '../comp/base.tsx'
 import { Formulario } from '../comp/formulario.tsx'
+import { foiFeita } from '../comp/operacao.tsx'
 import { FotoCartao, fotoMaquina, Medida } from '../comp/vidro.tsx'
 import { useAgir, useDados, useIndice } from '../dados.tsx'
 import { data, mes, n0, n1, plural, reais } from '../formato.ts'
@@ -151,15 +153,18 @@ export default function Maquinas() {
           </Secao>
         )}
         {(r.abastecimentos.length > 0 || r.manutencoes.length > 0) && (
-          <div className="duas">
+          <div className="duas estica">
+            <div className="coluna">
             <Secao titulo="Diesel por mês" sub="Litros colocados nos tanques nos últimos 12 meses.">
               <div className="folha rola">
                 <Colunas altura={230} itens={meses.map((k) => ({ nome: `${mes(`${k}-15`)}${k.endsWith('-01') ? ` ${k.slice(2, 4)}` : ''}`, v: porMes.get(k) ?? 0, txt: porMes.has(k) ? n0(porMes.get(k)!) : '', cor: 'var(--canola)', dica: `${mes(`${k}-15`)} de ${k.slice(0, 4)}\n${n0(porMes.get(k) ?? 0)} litros` }))} />
               </div>
             </Secao>
+            <HorasPorServico />
+            </div>
             <Secao titulo="Últimos registros" sub="Tanque e oficina, do mais novo para o mais antigo.">
               <ul className="lista">
-                {registros.slice(0, 7).map((x) => (
+                {registros.slice(0, 8).map((x) => (
                   <li key={x.id}>
                     <span className="bolinha">{x.litros ? <Fuel size={17} strokeWidth={1.7} /> : <Wrench size={17} strokeWidth={1.7} />}</span>
                     <span className="cresce">
@@ -182,6 +187,46 @@ export default function Maquinas() {
       {abrir?.que === 'abastecer' && <FormAbastecer m={abrir.m} fechar={() => setAbrir(null)} />}
       {abrir?.que === 'manutencao' && <FormManutencao m={abrir.m!} fechar={() => setAbrir(null)} />}
     </>
+  )
+}
+
+const SERVICOS = [['plantio', '#2B8C4B'], ['adubacao', '#C98F00'], ['preparo', '#9B67B1'], ['colheita', '#CC5C33'], ['pulverizacao', '#4489C9']] as const
+/** Em que serviço cada máquina gastou as horas da safra. */
+function HorasPorServico() {
+  const { r } = useDados(), dica = useDica()
+  const linhas = r.maquinas.map((m) => {
+    const ops = r.operacoes.filter((o) => o.maquinaId === m.id && foiFeita(o) && !!o.horas), soma = (f: (t: string) => boolean) => ops.filter((o) => f(o.tipo)).reduce((s, o) => s + o.horas!, 0)
+    const partes = [...SERVICOS.map(([t, cor]) => ({ nome: TIPOS_OPERACAO[t] as string, cor: cor as string, v: soma((x) => x === t) })), { nome: 'Outros serviços', cor: 'var(--tinta-3)', v: soma((x) => !SERVICOS.some(([t]) => t === x)) }].filter((p) => p.v > 0)
+    return { m, partes, total: partes.reduce((s, p) => s + p.v, 0) }
+  }).filter((l) => l.total > 0).sort((a, b) => b.total - a.total)
+  if (!linhas.length) return null
+  const maior = linhas[0].total, usados = [...new Map(linhas.flatMap((l) => l.partes).map((p) => [p.nome, p.cor]))]
+  return (
+    <Secao titulo="Horas por serviço" sub="O que cada máquina fez nesta safra, pelas operações concluídas.">
+      <div className="miolo horas-servico">
+        <ul>
+          {linhas.map(({ m, partes, total }) => (
+            <li key={m.id}>
+              <span>{m.nome}</span>
+              <div className="pilha" style={{ width: `${(total / maior) * 100}%` }}>
+                {partes.map((p) => (
+                  <i key={p.nome} style={{ flexGrow: p.v, background: p.cor }} {...dica(`${m.nome}\n${p.nome}: ${n0(p.v)} horas`)} />
+                ))}
+              </div>
+              <b>{n0(total)} h</b>
+            </li>
+          ))}
+        </ul>
+        <ul className="legenda deitada">
+          {usados.map(([nome, cor]) => (
+            <li key={nome}>
+              <i className="ponto" style={{ background: cor }} />
+              {nome}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Secao>
   )
 }
 

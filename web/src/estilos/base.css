@@ -436,7 +436,8 @@ select.pilula {
   background: var(--mata);
   overflow: hidden;
 }
-.cenario img {
+.cenario img,
+.cenario picture {
   position: absolute;
   inset: 0;
   width: 100%;
