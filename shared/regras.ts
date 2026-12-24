@@ -75,8 +75,9 @@ export interface Baixa {
 }
 const POUCO = 1e-6 // resto de conta com vírgula, não é produto
 /**
- * Baixa pelo lote que vence primeiro. Se faltar saldo, o restante sai sem lote ao custo médio:
- * o produto já foi aplicado no campo, então o registro não pode ser recusado, e sim conferido.
+ * Baixa pelo lote que vence primeiro. Com validades iguais, ou sem validade, segue a ordem recebida, que é a de entrada.
+ * Se faltar saldo, o restante sai sem lote ao custo médio: o produto já foi aplicado no campo, então o registro não
+ * pode ser recusado, e sim conferido.
  */
 export function baixarLotes(lotes: LoteSaldo[], quantidade: number): Baixa[] {
   const ordem = lotes.filter(l => l.saldo > POUCO).sort((a, b) => (a.validade ?? '9999').localeCompare(b.validade ?? '9999'))

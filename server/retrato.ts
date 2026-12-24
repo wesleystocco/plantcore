@@ -88,7 +88,8 @@ export async function retrato(b: Banco, c: Ctx, safraPedida?: string) {
     ),
     b.q(
       `select l.id,l.produto_id,l.codigo,l.validade,l.local,l.fornecedor,l.nota,l.custo_unit,sum(m.quantidade) saldo from lotes l join movimentos m on m.lote_id=l.id
-        where l.org_id=$1 group by l.id having abs(sum(m.quantidade))>0.0001 order by l.validade nulls last`,
+        where l.org_id=$1 group by l.id having abs(sum(m.quantidade))>0.0001
+        order by l.validade nulls last, min(m.em) filter (where m.motivo='entrada') nulls last, l.codigo`,
       o,
     ),
     b.q(

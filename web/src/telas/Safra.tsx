@@ -37,15 +37,13 @@ export default function Safra() {
       setAbrir(safra ? 'cultivo' : 'safra')
     }
   const culturas: Entrada[] = [
-    ...r.culturas
-      .slice(0, 5)
-      .map(c => ({
-        titulo: c.nome,
-        foto: fotoCultura(c.nome),
-        texto:
-          r.veValores && c.precoRef ? `Saca de ${n0(c.kgSaca)} kg, a ${reais(c.precoRef)} de referência.` : `Saca de ${n0(c.kgSaca)} kg.`,
-        tocar: mexe && ix.talhoes.length ? () => plantar(c.id) : undefined,
-      })),
+    ...r.culturas.slice(0, 5).map(c => ({
+      titulo: c.nome,
+      foto: fotoCultura(c.nome),
+      texto:
+        r.veValores && c.precoRef ? `Saca de ${n0(c.kgSaca)} kg, a ${reais(c.precoRef)} de referência.` : `Saca de ${n0(c.kgSaca)} kg.`,
+      tocar: mexe && ix.talhoes.length ? () => plantar(c.id) : undefined,
+    })),
     ...(r.culturas.length < 6
       ? [
           {

@@ -357,7 +357,8 @@ export const acoes = {
       const p = await achar(db, 'produtos', c, i.produtoId, true)
       const lotes = await db.q(
         `select l.id, l.validade, l.custo_unit "custoUnit", coalesce(sum(m.quantidade),0) saldo from lotes l left join movimentos m on m.lote_id=l.id
-         where l.org_id=$1 and l.produto_id=$2 group by l.id order by l.validade nulls last`,
+         where l.org_id=$1 and l.produto_id=$2 group by l.id
+         order by l.validade nulls last, min(m.em) filter (where m.motivo='entrada') nulls last, l.codigo`,
         [c.orgId, i.produtoId],
       )
       let custo = 0
