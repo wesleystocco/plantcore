@@ -90,7 +90,7 @@ export default function Documentos() {
         <div className="barra">
           <Opcoes rotulo="Assunto" valor={grupo} mudar={setGrupo} itens={GRUPOS.map(([g, n]) => [g, n] as [string, string])} />
           <div className="linha quebra">
-            <input className="filtro" type="search" placeholder="Buscar documento" aria-label="Buscar documento" value={busca} onChange={(e) => setBusca(e.target.value)} />
+            <input className="filtro" type="search" placeholder="Buscar" aria-label="Buscar documento" value={busca} onChange={(e) => setBusca(e.target.value)} />
             {pode('documentos') && (
               <button className="bt" onClick={() => setAbrir({ novo: '' })}>
                 <FilePlus2 size={17} />

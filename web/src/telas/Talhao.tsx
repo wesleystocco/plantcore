@@ -61,11 +61,11 @@ export default function Talhao() {
       {ops.length ? (
         <>
           <ul className="lista">
-            {(todas ? lista : lista.slice(0, 6)).map((o) => (
+            {(todas || lista.length < 8 ? lista : lista.slice(0, 6)).map((o) => (
               <LinhaOperacao key={o.id} o={o} semTalhao />
             ))}
           </ul>
-          {!todas && lista.length > 6 && (
+          {!todas && lista.length > 7 && (
             <button className="bt claro mais-itens" onClick={() => setTodas(true)}>
               Mostrar mais {lista.length - 6}
             </button>

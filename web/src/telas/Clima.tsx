@@ -154,7 +154,7 @@ function Pulverizar({ c }: { c: DadosClima }) {
                   )
                 })}
               </div>
-              <span className={j?.bom ? 'pos' : 'fraco'}>{j ? (j.bom ? j.texto.replace('melhor ', '') : 'nenhum') : ''}</span>
+              <span className={j?.bom ? 'pos' : 'fraco'}>{j?.curto}</span>
             </div>
           )
         })}

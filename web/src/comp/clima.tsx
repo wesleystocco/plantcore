@@ -30,12 +30,15 @@ function janela(hs: HoraClima[]) {
   return { dia: m[0].hora, horario: `das ${Number(m[0].hora.slice(11, 13))}h às ${(Number(m.at(-1)!.hora.slice(11, 13)) + 1) % 24}h` }
 }
 export function melhorJanela(hs: HoraClima[]) { const j = janela(hs); return j && `${quando(j.dia)}, ${j.horario}` }
+const lista = (l: string[]) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} e ${l.at(-1)}` : l[0])
 /** Melhor horário para pulverizar em um dia da previsão. Fora dos sete dias previstos, não diz nada. */
-export function janelaDoDia(c: Clima, dia: string): { bom: boolean; texto: string } | null {
+export function janelaDoDia(c: Clima, dia: string): { bom: boolean; texto: string; curto: string } | null {
   const hs = c.horas.filter(h => h.hora.startsWith(dia) && (dia !== hojeISO() || h.hora.slice(0, 13) >= agoraISO()))
   if (!hs.length) return null
-  const j = janela(hs)
-  return j ? { bom: true, texto: `melhor ${j.horario}` } : { bom: false, texto: 'sem horário bom para pulverizar' }
+  const j = janela(hs), soltas = hs.filter(h => condicaoPulverizar(h).condicao === 'boa').map(h => `${Number(h.hora.slice(11, 13))}h`)
+  if (j) return { bom: true, texto: `melhor ${j.horario}`, curto: j.horario }
+  // Uma hora boa sozinha é pouco para o serviço, mas quem olha a grade vê o verde: diz qual é.
+  return soltas.length ? { bom: false, texto: `condição boa só às ${lista(soltas)}`, curto: `só às ${lista(soltas)}` } : { bom: false, texto: 'sem horário bom para pulverizar', curto: 'nenhum' }
 }
 export function Horas({ hs, claro }: { hs: HoraClima[]; claro?: boolean }) {
   const dica = useDica()

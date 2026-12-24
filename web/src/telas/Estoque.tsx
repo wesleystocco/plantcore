@@ -206,7 +206,7 @@ export default function Estoque() {
         )}
 
         {usos.length > 0 && (
-          <div className="duas">
+          <div className="duas estica">
             <Secao titulo="Dá para fazer?" sub="As próximas aplicações, na ordem em que vão usar o estoque.">
               <ul className="lista">
                 {proximos.map(({ o, faltas }) => {

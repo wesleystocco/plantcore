@@ -18,6 +18,16 @@
 .lista > li + li {
   border-top: 1px solid var(--risco);
 }
+/* Lista curta ao lado de um cartão mais alto: as linhas dividem o espaço em vez de sobrar vazio embaixo */
+.duas:is(.iguais, .estica) > .secao > .lista:last-child {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.duas:is(.iguais, .estica) > .secao > .lista:last-child > li {
+  flex: 1 0 auto;
+  max-height: 124px;
+}
 .lista b,
 .lista-simples b,
 td b {

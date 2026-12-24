@@ -41,7 +41,9 @@ export function Formulario({ acao, titulo, sub, botao, campos, inicial = {}, fei
   const chave = useChave(), ix = useIndice()
   const mostrar = (x: unknown) => { setErro((x as Error).message); requestAnimationFrame(() => alerta.current?.scrollIntoView({ block: 'nearest' })) }
   const [v, setV] = useState<V>(() => Object.fromEntries(campos.map(c => { const i = inicial[c.k]; return [c.k, c.tipo === 'numero' ? (i == null ? '' : typeof i === 'number' ? String(Math.round(i * 100) / 100).replace('.', ',') : i) : i ?? (c.tipo === 'talhoes' || c.tipo === 'insumos' ? [] : c.tipo === 'sim' ? false : c.tipo === 'local' ? null : '')] })))
-  const visiveis = campos.filter(c => !c.quando || c.quando(v))
+  // Campo de meia linha que ficou sem par ocupa a linha toda, em vez de deixar um buraco ao lado.
+  let par = false
+  const visiveis = campos.filter(c => !c.quando || c.quando(v)).map((c, i, l) => { if (!c.meia) par = false; else if (par) par = false; else if (l[i + 1]?.meia) par = true; else return { ...c, meia: false }; return c })
   const ler = () => {
     const o: V = { ...Object.fromEntries(Object.entries(inicial).filter(([k]) => !campos.some(c => c.k === k))) }
     for (const c of visiveis) {
@@ -86,7 +88,7 @@ function CampoForm({ c, v, mudar, todos }: { c: Campo; v: any; mudar(x: any): vo
     const ha = ix.talhoes.filter(t => todos.areaIds?.includes(t.id)).reduce((s, t) => s + t.areaHa, 0)
     const por = (i: number, x: V) => mudar(v.map((a: V, j: number) => i === j ? { ...a, ...x } : a))
     return <fieldset className={cls}><legend>{c.rotulo}</legend>{v.map((i: V, k: number) => { const p = ix.produto.get(i.produtoId), d = lerNumero(String(i.doseHa ?? '')) || 0, usa = d * ha
-      return <div key={k} style={{ display: 'grid', gridTemplateColumns: '1fr 128px 42px', gap: 8 }}><select className="entrada" aria-label="Produto" value={i.produtoId} onChange={e => por(k, { produtoId: e.target.value })}><option value="">Produto</option>{r.produtos.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}</select>
+      return <div key={k} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 124px 42px', gap: 8 }}><select className="entrada" aria-label="Produto" value={i.produtoId} onChange={e => por(k, { produtoId: e.target.value })}><option value="">Produto</option>{r.produtos.map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}</select>
         <div className="com-sufixo"><input className="entrada" inputMode="decimal" aria-label="Dose por hectare" value={i.doseHa} onChange={e => por(k, { doseHa: e.target.value })} /><span>{p?.unidade ?? ''}/ha</span></div><button type="button" className="redondo" aria-label="Remover insumo" onClick={() => mudar(v.filter((_: V, j: number) => j !== k))}><Trash2 size={17} /></button>
         {p && usa > 0 && <small style={{ gridColumn: '1 / -1' }}>Vai usar {qtd(usa, p.unidade)}. Em estoque: {qtd(p.saldo, p.unidade)}{usa > p.saldo && <b className="neg">, faltam {qtd(usa - p.saldo, p.unidade)}</b>}.</small>}</div> })}
       <button type="button" className="bt claro p" style={{ justifySelf: 'start' }} onClick={() => mudar([...v, { produtoId: '', doseHa: '' }])}><Plus size={16} />Adicionar insumo</button></fieldset>

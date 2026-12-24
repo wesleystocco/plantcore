@@ -64,7 +64,7 @@ export function LinhaOperacao({ o, semTalhao }: { o: Operacao; semTalhao?: boole
     o.operadorId && ix.pessoa.get(o.operadorId)?.nome,
   ].filter(Boolean)
   return (
-    <li>
+    <li className={`linha-op ${semTalhao ? 'simples' : ''} ${feita ? 'feita' : ''}`}>
       {!semTalhao && <Silhueta area={a} cor={corArea(a, ix)} />}
       <div className="cresce oper">
         <button onClick={() => setVer(true)}>

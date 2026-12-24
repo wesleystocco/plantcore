@@ -303,6 +303,10 @@
   flex-direction: column;
   justify-content: flex-end;
 }
+.miolo.encosta > .barras {
+  flex: 1 0 auto;
+  max-height: 380px;
+}
 .disco {
   flex: none;
   width: 38px;
@@ -649,7 +653,7 @@
 .docs {
   list-style: none;
   margin: 0;
-  padding: 4px 22px 22px;
+  padding: 18px 22px 22px;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 12px;
@@ -1207,8 +1211,8 @@ dialog.busca[open] {
 .ls-item.feita,
 .ls-chave.feita {
   border: 0;
-  background: var(--tinta);
-  color: var(--papel, #0f2719);
+  background: var(--marcado);
+  color: var(--marcado-tinta);
 }
 .ls-item.agora,
 .ls-item.atrasada,

@@ -363,6 +363,66 @@
     align-self: center;
   }
 
+  /* Operação: o que é em cima; quando e o botão na mesma linha, embaixo */
+  .lista > .linha-op {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 9px 14px;
+    padding: 15px 16px;
+  }
+  .lista > .linha-op.simples {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .linha-op > svg:first-child {
+    grid-row: 1 / span 2;
+    align-self: start;
+    margin-top: 3px;
+  }
+  .linha-op > .oper {
+    grid-column: 2 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px 8px;
+    min-width: 0;
+  }
+  .linha-op.simples > .oper {
+    grid-column: 1 / -1;
+  }
+  .linha-op > .oper > button {
+    text-align: left;
+  }
+  .linha-op > .oper .selo {
+    margin: 0;
+  }
+  .linha-op > .oper > .fraco {
+    flex-basis: 100%;
+  }
+  .linha-op > .quando {
+    grid-column: 2;
+    text-align: left;
+    font-size: 14px;
+  }
+  .linha-op.simples > .quando {
+    grid-column: 1;
+  }
+  .linha-op > .bt {
+    min-width: 116px;
+    justify-self: end;
+  }
+  .linha-op.feita:not(:has(> .bt)) > .oper {
+    grid-column: 2;
+  }
+  .linha-op.feita.simples:not(:has(> .bt)) > .oper {
+    grid-column: 1;
+  }
+  .linha-op.feita:not(:has(> .bt)) > .quando {
+    grid-column: -2;
+    grid-row: 1;
+    align-self: start;
+    text-align: right;
+  }
+
   /* Vencimentos: o aviso embaixo do nome do documento */
   .vencem > li {
     display: grid;
