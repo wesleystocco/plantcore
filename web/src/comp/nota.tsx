@@ -22,8 +22,8 @@ const nomeBonito = (s: string) =>
   s
     .replace(/\s+((BB|GL|BIG ?BAG|BAG|SC|CX|FR|TB)\s+)?\d+([.,]\d+)?\s*(KG|ML|LTS?|L|TON|T|G)$/i, '')
     .toLowerCase()
-    .replace(/^\p{L}/u, (l) => l.toUpperCase())
-    .replace(/\b(sl|sc|wg|ec|wp|npk)\b/g, (l) => l.toUpperCase())
+    .replace(/^\p{L}/u, l => l.toUpperCase())
+    .replace(/\b(sl|sc|wg|ec|wp|npk)\b/g, l => l.toUpperCase())
     .replace(/\bg\/l\b/g, 'g/L')
 
 const TRAZ: [typeof FileUp, string, string][] = [
@@ -34,9 +34,17 @@ const TRAZ: [typeof FileUp, string, string][] = [
 ]
 
 export default function LerNota({ fechar }: { fechar(): void }) {
-  const { r, enviar, avisar } = useDados(), ix = useIndice(), chave = useChave()
-  const [nota, setNota] = useState<Nota | null>(null), [linhas, setLinhas] = useState<Linha[]>([]), [local, setLocal] = useState(''), [pagar, setPagar] = useState(true)
-  const [erro, setErro] = useState(''), [enviando, setEnviando] = useState(false), [sobre, setSobre] = useState(false), alerta = useRef<HTMLDivElement>(null)
+  const { r, enviar, avisar } = useDados(),
+    ix = useIndice(),
+    chave = useChave()
+  const [nota, setNota] = useState<Nota | null>(null),
+    [linhas, setLinhas] = useState<Linha[]>([]),
+    [local, setLocal] = useState(''),
+    [pagar, setPagar] = useState(true)
+  const [erro, setErro] = useState(''),
+    [enviando, setEnviando] = useState(false),
+    [sobre, setSobre] = useState(false),
+    alerta = useRef<HTMLDivElement>(null)
 
   const abrir = async (f?: File) => {
     if (!f) return
@@ -45,23 +53,35 @@ export default function LerNota({ fechar }: { fechar(): void }) {
       const n = lerNfe(await f.text())
       setNota(n)
       setLinhas(
-        n.itens.map((item) => {
-          const p = casarProduto(item.descricao, r.produtos), unidade = item.unidade ?? 'un'
-          return { item, usar: p?.id ?? 'novo', nome: nomeBonito(item.descricao).slice(0, 120), categoria: item.categoria, unidade, quantidade: escrever(p ? converter(item.quantidade, item.unidade, p.unidade) : item.quantidade) }
+        n.itens.map(item => {
+          const p = casarProduto(item.descricao, r.produtos),
+            unidade = item.unidade ?? 'un'
+          return {
+            item,
+            usar: p?.id ?? 'novo',
+            nome: nomeBonito(item.descricao).slice(0, 120),
+            categoria: item.categoria,
+            unidade,
+            quantidade: escrever(p ? converter(item.quantidade, item.unidade, p.unidade) : item.quantidade),
+          }
         }),
       )
-      const conhecido = r.lotes.find((l) => l.fornecedor === n.fornecedor)?.local
+      const conhecido = r.lotes.find(l => l.fornecedor === n.fornecedor)?.local
       setLocal(conhecido ?? '')
     } catch (x) {
       setErro((x as Error).message)
     }
   }
-  const mudar = (i: number, x: Partial<Linha>) => setLinhas((l) => l.map((a, k) => (k === i ? { ...a, ...x } : a)))
+  const mudar = (i: number, x: Partial<Linha>) => setLinhas(l => l.map((a, k) => (k === i ? { ...a, ...x } : a)))
   const escolher = (i: number, usar: string) => {
-    const { item, unidade } = linhas[i], p = ix.produto.get(usar)
-    mudar(i, { usar, quantidade: escrever(converter(item.quantidade, item.unidade, p?.unidade ?? unidade) ?? (p ? null : item.quantidade)) })
+    const { item, unidade } = linhas[i],
+      p = ix.produto.get(usar)
+    mudar(i, {
+      usar,
+      quantidade: escrever(converter(item.quantidade, item.unidade, p?.unidade ?? unidade) ?? (p ? null : item.quantidade)),
+    })
   }
-  const dentro = linhas.filter((l) => l.usar)
+  const dentro = linhas.filter(l => l.usar)
 
   const salvar = async (e: FormEvent) => {
     e.preventDefault()
@@ -70,16 +90,35 @@ export default function LerNota({ fechar }: { fechar(): void }) {
     setEnviando(true)
     try {
       if (!dentro.length) throw new Error('Escolha pelo menos um item da nota.')
-      const itens = dentro.map((l) => {
+      const itens = dentro.map(l => {
         const q = lerNumero(l.quantidade)
         if (!q || !(q > 0)) throw new Error(`Informe a quantidade de "${l.item.descricao}".`)
         const novo = l.usar === 'novo'
         if (novo && !l.nome.trim()) throw new Error(`Dê um nome para "${l.item.descricao}".`)
-        return { produtoId: novo ? null : l.usar, novo: novo ? { nome: l.nome.trim(), categoria: l.categoria, unidade: l.unidade } : null, quantidade: q, custoUnit: Math.round((l.item.custo / q) * 10_000) / 10_000, codigo: l.item.lote ?? 'Sem lote', validade: l.item.validade }
+        return {
+          produtoId: novo ? null : l.usar,
+          novo: novo ? { nome: l.nome.trim(), categoria: l.categoria, unidade: l.unidade } : null,
+          quantidade: q,
+          custoUnit: Math.round((l.item.custo / q) * 10_000) / 10_000,
+          codigo: l.item.lote ?? 'Sem lote',
+          validade: l.item.validade,
+        }
       })
-      const dados = { chave: nota.chave, numero: nota.numero, fornecedor: nota.fornecedor, documento: nota.documento, emitida: nota.emitida, valor: nota.valor, local, itens, parcelas: pagar ? nota.parcelas : [] }
+      const dados = {
+        chave: nota.chave,
+        numero: nota.numero,
+        fornecedor: nota.fornecedor,
+        documento: nota.documento,
+        emitida: nota.emitida,
+        valor: nota.valor,
+        local,
+        itens,
+        parcelas: pagar ? nota.parcelas : [],
+      }
       await enviar('nota', dados, `Nota ${nota.numero}`, chave(dados))
-      avisar(`Entrada feita: ${plural(itens.length, 'lote', 'lotes')} no estoque${dados.parcelas.length ? ` e ${plural(dados.parcelas.length, 'parcela', 'parcelas')} em contas a pagar` : ''}.`)
+      avisar(
+        `Entrada feita: ${plural(itens.length, 'lote', 'lotes')} no estoque${dados.parcelas.length ? ` e ${plural(dados.parcelas.length, 'parcela', 'parcelas')} em contas a pagar` : ''}.`,
+      )
       fechar()
     } catch (x) {
       setErro((x as Error).message)
@@ -100,12 +139,12 @@ export default function LerNota({ fechar }: { fechar(): void }) {
           <label
             className="solta-arquivo"
             data-sobre={sobre || undefined}
-            onDragOver={(e) => {
+            onDragOver={e => {
               e.preventDefault()
               setSobre(true)
             }}
             onDragLeave={() => setSobre(false)}
-            onDrop={(e) => {
+            onDrop={e => {
               e.preventDefault()
               setSobre(false)
               void abrir(e.dataTransfer.files[0])
@@ -114,7 +153,12 @@ export default function LerNota({ fechar }: { fechar(): void }) {
             <FileUp size={34} strokeWidth={1.3} aria-hidden />
             <b>Escolher o arquivo XML</b>
             <small>É o arquivo que vem no e-mail junto com o DANFE. Também dá para arrastar para cá.</small>
-            <input type="file" className="so-leitor" accept=".xml,text/xml,application/xml" onChange={(e) => void abrir(e.target.files?.[0])} />
+            <input
+              type="file"
+              className="so-leitor"
+              accept=".xml,text/xml,application/xml"
+              onChange={e => void abrir(e.target.files?.[0])}
+            />
           </label>
           {aviso}
           <div>
@@ -139,13 +183,22 @@ export default function LerNota({ fechar }: { fechar(): void }) {
     )
 
   return (
-    <Gaveta titulo={`Nota ${nota.numero}`} sub={`${nota.fornecedor}, ${dataAno(nota.emitida)}, ${reais(nota.valor, 2)}`} fechar={fechar} travada>
+    <Gaveta
+      titulo={`Nota ${nota.numero}`}
+      sub={`${nota.fornecedor}, ${dataAno(nota.emitida)}, ${reais(nota.valor, 2)}`}
+      fechar={fechar}
+      travada
+    >
       <form onSubmit={salvar} noValidate style={{ display: 'contents' }}>
         <div className="meio pilha-v">
           {aviso}
           <ul className="nota-itens">
             {linhas.map((l, i) => {
-              const p = ix.produto.get(l.usar), un = p?.unidade ?? l.unidade, q = lerNumero(l.quantidade), antes = p ? linhas.slice(0, i).reduce((s, x) => s + (x.usar === l.usar ? lerNumero(x.quantidade) || 0 : 0), p.saldo) : 0, trocou = l.usar && l.usar !== 'novo' && l.item.unidade !== un
+              const p = ix.produto.get(l.usar),
+                un = p?.unidade ?? l.unidade,
+                q = lerNumero(l.quantidade),
+                antes = p ? linhas.slice(0, i).reduce((s, x) => s + (x.usar === l.usar ? lerNumero(x.quantidade) || 0 : 0), p.saldo) : 0,
+                trocou = l.usar && l.usar !== 'novo' && l.item.unidade !== un
               return (
                 <li key={i} data-fora={!l.usar || undefined}>
                   <div className="entre">
@@ -158,10 +211,15 @@ export default function LerNota({ fechar }: { fechar(): void }) {
                     {l.item.validade && `, vence em ${dataAno(l.item.validade)}`}
                   </small>
                   <div className="nota-campos">
-                    <select className="entrada" aria-label={`Produto do estoque para ${l.item.descricao}`} value={l.usar} onChange={(e) => escolher(i, e.target.value)}>
+                    <select
+                      className="entrada"
+                      aria-label={`Produto do estoque para ${l.item.descricao}`}
+                      value={l.usar}
+                      onChange={e => escolher(i, e.target.value)}
+                    >
                       <option value="novo">Cadastrar produto novo</option>
                       <option value="">Deixar de fora</option>
-                      {r.produtos.map((x) => (
+                      {r.produtos.map(x => (
                         <option key={x.id} value={x.id}>
                           {x.nome}
                         </option>
@@ -169,21 +227,48 @@ export default function LerNota({ fechar }: { fechar(): void }) {
                     </select>
                     {l.usar && (
                       <div className="com-sufixo">
-                        <input className="entrada" inputMode="decimal" aria-label={`Quantidade em ${un}`} value={l.quantidade} onChange={(e) => mudar(i, { quantidade: e.target.value })} />
+                        <input
+                          className="entrada"
+                          inputMode="decimal"
+                          aria-label={`Quantidade em ${un}`}
+                          value={l.quantidade}
+                          onChange={e => mudar(i, { quantidade: e.target.value })}
+                        />
                         <span>{un}</span>
                       </div>
                     )}
                     {l.usar === 'novo' && (
                       <>
-                        <input className="entrada" aria-label="Nome do produto" value={l.nome} maxLength={120} onChange={(e) => mudar(i, { nome: e.target.value })} />
+                        <input
+                          className="entrada"
+                          aria-label="Nome do produto"
+                          value={l.nome}
+                          maxLength={120}
+                          onChange={e => mudar(i, { nome: e.target.value })}
+                        />
                         <div className="linha">
-                          <select className="entrada" aria-label="Categoria" value={l.categoria} onChange={(e) => mudar(i, { categoria: e.target.value as Categoria })}>
-                            {CATEGORIAS.map((c) => (
+                          <select
+                            className="entrada"
+                            aria-label="Categoria"
+                            value={l.categoria}
+                            onChange={e => mudar(i, { categoria: e.target.value as Categoria })}
+                          >
+                            {CATEGORIAS.map(c => (
                               <option key={c}>{c}</option>
                             ))}
                           </select>
-                          <select className="entrada" aria-label="Unidade" value={l.unidade} onChange={(e) => mudar(i, { unidade: e.target.value as Unidade, quantidade: escrever(converter(l.item.quantidade, l.item.unidade, e.target.value) ?? l.item.quantidade) })}>
-                            {UNIDADES.map((c) => (
+                          <select
+                            className="entrada"
+                            aria-label="Unidade"
+                            value={l.unidade}
+                            onChange={e =>
+                              mudar(i, {
+                                unidade: e.target.value as Unidade,
+                                quantidade: escrever(converter(l.item.quantidade, l.item.unidade, e.target.value) ?? l.item.quantidade),
+                              })
+                            }
+                          >
+                            {UNIDADES.map(c => (
                               <option key={c}>{c}</option>
                             ))}
                           </select>
@@ -193,7 +278,9 @@ export default function LerNota({ fechar }: { fechar(): void }) {
                   </div>
                   {l.usar && (
                     <small>
-                      {trocou && converter(1, l.item.unidade, un) === null ? <b className="neg">Este produto é controlado em {un}. Informe quanto veio. </b> : null}
+                      {trocou && converter(1, l.item.unidade, un) === null ? (
+                        <b className="neg">Este produto é controlado em {un}. Informe quanto veio. </b>
+                      ) : null}
                       {q && q > 0 ? `${reais(l.item.custo / q, 2)} por ${un}` : ''}
                       {p && q && q > 0 ? `. O estoque fica com ${qtd(antes + q, un)}.` : ''}
                     </small>
@@ -206,19 +293,19 @@ export default function LerNota({ fechar }: { fechar(): void }) {
             <label htmlFor="nota-local">
               Onde vai ficar guardado<small> (opcional)</small>
             </label>
-            <input id="nota-local" className="entrada" list="nota-locais" value={local} onChange={(e) => setLocal(e.target.value)} />
+            <input id="nota-local" className="entrada" list="nota-locais" value={local} onChange={e => setLocal(e.target.value)} />
             <datalist id="nota-locais">
-              {[...new Set(r.lotes.map((l) => l.local).filter(Boolean))].map((l) => (
+              {[...new Set(r.lotes.map(l => l.local).filter(Boolean))].map(l => (
                 <option key={l} value={l} />
               ))}
             </datalist>
           </div>
           {nota.parcelas.length > 0 && (
             <label className="linha nota-parcelas">
-              <input type="checkbox" checked={pagar} onChange={(e) => setPagar(e.target.checked)} />
+              <input type="checkbox" checked={pagar} onChange={e => setPagar(e.target.checked)} />
               <span>
                 Lançar {plural(nota.parcelas.length, 'parcela', 'parcelas')} em contas a pagar
-                <small>{nota.parcelas.map((p) => `${reais(p.valor, 2)} em ${dataAno(p.vencimento)}`).join(', ')}</small>
+                <small>{nota.parcelas.map(p => `${reais(p.valor, 2)} em ${dataAno(p.vencimento)}`).join(', ')}</small>
               </span>
             </label>
           )}

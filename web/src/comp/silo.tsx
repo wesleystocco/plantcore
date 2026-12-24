@@ -3,7 +3,12 @@ import { useId } from 'react'
 import { n0 } from '../formato.ts'
 import { fotoGrao } from './vidro.tsx'
 
-const X0 = 22, X1 = 178, TOPO = 84, BASE = 230, RY = 15, RX = (X1 - X0) / 2
+const X0 = 22,
+  X1 = 178,
+  TOPO = 84,
+  BASE = 230,
+  RY = 15,
+  RX = (X1 - X0) / 2
 /** Corpo de cilindro entre duas alturas. */
 const coluna = (de: number, ate: number) => `M${X0} ${de}V${ate}A${RX} ${RY} 0 0 0 ${X1} ${ate}V${de}A${RX} ${RY} 0 0 1 ${X0} ${de}Z`
 const arco = (y: number) => `M${X0} ${y}A${RX} ${RY} 0 0 0 ${X1} ${y}`
@@ -14,15 +19,22 @@ export interface Camada {
   kg: number
 }
 export function DesenhoSilo({ camadas, capacidadeKg, rotulo }: { camadas: Camada[]; capacidadeKg: number; rotulo: string }) {
-  const id = useId(), total = camadas.reduce((s, c) => s + c.kg, 0), escala = (BASE - TOPO) / Math.max(capacidadeKg, total, 1)
+  const id = useId(),
+    total = camadas.reduce((s, c) => s + c.kg, 0),
+    escala = (BASE - TOPO) / Math.max(capacidadeKg, total, 1)
   let y = BASE
-  const niveis = camadas.map((c) => {
+  const niveis = camadas.map(c => {
     const base = y
     y -= Math.max(c.kg * escala, 3) // um resto de grão ainda aparece no fundo
     return { ...c, base, topo: y }
   })
   return (
-    <svg className="silo-desenho" viewBox="0 0 200 256" role="img" aria-label={`${rotulo}: ${camadas.length ? camadas.map((c) => `${n0(c.kg / 1000)} toneladas de ${c.nome.toLowerCase()}`).join(' e ') : 'vazio'}`}>
+    <svg
+      className="silo-desenho"
+      viewBox="0 0 200 256"
+      role="img"
+      aria-label={`${rotulo}: ${camadas.length ? camadas.map(c => `${n0(c.kg / 1000)} toneladas de ${c.nome.toLowerCase()}`).join(' e ') : 'vazio'}`}
+    >
       <defs>
         <linearGradient id={`${id}luz`}>
           <stop offset="0" stopColor="#04120a" stopOpacity=".62" />
@@ -57,21 +69,38 @@ export function DesenhoSilo({ camadas, capacidadeKg, rotulo }: { camadas: Camada
       <ellipse cx="100" cy="240" rx="92" ry="12" fill="#020a05" opacity=".42" />
       <path d={coluna(TOPO, BASE)} fill={`url(#${id}vidro)`} />
       {niveis.map((n, i) => (
-        <image key={n.nome} href={fotoGrao(n.nome)} x={X0} y={TOPO - RY} width={X1 - X0} height={BASE - TOPO + RY * 2} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id}c${i})`} />
+        <image
+          key={n.nome}
+          href={fotoGrao(n.nome)}
+          x={X0}
+          y={TOPO - RY}
+          width={X1 - X0}
+          height={BASE - TOPO + RY * 2}
+          preserveAspectRatio="xMidYMid slice"
+          clipPath={`url(#${id}c${i})`}
+        />
       ))}
       {niveis.length > 0 && (
         <>
-          <image href={fotoGrao(niveis.at(-1)!.nome)} x={X0} y={y - RY} width={X1 - X0} height={RY * 4} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id}topo)`} />
+          <image
+            href={fotoGrao(niveis.at(-1)!.nome)}
+            x={X0}
+            y={y - RY}
+            width={X1 - X0}
+            height={RY * 4}
+            preserveAspectRatio="xMidYMid slice"
+            clipPath={`url(#${id}topo)`}
+          />
           <ellipse cx="100" cy={y} rx={RX} ry={RY} fill="#fff" opacity=".13" />
           <path d={coluna(y, BASE)} fill={`url(#${id}luz)`} />
           <ellipse cx="100" cy={y} rx={RX} ry={RY} fill="none" stroke={niveis.at(-1)!.cor} strokeWidth="2.6" />
         </>
       )}
-      {niveis.slice(0, -1).map((n) => (
+      {niveis.slice(0, -1).map(n => (
         <path key={n.nome} d={arco(n.topo)} fill="none" stroke={n.cor} strokeWidth="3" />
       ))}
       <g fill="none" stroke="#fff" strokeOpacity=".15">
-        {[0.2, 0.4, 0.6, 0.8].map((p) => (
+        {[0.2, 0.4, 0.6, 0.8].map(p => (
           <path key={p} d={arco(TOPO + (BASE - TOPO) * p)} />
         ))}
       </g>

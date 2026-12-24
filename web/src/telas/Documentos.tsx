@@ -1,5 +1,23 @@
 // Papéis da propriedade em um lugar só: o que não pode faltar, o que está para vencer e o arquivo de cada um.
-import { BadgeCheck, Download, Droplets, ExternalLink, FileText, FilePlus2, FlaskConical, Handshake, Landmark, Leaf, type LucideIcon, MapPinned, Plus, Receipt, ScrollText, ShieldCheck, Sprout } from 'lucide-react'
+import {
+  BadgeCheck,
+  Download,
+  Droplets,
+  ExternalLink,
+  FileText,
+  FilePlus2,
+  FlaskConical,
+  Handshake,
+  Landmark,
+  Leaf,
+  type LucideIcon,
+  MapPinned,
+  Plus,
+  Receipt,
+  ScrollText,
+  ShieldCheck,
+  Sprout,
+} from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { TIPOS_DOCUMENTO } from '../../../shared/nomes.ts'
@@ -12,8 +30,20 @@ import type { Documento } from '../tipos.ts'
 
 type Tipo = keyof typeof TIPOS_DOCUMENTO
 const ICONES: Record<Tipo, LucideIcon> = {
-  car: Leaf, matricula: ScrollText, ccir: Landmark, itr: Receipt, georreferenciamento: MapPinned, arrendamento: Handshake, licenca: BadgeCheck, outorga: Droplets,
-  receituario: Sprout, laudo: FlaskConical, seguro: ShieldCheck, contrato: Handshake, nota: Receipt, outro: FileText,
+  car: Leaf,
+  matricula: ScrollText,
+  ccir: Landmark,
+  itr: Receipt,
+  georreferenciamento: MapPinned,
+  arrendamento: Handshake,
+  licenca: BadgeCheck,
+  outorga: Droplets,
+  receituario: Sprout,
+  laudo: FlaskConical,
+  seguro: ShieldCheck,
+  contrato: Handshake,
+  nota: Receipt,
+  outro: FileText,
 }
 export const iconeDocumento = (t: string) => ICONES[t as Tipo] ?? FileText
 const GRUPOS = [
@@ -36,27 +66,53 @@ export function SeloValidade({ v }: { v: string | null }) {
   const ix = useIndice()
   if (!v) return <Selo>sem vencimento</Selo>
   const d = diasEntre(ix.hoje, v)
-  return d < 0 ? <Selo tipo="ruim">venceu {dataAno(v)}</Selo> : d <= DIAS_AVISO ? <Selo tipo="atencao">vence {quando(v)}</Selo> : <Selo tipo="bom">vale até {dataAno(v)}</Selo>
+  return d < 0 ? (
+    <Selo tipo="ruim">venceu {dataAno(v)}</Selo>
+  ) : d <= DIAS_AVISO ? (
+    <Selo tipo="atencao">vence {quando(v)}</Selo>
+  ) : (
+    <Selo tipo="bom">vale até {dataAno(v)}</Selo>
+  )
 }
 
 export default function Documentos() {
-  const { r, tudo, fazenda, pode } = useDados(), ix = useIndice()
-  const [abrir, setAbrir] = useState<{ novo: Tipo | '' } | null>(null), [ver, setVer] = useState<string | null>(null), [editar, setEditar] = useState<Documento | null>(null), [grupo, setGrupo] = useState<string>('todos'), [busca, setBusca] = useState('')
+  const { r, tudo, fazenda, pode } = useDados(),
+    ix = useIndice()
+  const [abrir, setAbrir] = useState<{ novo: Tipo | '' } | null>(null),
+    [ver, setVer] = useState<string | null>(null),
+    [editar, setEditar] = useState<Documento | null>(null),
+    [grupo, setGrupo] = useState<string>('todos'),
+    [busca, setBusca] = useState('')
   useAbrirPorLink('d', setVer)
   // Com uma fazenda escolhida, mostra os papéis dela e os da empresa toda.
-  const docs = r.documentos.filter((d) => !fazenda || !d.fazendaId || d.fazendaId === fazenda.id)
-  const vencidos = docs.filter((d) => d.validade && d.validade < ix.hoje), vencendo = docs.filter((d) => d.validade && d.validade >= ix.hoje && diasEntre(ix.hoje, d.validade) <= DIAS_AVISO)
-  const tipos = GRUPOS.find(([g]) => g === grupo)?.[2] as readonly string[] | null | undefined, alvo = busca.trim().toLowerCase()
-  const lista = docs.filter((d) => (!tipos || tipos.includes(d.tipo)) && (!alvo || `${d.nome} ${d.numero ?? ''} ${TIPOS_DOCUMENTO[d.tipo as Tipo] ?? ''} ${ix.area.get(d.areaId ?? '')?.nome ?? ''}`.toLowerCase().includes(alvo)))
+  const docs = r.documentos.filter(d => !fazenda || !d.fazendaId || d.fazendaId === fazenda.id)
+  const vencidos = docs.filter(d => d.validade && d.validade < ix.hoje),
+    vencendo = docs.filter(d => d.validade && d.validade >= ix.hoje && diasEntre(ix.hoje, d.validade) <= DIAS_AVISO)
+  const tipos = GRUPOS.find(([g]) => g === grupo)?.[2] as readonly string[] | null | undefined,
+    alvo = busca.trim().toLowerCase()
+  const lista = docs.filter(
+    d =>
+      (!tipos || tipos.includes(d.tipo)) &&
+      (!alvo ||
+        `${d.nome} ${d.numero ?? ''} ${TIPOS_DOCUMENTO[d.tipo as Tipo] ?? ''} ${ix.area.get(d.areaId ?? '')?.nome ?? ''}`
+          .toLowerCase()
+          .includes(alvo)),
+  )
   const essenciais: [Tipo, string][] = [
     ...ESSENCIAIS,
-    ...(r.areas.some((a) => a.posse !== 'propria') ? [['arrendamento', 'Contrato das áreas que são de outra pessoa.'] as [Tipo, string]] : []),
-    ...(r.areas.some((a) => a.tipo === 'agua') ? [['outorga', 'Autorização para usar a água do açude ou do rio.'] as [Tipo, string]] : []),
+    ...(r.areas.some(a => a.posse !== 'propria')
+      ? [['arrendamento', 'Contrato das áreas que são de outra pessoa.'] as [Tipo, string]]
+      : []),
+    ...(r.areas.some(a => a.tipo === 'agua') ? [['outorga', 'Autorização para usar a água do açude ou do rio.'] as [Tipo, string]] : []),
   ]
   /** O documento mais atual de cada tipo é o que vale. */
-  const atual = (t: Tipo) => docs.filter((d) => d.tipo === t).sort((a, b) => (b.validade ?? '9999').localeCompare(a.validade ?? '9999'))[0]
-  const guardados = essenciais.filter(([t]) => atual(t)).length, escolhido = tudo.documentos.find((d) => d.id === ver)
-  const proximos = docs.filter((d) => d.validade).sort((a, b) => a.validade!.localeCompare(b.validade!)).slice(0, 6)
+  const atual = (t: Tipo) => docs.filter(d => d.tipo === t).sort((a, b) => (b.validade ?? '9999').localeCompare(a.validade ?? '9999'))[0]
+  const guardados = essenciais.filter(([t]) => atual(t)).length,
+    escolhido = tudo.documentos.find(d => d.id === ver)
+  const proximos = docs
+    .filter(d => d.validade)
+    .sort((a, b) => a.validade!.localeCompare(b.validade!))
+    .slice(0, 6)
 
   return (
     <>
@@ -74,10 +130,17 @@ export default function Documentos() {
       <div className="conteudo">
         <div className="essenciais">
           {essenciais.map(([t, texto]) => {
-            const d = atual(t), Icone = ICONES[t], dias = d?.validade ? diasEntre(ix.hoje, d.validade) : null
+            const d = atual(t),
+              Icone = ICONES[t],
+              dias = d?.validade ? diasEntre(ix.hoje, d.validade) : null
             const estado = !d || (dias !== null && dias < 0) ? 'ruim' : dias !== null && dias <= DIAS_AVISO ? 'atencao' : 'bom'
             return (
-              <button key={t} className="cartao essencial" data-brilho={estado === 'bom' ? 'verde' : estado === 'atencao' ? 'dourado' : 'vermelho'} onClick={() => (d ? setVer(d.id) : setAbrir({ novo: t }))}>
+              <button
+                key={t}
+                className="cartao essencial"
+                data-brilho={estado === 'bom' ? 'verde' : estado === 'atencao' ? 'dourado' : 'vermelho'}
+                onClick={() => (d ? setVer(d.id) : setAbrir({ novo: t }))}
+              >
                 <Icone size={26} strokeWidth={1.4} aria-hidden />
                 <b>{TIPOS_DOCUMENTO[t]}</b>
                 <small>{texto}</small>
@@ -90,7 +153,14 @@ export default function Documentos() {
         <div className="barra">
           <Opcoes rotulo="Assunto" valor={grupo} mudar={setGrupo} itens={GRUPOS.map(([g, n]) => [g, n] as [string, string])} />
           <div className="linha quebra">
-            <input className="filtro" type="search" placeholder="Buscar" aria-label="Buscar documento" value={busca} onChange={(e) => setBusca(e.target.value)} />
+            <input
+              className="filtro"
+              type="search"
+              placeholder="Buscar"
+              aria-label="Buscar documento"
+              value={busca}
+              onChange={e => setBusca(e.target.value)}
+            />
             {pode('documentos') && (
               <button className="bt" onClick={() => setAbrir({ novo: '' })}>
                 <FilePlus2 size={17} />
@@ -101,10 +171,13 @@ export default function Documentos() {
         </div>
 
         <div className="duas">
-          <Secao titulo={GRUPOS.find(([g]) => g === grupo)![1] === 'Todos' ? 'Arquivo' : GRUPOS.find(([g]) => g === grupo)![1]} sub={plural(lista.length, 'documento', 'documentos')}>
+          <Secao
+            titulo={GRUPOS.find(([g]) => g === grupo)![1] === 'Todos' ? 'Arquivo' : GRUPOS.find(([g]) => g === grupo)![1]}
+            sub={plural(lista.length, 'documento', 'documentos')}
+          >
             {lista.length ? (
               <ul className="docs">
-                {lista.map((d) => (
+                {lista.map(d => (
                   <li key={d.id}>
                     <button onClick={() => setVer(d.id)}>
                       <Miniatura d={d} />
@@ -128,7 +201,9 @@ export default function Documentos() {
                   </button>
                 }
               >
-                {docs.length ? 'Confira a busca ou escolha outro assunto.' : 'Tire uma foto ou envie o PDF. O sistema avisa antes de vencer.'}
+                {docs.length
+                  ? 'Confira a busca ou escolha outro assunto.'
+                  : 'Tire uma foto ou envie o PDF. O sistema avisa antes de vencer.'}
               </Vazio>
             )}
           </Secao>
@@ -136,7 +211,7 @@ export default function Documentos() {
             <Secao titulo="Vencimentos" sub="Do mais próximo para o mais distante.">
               {proximos.length ? (
                 <ul className="lista vencem">
-                  {proximos.map((d) => {
+                  {proximos.map(d => {
                     const Icone = iconeDocumento(d.tipo)
                     return (
                       <li key={d.id}>
@@ -161,7 +236,7 @@ export default function Documentos() {
             {r.notas.length > 0 && (
               <Secao titulo="Notas de compra lançadas" sub="Entraram no estoque pela leitura do XML.">
                 <ul className="lista">
-                  {r.notas.slice(0, 6).map((n) => (
+                  {r.notas.slice(0, 6).map(n => (
                     <li key={n.id}>
                       <span className="bolinha">
                         <Receipt size={18} strokeWidth={1.7} />
@@ -213,11 +288,23 @@ function Miniatura({ d }: { d: Documento }) {
 }
 
 export function VerDocumento({ d, fechar, editar }: { d: Documento; fechar(): void; editar?(): void }) {
-  const ix = useIndice(), { r, pode } = useDados(), url = d.arquivoId && `/api/arquivos/${d.arquivoId}`, area = ix.area.get(d.areaId ?? ''), fazenda = r.fazendas.find((f) => f.id === d.fazendaId)
+  const ix = useIndice(),
+    { r, pode } = useDados(),
+    url = d.arquivoId && `/api/arquivos/${d.arquivoId}`,
+    area = ix.area.get(d.areaId ?? ''),
+    fazenda = r.fazendas.find(f => f.id === d.fazendaId)
   return (
     <Gaveta titulo={d.nome} sub={TIPOS_DOCUMENTO[d.tipo as Tipo]} fechar={fechar}>
       <div className="meio pilha-v">
-        {url ? d.arquivoTipo?.startsWith('image/') ? <img className="doc-previa" src={url} alt={d.nome} /> : <iframe className="doc-previa" src={`${url}#toolbar=0&view=FitH`} title={d.nome} /> : <p className="recado atencao">Este registro está sem arquivo. Edite para anexar o PDF ou a foto.</p>}
+        {url ? (
+          d.arquivoTipo?.startsWith('image/') ? (
+            <img className="doc-previa" src={url} alt={d.nome} />
+          ) : (
+            <iframe className="doc-previa" src={`${url}#toolbar=0&view=FitH`} title={d.nome} />
+          )
+        ) : (
+          <p className="recado atencao">Este registro está sem arquivo. Edite para anexar o PDF ou a foto.</p>
+        )}
         <dl className="pares">
           <div>
             <dt>Validade</dt>
@@ -248,7 +335,8 @@ export function VerDocumento({ d, fechar, editar }: { d: Documento; fechar(): vo
             <div>
               <dt>Arquivo</dt>
               <dd>
-                {d.arquivoTipo === 'application/pdf' ? 'PDF' : 'Foto'}, {d.arquivoTamanho > 1e6 ? `${n1(d.arquivoTamanho / 1e6)} MB` : `${n0(Math.max(1, d.arquivoTamanho / 1000))} KB`}
+                {d.arquivoTipo === 'application/pdf' ? 'PDF' : 'Foto'},{' '}
+                {d.arquivoTamanho > 1e6 ? `${n1(d.arquivoTamanho / 1e6)} MB` : `${n0(Math.max(1, d.arquivoTamanho / 1000))} KB`}
               </dd>
             </div>
           )}
@@ -282,7 +370,9 @@ export function VerDocumento({ d, fechar, editar }: { d: Documento; fechar(): vo
 }
 
 export function FormDocumento({ d, tipo = '', areaId, fechar }: { d?: Documento; tipo?: Tipo | ''; areaId?: string; fechar(): void }) {
-  const { r } = useDados(), ix = useIndice(), nomeTipo = tipo && !['outro', 'nota', 'contrato', 'laudo', 'receituario'].includes(tipo) ? TIPOS_DOCUMENTO[tipo] : ''
+  const { r } = useDados(),
+    ix = useIndice(),
+    nomeTipo = tipo && !['outro', 'nota', 'contrato', 'laudo', 'receituario'].includes(tipo) ? TIPOS_DOCUMENTO[tipo] : ''
   return (
     <Formulario
       acao={d ? 'documentoEditar' : 'documento'}
@@ -290,18 +380,42 @@ export function FormDocumento({ d, tipo = '', areaId, fechar }: { d?: Documento;
       botao={d ? 'Salvar' : 'Guardar documento'}
       feito={d ? 'Documento salvo.' : 'Documento guardado.'}
       fechar={fechar}
-      inicial={d ?? { tipo, nome: nomeTipo, areaId: areaId ?? '', fazendaId: areaId ? ix.area.get(areaId)?.fazendaId : r.fazendas.length === 1 ? r.fazendas[0].id : '' }}
+      inicial={
+        d ?? {
+          tipo,
+          nome: nomeTipo,
+          areaId: areaId ?? '',
+          fazendaId: areaId ? ix.area.get(areaId)?.fazendaId : r.fazendas.length === 1 ? r.fazendas[0].id : '',
+        }
+      }
       campos={[
         { k: 'arquivo', rotulo: d?.arquivoId ? 'Trocar arquivo' : 'Arquivo', tipo: 'arquivo', opcional: true },
         { k: 'tipo', rotulo: 'Tipo', tipo: 'escolha', opcoes: Object.entries(TIPOS_DOCUMENTO) },
         { k: 'nome', rotulo: 'Nome para achar depois', dica: 'Exemplo: Matrícula da área da várzea.' },
         { k: 'numero', rotulo: 'Número', meia: true, opcional: true },
         { k: 'validade', rotulo: 'Vence em', tipo: 'data', meia: true, opcional: true, dica: `O aviso aparece ${DIAS_AVISO} dias antes.` },
-        ...(r.fazendas.length > 1 ? [{ k: 'fazendaId', rotulo: 'Fazenda', tipo: 'escolha' as const, opcional: true, opcoes: r.fazendas.map((f): [string, string] => [f.id, f.nome]) }] : []),
-        { k: 'areaId', rotulo: 'Talhão ou área', tipo: 'escolha', opcional: true, opcoes: r.areas.map((a) => [a.id, a.nome]) },
+        ...(r.fazendas.length > 1
+          ? [
+              {
+                k: 'fazendaId',
+                rotulo: 'Fazenda',
+                tipo: 'escolha' as const,
+                opcional: true,
+                opcoes: r.fazendas.map((f): [string, string] => [f.id, f.nome]),
+              },
+            ]
+          : []),
+        { k: 'areaId', rotulo: 'Talhão ou área', tipo: 'escolha', opcional: true, opcoes: r.areas.map(a => [a.id, a.nome]) },
         { k: 'obs', rotulo: 'Observação', tipo: 'longo', opcional: true },
       ]}
-      perigo={d && { acao: 'documentoExcluir', rotulo: 'Excluir documento', confirmar: 'Tocar de novo para excluir', feito: 'Documento excluído.' }}
+      perigo={
+        d && {
+          acao: 'documentoExcluir',
+          rotulo: 'Excluir documento',
+          confirmar: 'Tocar de novo para excluir',
+          feito: 'Documento excluído.',
+        }
+      }
     />
   )
 }

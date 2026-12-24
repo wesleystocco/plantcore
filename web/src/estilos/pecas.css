@@ -977,7 +977,9 @@ button.cartao-foto:hover > .foto-cartao img {
   border-radius: 50%;
   background: rgb(9 26 16 / 0.5);
   border: 1px solid rgb(255 255 255 / 0.24);
-  transition: background 0.18s, color 0.18s;
+  transition:
+    background 0.18s,
+    color 0.18s;
 }
 .comeco .cartao-foto:hover .comeco-sinal {
   background: var(--canola);

@@ -1,0 +1,6 @@
+dist
+dados
+node_modules
+package-lock.json
+web/public
+.claude

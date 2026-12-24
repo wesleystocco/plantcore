@@ -22,10 +22,27 @@ export async function bancoDeTeste() {
   }
   await mandar(`create database ${nome}`)
   const b = await abrirBanco(Object.assign(new URL(url), { pathname: `/${nome}` }).href)
-  return { ...b, fechar: async () => { await b.fechar(); await mandar(`drop database ${nome}`) } }
+  return {
+    ...b,
+    fechar: async () => {
+      await b.fechar()
+      await mandar(`drop database ${nome}`)
+    },
+  }
 }
 /** Quadrado de cerca de 109 ha. */
-export const quad = (x: number) => ({ type: 'Polygon', coordinates: [[[x, -28], [x + 0.01, -28], [x + 0.01, -28.01], [x, -28.01], [x, -28]]] })
+export const quad = (x: number) => ({
+  type: 'Polygon',
+  coordinates: [
+    [
+      [x, -28],
+      [x + 0.01, -28],
+      [x + 0.01, -28.01],
+      [x, -28.01],
+      [x, -28],
+    ],
+  ],
+})
 
 export async function montar() {
   const b = await bancoDeTeste()
@@ -34,7 +51,11 @@ export async function montar() {
   function pessoa(email: string) {
     let cookie = ''
     const pedir = async (m: string, u: string, corpo?: unknown, extra: Record<string, string> = {}) => {
-      const r = await app.request('/api' + u, { method: m, headers: { 'content-type': 'application/json', cookie, ...extra }, body: corpo ? JSON.stringify(corpo) : undefined })
+      const r = await app.request('/api' + u, {
+        method: m,
+        headers: { 'content-type': 'application/json', cookie, ...extra },
+        body: corpo ? JSON.stringify(corpo) : undefined,
+      })
       const s = r.headers.get('set-cookie')
       if (s) cookie = s.split(';')[0]
       return { status: r.status, d: (await r.json().catch(() => null)) as any }

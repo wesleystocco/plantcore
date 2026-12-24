@@ -12,7 +12,16 @@ import { data, dataAno, n0, n1, plural, qtd, quando, reais, reaisCurto } from '.
 import type { Lote, Produto } from '../tipos.ts'
 
 const LerNota = lazy(() => import('../comp/nota.tsx'))
-type Abrir = { que: 'produto' | 'entrada' | 'ver' | 'editar'; p?: Produto; /** Recém-cadastrado, ainda chegando do servidor. */ id?: string; categoria?: (typeof CATEGORIAS)[number] } | { que: 'ajuste'; p: Produto; lote: Lote | null } | { que: 'nota' } | null
+type Abrir =
+  | {
+      que: 'produto' | 'entrada' | 'ver' | 'editar'
+      p?: Produto
+      /** Recém-cadastrado, ainda chegando do servidor. */ id?: string
+      categoria?: (typeof CATEGORIAS)[number]
+    }
+  | { que: 'ajuste'; p: Produto; lote: Lote | null }
+  | { que: 'nota' }
+  | null
 const MOTIVOS: Record<string, string> = { entrada: 'Entrada', aplicacao: 'Aplicação', ajuste: 'Ajuste' }
 /** Os cartões do topo juntam as categorias que o produtor pensa como uma coisa só. */
 const GRUPOS = [
@@ -40,32 +49,46 @@ function Validade({ v }: { v: string | null }) {
 }
 
 export default function Estoque() {
-  const { r, pode, avisar } = useDados(), ix = useIndice()
-  const [abrir, setAbrir] = useState<Abrir>(null), [categoria, setCategoria] = useState(''), [busca, setBusca] = useState(''), [grupo, setGrupo] = useState('')
-  useAbrirPorLink('p', (id) => ix.produto.has(id) && setAbrir({ que: 'ver', p: ix.produto.get(id) }))
-  const doGrupo = GRUPOS.find((g) => g.nome === grupo)?.cats
-  const mexe = pode('estoque'), necessidade = new Map(ix.necessidade.map((n) => [n.produtoId, n]))
+  const { r, pode, avisar } = useDados(),
+    ix = useIndice()
+  const [abrir, setAbrir] = useState<Abrir>(null),
+    [categoria, setCategoria] = useState(''),
+    [busca, setBusca] = useState(''),
+    [grupo, setGrupo] = useState('')
+  useAbrirPorLink('p', id => ix.produto.has(id) && setAbrir({ que: 'ver', p: ix.produto.get(id) }))
+  const doGrupo = GRUPOS.find(g => g.nome === grupo)?.cats
+  const mexe = pode('estoque'),
+    necessidade = new Map(ix.necessidade.map(n => [n.produtoId, n]))
   // Cobre o que está planejado e ainda deixa o mínimo na prateleira.
   const comprar = r.produtos
-    .map((p) => ({ p, n: necessidade.get(p.id), falta: Math.max(0, (necessidade.get(p.id)?.necessario ?? 0) + p.estoqueMinimo - p.saldo) }))
-    .filter((x) => x.falta > 0.005)
+    .map(p => ({ p, n: necessidade.get(p.id), falta: Math.max(0, (necessidade.get(p.id)?.necessario ?? 0) + p.estoqueMinimo - p.saldo) }))
+    .filter(x => x.falta > 0.005)
     .sort((a, b) => (a.n?.faltaEm ?? '9999').localeCompare(b.n?.faltaEm ?? '9999'))
-  const vencendo = r.lotes.filter((l) => l.saldo > 0 && l.validade && diasEntre(ix.hoje, l.validade) <= 60)
-  const valor = r.lotes.reduce((s, l) => s + l.saldo * (l.custoUnit ?? 0), 0), alvo = busca.trim().toLowerCase()
-  const lista = r.produtos.filter((p) => (!doGrupo || doGrupo.includes(p.categoria)) && (!categoria || p.categoria === categoria) && (!alvo || `${p.nome} ${p.principioAtivo ?? ''}`.toLowerCase().includes(alvo)))
+  const vencendo = r.lotes.filter(l => l.saldo > 0 && l.validade && diasEntre(ix.hoje, l.validade) <= 60)
+  const valor = r.lotes.reduce((s, l) => s + l.saldo * (l.custoUnit ?? 0), 0),
+    alvo = busca.trim().toLowerCase()
+  const lista = r.produtos.filter(
+    p =>
+      (!doGrupo || doGrupo.includes(p.categoria)) &&
+      (!categoria || p.categoria === categoria) &&
+      (!alvo || `${p.nome} ${p.principioAtivo ?? ''}`.toLowerCase().includes(alvo)),
+  )
   const validade = new Map<string, string>()
-  for (const l of r.lotes) if (l.saldo > 0 && l.validade && l.validade < (validade.get(l.produtoId) ?? '9999')) validade.set(l.produtoId, l.validade)
+  for (const l of r.lotes)
+    if (l.saldo > 0 && l.validade && l.validade < (validade.get(l.produtoId) ?? '9999')) validade.set(l.produtoId, l.validade)
 
   // Os usos previstos consomem o estoque em ordem de data: quem vem primeiro leva.
-  const resta = new Map(r.produtos.map((p) => [p.id, p.saldo]))
+  const resta = new Map(r.produtos.map(p => [p.id, p.saldo]))
   const usos = ix.abertas
-    .filter((o) => o.insumos.length)
+    .filter(o => o.insumos.length)
     .sort((a, b) => a.dataPrevista.localeCompare(b.dataPrevista))
-    .map((o) => {
+    .map(o => {
       const faltas: { p: Produto; falta: number }[] = []
       let valor = 0
       for (const i of o.insumos) {
-        const usa = i.doseHa * o.areaPrevistaHa, tem = resta.get(i.produtoId) ?? 0, p = ix.produto.get(i.produtoId)
+        const usa = i.doseHa * o.areaPrevistaHa,
+          tem = resta.get(i.produtoId) ?? 0,
+          p = ix.produto.get(i.produtoId)
         resta.set(i.produtoId, tem - usa)
         valor += usa * (p?.custoMedio ?? 0)
         if (p && tem < usa - 0.005) faltas.push({ p, falta: usa - Math.max(0, tem) })
@@ -73,14 +96,20 @@ export default function Estoque() {
       return { o, faltas, valor }
     })
   // As cinco próximas e, se todas têm insumo, a primeira que vai ficar sem.
-  const cinco = usos.slice(0, 5), proximos = [...cinco, ...(cinco.some((u) => u.faltas.length) ? usos.slice(5, 6) : usos.filter((u) => u.faltas.length).slice(0, 1))]
+  const cinco = usos.slice(0, 5),
+    proximos = [...cinco, ...(cinco.some(u => u.faltas.length) ? usos.slice(5, 6) : usos.filter(u => u.faltas.length).slice(0, 1))]
   const semanas = Array.from({ length: 8 }, (_, i) => {
-    const de = somarDias(ix.hoje, i * 7), ate = somarDias(de, 6), l = usos.filter(({ o }) => (i === 0 ? o.dataPrevista <= ate : o.dataPrevista >= de && o.dataPrevista <= ate))
+    const de = somarDias(ix.hoje, i * 7),
+      ate = somarDias(de, 6),
+      l = usos.filter(({ o }) => (i === 0 ? o.dataPrevista <= ate : o.dataPrevista >= de && o.dataPrevista <= ate))
     return { de, ate, n: l.length, v: r.veValores ? l.reduce((s, x) => s + x.valor, 0) : l.reduce((s, x) => s + x.o.areaPrevistaHa, 0) }
   })
 
   const compartilhar = async () => {
-    const texto = [`Lista de compra, ${r.org.nome}`, ...comprar.map(({ p, n, falta }) => `${p.nome}: ${qtd(falta, p.unidade)}${n?.faltaEm ? `, até ${data(n.faltaEm)}` : ''}`)].join('\n')
+    const texto = [
+      `Lista de compra, ${r.org.nome}`,
+      ...comprar.map(({ p, n, falta }) => `${p.nome}: ${qtd(falta, p.unidade)}${n?.faltaEm ? `, até ${data(n.faltaEm)}` : ''}`),
+    ].join('\n')
     try {
       if (navigator.share) await navigator.share({ title: 'Lista de compra', text: texto })
       else {
@@ -93,15 +122,57 @@ export default function Estoque() {
   }
   const baixarCompra = () =>
     csv('lista-de-compra', [
-      ['Produto', 'Unidade', 'Vai usar', 'Estoque mínimo', 'Em estoque', 'Comprar', 'Falta em', ...(r.veValores ? ['Último custo (R$)', 'Estimativa (R$)'] : [])],
-      ...comprar.map(({ p, n, falta }) => [p.nome, p.unidade, n?.necessario ?? 0, p.estoqueMinimo, p.saldo, Math.round(falta * 100) / 100, n?.faltaEm, ...(r.veValores ? [p.custoMedio, Math.round(falta * (p.custoMedio ?? 0) * 100) / 100] : [])]),
+      [
+        'Produto',
+        'Unidade',
+        'Vai usar',
+        'Estoque mínimo',
+        'Em estoque',
+        'Comprar',
+        'Falta em',
+        ...(r.veValores ? ['Último custo (R$)', 'Estimativa (R$)'] : []),
+      ],
+      ...comprar.map(({ p, n, falta }) => [
+        p.nome,
+        p.unidade,
+        n?.necessario ?? 0,
+        p.estoqueMinimo,
+        p.saldo,
+        Math.round(falta * 100) / 100,
+        n?.faltaEm,
+        ...(r.veValores ? [p.custoMedio, Math.round(falta * (p.custoMedio ?? 0) * 100) / 100] : []),
+      ]),
     ])
   const baixarEstoque = () =>
     csv('estoque', [
-      ['Produto', 'Categoria', 'Princípio ativo', 'Lote', 'Validade', 'Local', 'Fornecedor', 'Nota', 'Saldo', 'Unidade', ...(r.veValores ? ['Custo unitário (R$)'] : [])],
-      ...r.lotes.map((l) => {
+      [
+        'Produto',
+        'Categoria',
+        'Princípio ativo',
+        'Lote',
+        'Validade',
+        'Local',
+        'Fornecedor',
+        'Nota',
+        'Saldo',
+        'Unidade',
+        ...(r.veValores ? ['Custo unitário (R$)'] : []),
+      ],
+      ...r.lotes.map(l => {
         const p = ix.produto.get(l.produtoId)
-        return [p?.nome, p?.categoria, p?.principioAtivo, l.codigo, l.validade, l.local, l.fornecedor, l.nota, l.saldo, p?.unidade, ...(r.veValores ? [l.custoUnit] : [])]
+        return [
+          p?.nome,
+          p?.categoria,
+          p?.principioAtivo,
+          l.codigo,
+          l.validade,
+          l.local,
+          l.fornecedor,
+          l.nota,
+          l.saldo,
+          p?.unidade,
+          ...(r.veValores ? [l.custoUnit] : []),
+        ]
       }),
     ])
 
@@ -120,12 +191,12 @@ export default function Estoque() {
       <div className="conteudo">
         {r.produtos.length > 0 && (
           <div className="culturas">
-            {GRUPOS.filter((g) => r.produtos.some((p) => g.cats.includes(p.categoria))).map((g) => (
+            {GRUPOS.filter(g => r.produtos.some(p => g.cats.includes(p.categoria))).map(g => (
               <CartaoGrupo
                 key={g.nome}
                 g={g}
-                comprar={comprar.filter((x) => g.cats.includes(x.p.categoria)).length}
-                vencendo={vencendo.filter((l) => g.cats.includes(ix.produto.get(l.produtoId)?.categoria ?? '')).length}
+                comprar={comprar.filter(x => g.cats.includes(x.p.categoria)).length}
+                vencendo={vencendo.filter(l => g.cats.includes(ix.produto.get(l.produtoId)?.categoria ?? '')).length}
                 ativo={grupo === g.nome}
                 apagado={!!grupo && grupo !== g.nome}
                 tocar={() => {
@@ -184,7 +255,17 @@ export default function Estoque() {
                       <td data-r="Comprar" className="n no-alto">
                         <b>{qtd(falta, p.unidade)}</b>
                       </td>
-                      <td data-r="Acaba em">{n?.faltaEm ? n.faltaEm < ix.hoje ? <Selo tipo="ruim">já falta</Selo> : <Selo tipo={diasEntre(ix.hoje, n.faltaEm) <= 14 ? 'ruim' : 'atencao'}>{data(n.faltaEm)}</Selo> : 'abaixo do mínimo'}</td>
+                      <td data-r="Acaba em">
+                        {n?.faltaEm ? (
+                          n.faltaEm < ix.hoje ? (
+                            <Selo tipo="ruim">já falta</Selo>
+                          ) : (
+                            <Selo tipo={diasEntre(ix.hoje, n.faltaEm) <= 14 ? 'ruim' : 'atencao'}>{data(n.faltaEm)}</Selo>
+                          )
+                        ) : (
+                          'abaixo do mínimo'
+                        )}
+                      </td>
                       {r.veValores && (
                         <td data-r="Estimativa" className="n">
                           {p.custoMedio ? reais(falta * p.custoMedio) : ''}
@@ -225,7 +306,7 @@ export default function Estoque() {
                       {faltas.length ? (
                         <span className="confere falta">
                           <TriangleAlert size={16} aria-hidden />
-                          <span>Falta {faltas.map((f) => `${qtd(f.falta, f.p.unidade)} de ${f.p.nome}`).join(' e ')}</span>
+                          <span>Falta {faltas.map(f => `${qtd(f.falta, f.p.unidade)} de ${f.p.nome}`).join(' e ')}</span>
                         </span>
                       ) : (
                         <span className="confere">
@@ -238,7 +319,10 @@ export default function Estoque() {
                 })}
               </ul>
             </Secao>
-            <Secao titulo="Consumo das próximas semanas" sub={r.veValores ? 'Valor dos insumos que as operações planejadas vão usar.' : 'Hectares com aplicação planejada.'}>
+            <Secao
+              titulo="Consumo das próximas semanas"
+              sub={r.veValores ? 'Valor dos insumos que as operações planejadas vão usar.' : 'Hectares com aplicação planejada.'}
+            >
               <div className="miolo encosta">
                 <Colunas
                   altura={250}
@@ -259,7 +343,12 @@ export default function Estoque() {
           <Comeco
             titulo={mexe ? 'O que já tem no galpão?' : 'Nenhum produto cadastrado ainda'}
             texto="Comece pelo que você já comprou. Cada operação concluída baixa o estoque sozinha, pelo lote que vence primeiro."
-            itens={COMECO.map(([titulo, foto, categoria, texto]) => ({ titulo, foto, texto, tocar: mexe ? () => setAbrir({ que: 'produto', categoria }) : undefined }))}
+            itens={COMECO.map(([titulo, foto, categoria, texto]) => ({
+              titulo,
+              foto,
+              texto,
+              tocar: mexe ? () => setAbrir({ que: 'produto', categoria }) : undefined,
+            }))}
             acao={
               mexe && (
                 <button className="bt" onClick={() => setAbrir({ que: 'nota' })}>
@@ -270,102 +359,113 @@ export default function Estoque() {
             }
           />
         ) : (
-        <Secao
-          titulo={grupo || 'Produtos'}
-          sub="A marca na barra mostra quanto as operações planejadas vão usar."
-          acao={
-            <div className="linha quebra">
-              {r.produtos.length > 0 && (
-                <button className="bt claro" onClick={baixarEstoque}>
-                  <Download size={16} />
-                  Baixar planilha
-                </button>
-              )}
-              {mexe && (
-                <>
-                  <button className="bt claro" onClick={() => setAbrir({ que: 'produto' })}>
-                    <Plus size={16} />
-                    Cadastrar produto
+          <Secao
+            titulo={grupo || 'Produtos'}
+            sub="A marca na barra mostra quanto as operações planejadas vão usar."
+            acao={
+              <div className="linha quebra">
+                {r.produtos.length > 0 && (
+                  <button className="bt claro" onClick={baixarEstoque}>
+                    <Download size={16} />
+                    Baixar planilha
                   </button>
-                  <button className="bt claro" onClick={() => setAbrir({ que: 'nota' })}>
-                    <FileUp size={16} />
-                    Ler nota (XML)
-                  </button>
-                  {r.produtos.length > 0 && (
-                    <button className="bt" onClick={() => setAbrir({ que: 'entrada' })}>
-                      <PackagePlus size={17} />
-                      Dar entrada
+                )}
+                {mexe && (
+                  <>
+                    <button className="bt claro" onClick={() => setAbrir({ que: 'produto' })}>
+                      <Plus size={16} />
+                      Cadastrar produto
                     </button>
-                  )}
-                </>
-              )}
-            </div>
-          }
-        >
-              <div className="linha quebra filtros">
-                <input className="filtro" type="search" placeholder="Buscar produto" aria-label="Buscar produto" value={busca} onChange={(e) => setBusca(e.target.value)} />
-                <select className="filtro" aria-label="Categoria" value={categoria} onChange={(e) => setCategoria(e.target.value)}>
-                  <option value="">Todas as categorias</option>
-                  {CATEGORIAS.filter((c) => (!doGrupo || doGrupo.includes(c)) && r.produtos.some((p) => p.categoria === c)).map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
+                    <button className="bt claro" onClick={() => setAbrir({ que: 'nota' })}>
+                      <FileUp size={16} />
+                      Ler nota (XML)
+                    </button>
+                    {r.produtos.length > 0 && (
+                      <button className="bt" onClick={() => setAbrir({ que: 'entrada' })}>
+                        <PackagePlus size={17} />
+                        Dar entrada
+                      </button>
+                    )}
+                  </>
+                )}
               </div>
-              {lista.length ? (
-                <div className="tab">
-                  <table className="empilha tres">
-                    <thead>
-                      <tr>
-                        <th>Produto</th>
-                        <th>Categoria</th>
-                        <th className="n">Em estoque</th>
-                        <th className="nivel-celula">Nível</th>
-                        <th className="n">Já planejado</th>
-                        <th>Próximo vencimento</th>
-                        <th className="n">Carência</th>
-                        {r.veValores && <th className="n">Custo médio</th>}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {lista.map((p) => {
-                        const usa = necessidade.get(p.id)?.necessario ?? 0
-                        return (
-                          <tr key={p.id} className="clica">
-                            <td>
-                              <button onClick={() => setAbrir({ que: 'ver', p })}>
-                                <b>{p.nome}</b>
-                                <small>{p.principioAtivo}</small>
-                              </button>
+            }
+          >
+            <div className="linha quebra filtros">
+              <input
+                className="filtro"
+                type="search"
+                placeholder="Buscar produto"
+                aria-label="Buscar produto"
+                value={busca}
+                onChange={e => setBusca(e.target.value)}
+              />
+              <select className="filtro" aria-label="Categoria" value={categoria} onChange={e => setCategoria(e.target.value)}>
+                <option value="">Todas as categorias</option>
+                {CATEGORIAS.filter(c => (!doGrupo || doGrupo.includes(c)) && r.produtos.some(p => p.categoria === c)).map(c => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+            {lista.length ? (
+              <div className="tab">
+                <table className="empilha tres">
+                  <thead>
+                    <tr>
+                      <th>Produto</th>
+                      <th>Categoria</th>
+                      <th className="n">Em estoque</th>
+                      <th className="nivel-celula">Nível</th>
+                      <th className="n">Já planejado</th>
+                      <th>Próximo vencimento</th>
+                      <th className="n">Carência</th>
+                      {r.veValores && <th className="n">Custo médio</th>}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {lista.map(p => {
+                      const usa = necessidade.get(p.id)?.necessario ?? 0
+                      return (
+                        <tr key={p.id} className="clica">
+                          <td>
+                            <button onClick={() => setAbrir({ que: 'ver', p })}>
+                              <b>{p.nome}</b>
+                              <small>{p.principioAtivo}</small>
+                            </button>
+                          </td>
+                          <td data-r="Categoria" className="no-largo">
+                            {p.categoria}
+                          </td>
+                          <td data-r="Em estoque" className={`n no-alto ${p.saldo < 0 ? 'neg' : ''}`}>
+                            {qtd(p.saldo, p.unidade)}
+                          </td>
+                          <td className="nivel-celula">
+                            <Nivel p={p} usa={usa} />
+                          </td>
+                          <td data-r="Já planejado" className="n">
+                            {usa ? <span className={usa > p.saldo ? 'neg' : ''}>{qtd(usa, p.unidade)}</span> : ''}
+                          </td>
+                          <td data-r="Vence em" className="data">
+                            {validade.has(p.id) ? <Validade v={validade.get(p.id)!} /> : ''}
+                          </td>
+                          <td data-r="Carência" className="n no-largo">
+                            {p.carenciaDias ? plural(p.carenciaDias, 'dia', 'dias') : ''}
+                          </td>
+                          {r.veValores && (
+                            <td data-r="Custo médio" className="n">
+                              {p.custoMedio ? `${reais(p.custoMedio, 2)}/${p.unidade}` : ''}
                             </td>
-                            <td data-r="Categoria" className="no-largo">{p.categoria}</td>
-                            <td data-r="Em estoque" className={`n no-alto ${p.saldo < 0 ? 'neg' : ''}`}>
-                              {qtd(p.saldo, p.unidade)}
-                            </td>
-                            <td className="nivel-celula">
-                              <Nivel p={p} usa={usa} />
-                            </td>
-                            <td data-r="Já planejado" className="n">
-                              {usa ? <span className={usa > p.saldo ? 'neg' : ''}>{qtd(usa, p.unidade)}</span> : ''}
-                            </td>
-                            <td data-r="Vence em" className="data">{validade.has(p.id) ? <Validade v={validade.get(p.id)!} /> : ''}</td>
-                            <td data-r="Carência" className="n no-largo">
-                              {p.carenciaDias ? plural(p.carenciaDias, 'dia', 'dias') : ''}
-                            </td>
-                            {r.veValores && (
-                              <td data-r="Custo médio" className="n">
-                                {p.custoMedio ? `${reais(p.custoMedio, 2)}/${p.unidade}` : ''}
-                              </td>
-                            )}
-                          </tr>
-                        )
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <Vazio titulo="Nenhum produto encontrado">Confira a busca ou escolha outra categoria.</Vazio>
-              )}
-        </Secao>
+                          )}
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <Vazio titulo="Nenhum produto encontrado">Confira a busca ou escolha outra categoria.</Vazio>
+            )}
+          </Secao>
         )}
 
         {r.movimentos.length > 0 && (
@@ -375,9 +475,13 @@ export default function Estoque() {
         )}
       </div>
 
-      {abrir?.que === 'produto' && <FormProduto categoria={abrir.categoria} fechar={() => setAbrir(null)} depois={(id) => setAbrir({ que: 'entrada', id })} />}
+      {abrir?.que === 'produto' && (
+        <FormProduto categoria={abrir.categoria} fechar={() => setAbrir(null)} depois={id => setAbrir({ que: 'entrada', id })} />
+      )}
       {abrir?.que === 'editar' && <FormProduto p={abrir.p} fechar={() => setAbrir(null)} />}
-      {abrir?.que === 'entrada' && (!abrir.id || ix.produto.has(abrir.id)) && <FormEntrada p={abrir.p ?? ix.produto.get(abrir.id ?? '')} fechar={() => setAbrir(null)} />}
+      {abrir?.que === 'entrada' && (!abrir.id || ix.produto.has(abrir.id)) && (
+        <FormEntrada p={abrir.p ?? ix.produto.get(abrir.id ?? '')} fechar={() => setAbrir(null)} />
+      )}
       {abrir?.que === 'ajuste' && <FormAjuste p={abrir.p} lote={abrir.lote} fechar={() => setAbrir(null)} />}
       {abrir?.que === 'nota' && (
         <Suspense fallback={null}>
@@ -390,15 +494,39 @@ export default function Estoque() {
 }
 
 /** Grupo de insumos com foto. O anel mostra quanto do uso planejado o estoque já garante. */
-function CartaoGrupo({ g, comprar, vencendo, ativo, apagado, tocar }: { g: (typeof GRUPOS)[number]; comprar: number; vencendo: number; ativo: boolean; apagado: boolean; tocar(): void }) {
-  const { r } = useDados(), ix = useIndice(), ps = r.produtos.filter((p) => g.cats.includes(p.categoria)), ids = new Set(ps.map((p) => p.id))
-  const valor = r.lotes.filter((l) => ids.has(l.produtoId)).reduce((s, l) => s + l.saldo * (l.custoUnit ?? 0), 0)
-  const usos = ix.necessidade.filter((n) => ids.has(n.produtoId) && n.necessario > 0)
+function CartaoGrupo({
+  g,
+  comprar,
+  vencendo,
+  ativo,
+  apagado,
+  tocar,
+}: {
+  g: (typeof GRUPOS)[number]
+  comprar: number
+  vencendo: number
+  ativo: boolean
+  apagado: boolean
+  tocar(): void
+}) {
+  const { r } = useDados(),
+    ix = useIndice(),
+    ps = r.produtos.filter(p => g.cats.includes(p.categoria)),
+    ids = new Set(ps.map(p => p.id))
+  const valor = r.lotes.filter(l => ids.has(l.produtoId)).reduce((s, l) => s + l.saldo * (l.custoUnit ?? 0), 0)
+  const usos = ix.necessidade.filter(n => ids.has(n.produtoId) && n.necessario > 0)
   // Sem acesso aos preços, cada produto pesa igual.
-  const peso = (n: (typeof usos)[number]) => (r.veValores ? n.necessario * (ix.produto.get(n.produtoId)?.custoMedio ?? 1) : 1), total = usos.reduce((s, n) => s + peso(n), 0)
+  const peso = (n: (typeof usos)[number]) => (r.veValores ? n.necessario * (ix.produto.get(n.produtoId)?.custoMedio ?? 1) : 1),
+    total = usos.reduce((s, n) => s + peso(n), 0)
   const p = total ? usos.reduce((s, n) => s + peso(n) * Math.max(0, Math.min(1, n.saldo / n.necessario)), 0) / total : 1
   return (
-    <button className="cultura escuro" aria-pressed={ativo} data-apagado={apagado || undefined} onClick={tocar} aria-label={ativo ? 'Mostrar todos os produtos' : `Ver só ${g.nome.toLowerCase()}`}>
+    <button
+      className="cultura escuro"
+      aria-pressed={ativo}
+      data-apagado={apagado || undefined}
+      onClick={tocar}
+      aria-label={ativo ? 'Mostrar todos os produtos' : `Ver só ${g.nome.toLowerCase()}`}
+    >
       <FotoCartao nome={g.foto} sizes="(max-width: 700px) 82vw, 440px" />
       <span className="cultura-topo">
         <b>{g.nome}</b>
@@ -407,12 +535,18 @@ function CartaoGrupo({ g, comprar, vencendo, ativo, apagado, tocar }: { g: (type
       <span className="cultura-pe">
         <span className="numero-grande">
           {r.veValores && <small className="antes">R$</small>}
-          {r.veValores ? reaisCurto(valor).replace('R$ ', '') : n0(ps.filter((x) => x.saldo > 0).length)}
+          {r.veValores ? reaisCurto(valor).replace('R$ ', '') : n0(ps.filter(x => x.saldo > 0).length)}
           <small>{r.veValores ? 'em estoque' : 'produtos com saldo'}</small>
         </span>
         <span className="linha quebra">
           <Medida>{plural(ps.length, 'produto', 'produtos')}</Medida>
-          {comprar > 0 ? <Medida cor="#ff8d68">{`comprar ${comprar}`}</Medida> : usos.length > 0 ? <Medida cor="#7ddb7a">uso garantido</Medida> : <Medida>sem uso planejado</Medida>}
+          {comprar > 0 ? (
+            <Medida cor="#ff8d68">{`comprar ${comprar}`}</Medida>
+          ) : usos.length > 0 ? (
+            <Medida cor="#7ddb7a">uso garantido</Medida>
+          ) : (
+            <Medida>sem uso planejado</Medida>
+          )}
           {vencendo > 0 && <Medida cor="#f2cf3a">{`${plural(vencendo, 'lote vence', 'lotes vencem')} em 60 dias`}</Medida>}
         </span>
       </span>
@@ -422,11 +556,20 @@ function CartaoGrupo({ g, comprar, vencendo, ativo, apagado, tocar }: { g: (type
 
 /** Barra do saldo, com a marca do que as operações planejadas vão usar. */
 function Nivel({ p, usa }: { p: Produto; usa: number }) {
-  const dica = useDica(), teto = Math.max(p.saldo, usa, p.estoqueMinimo) * 1.04
+  const dica = useDica(),
+    teto = Math.max(p.saldo, usa, p.estoqueMinimo) * 1.04
   if (!(teto > 0)) return null
   return (
-    <span className="nivel" {...dica(`${p.nome}\nEm estoque: ${qtd(p.saldo, p.unidade)}\nJá planejado: ${qtd(usa, p.unidade)}\nMínimo: ${qtd(p.estoqueMinimo, p.unidade)}`)}>
-      <i className={p.saldo < usa ? 'ruim' : p.saldo - usa < p.estoqueMinimo ? 'atencao' : 'bom'} style={{ width: `${(Math.max(0, p.saldo) / teto) * 100}%` }} />
+    <span
+      className="nivel"
+      {...dica(
+        `${p.nome}\nEm estoque: ${qtd(p.saldo, p.unidade)}\nJá planejado: ${qtd(usa, p.unidade)}\nMínimo: ${qtd(p.estoqueMinimo, p.unidade)}`,
+      )}
+    >
+      <i
+        className={p.saldo < usa ? 'ruim' : p.saldo - usa < p.estoqueMinimo ? 'atencao' : 'bom'}
+        style={{ width: `${(Math.max(0, p.saldo) / teto) * 100}%` }}
+      />
       {usa > 0 && <u style={{ left: `${(usa / teto) * 100}%` }} />}
     </span>
   )
@@ -436,14 +579,20 @@ function Movimentos({ l, semProduto }: { l: ReturnType<typeof useDados>['r']['mo
   const ix = useIndice()
   return (
     <ul className="lista">
-      {l.map((m) => {
+      {l.map(m => {
         const p = ix.produto.get(m.produtoId)
         return (
           <li key={m.id}>
-            {!semProduto && <span className="bolinha">{m.motivo === 'ajuste' ? <Scale size={17} /> : m.quantidade > 0 ? <ArrowDownLeft size={18} /> : <ArrowUpRight size={18} />}</span>}
+            {!semProduto && (
+              <span className="bolinha">
+                {m.motivo === 'ajuste' ? <Scale size={17} /> : m.quantidade > 0 ? <ArrowDownLeft size={18} /> : <ArrowUpRight size={18} />}
+              </span>
+            )}
             <div className="cresce">
               <b>{semProduto ? MOTIVOS[m.motivo] : p?.nome}</b>
-              <div className="fraco">{[!semProduto && MOTIVOS[m.motivo], m.talhao && `talhão ${m.talhao}`, m.obs, m.usuario].filter(Boolean).join(', ')}</div>
+              <div className="fraco">
+                {[!semProduto && MOTIVOS[m.motivo], m.talhao && `talhão ${m.talhao}`, m.obs, m.usuario].filter(Boolean).join(', ')}
+              </div>
             </div>
             <span className="fraco">{quando(m.em)}</span>
             <span className={m.quantidade < 0 ? '' : 'pos'}>
@@ -458,10 +607,20 @@ function Movimentos({ l, semProduto }: { l: ReturnType<typeof useDados>['r']['mo
 }
 
 function VerProduto({ p, abrir }: { p: Produto; abrir(a: Abrir): void }) {
-  const { r, pode } = useDados(), ix = useIndice(), lotes = r.lotes.filter((l) => l.produtoId === p.id), semLote = p.saldo - lotes.reduce((s, l) => s + l.saldo, 0)
-  const usos = ix.abertas.filter((o) => o.insumos.some((i) => i.produtoId === p.id)).slice(0, 5), movimentos = r.movimentos.filter((m) => m.produtoId === p.id).slice(0, 10), mexe = pode('estoque')
+  const { r, pode } = useDados(),
+    ix = useIndice(),
+    lotes = r.lotes.filter(l => l.produtoId === p.id),
+    semLote = p.saldo - lotes.reduce((s, l) => s + l.saldo, 0)
+  const usos = ix.abertas.filter(o => o.insumos.some(i => i.produtoId === p.id)).slice(0, 5),
+    movimentos = r.movimentos.filter(m => m.produtoId === p.id).slice(0, 10),
+    mexe = pode('estoque')
   return (
-    <Gaveta foto={fotoInsumo(p.categoria)} titulo={p.nome} sub={[p.categoria, p.principioAtivo].filter(Boolean).join(', ')} fechar={() => abrir(null)}>
+    <Gaveta
+      foto={fotoInsumo(p.categoria)}
+      titulo={p.nome}
+      sub={[p.categoria, p.principioAtivo].filter(Boolean).join(', ')}
+      fechar={() => abrir(null)}
+    >
       <div className="meio pilha-v">
         <dl className="pares">
           <div>
@@ -487,7 +646,10 @@ function VerProduto({ p, abrir }: { p: Produto; abrir(a: Abrir): void }) {
         </dl>
         {Math.abs(semLote) > 0.005 && (
           <div className="recado atencao">
-            <p>Foram usados {qtd(Math.abs(semLote), p.unidade)} além do que havia nos lotes. Confira a contagem ou registre a compra que faltou.</p>
+            <p>
+              Foram usados {qtd(Math.abs(semLote), p.unidade)} além do que havia nos lotes. Confira a contagem ou registre a compra que
+              faltou.
+            </p>
             {mexe && (
               <button className="link" onClick={() => abrir({ que: 'ajuste', p, lote: null })}>
                 Acertar diferença
@@ -499,7 +661,7 @@ function VerProduto({ p, abrir }: { p: Produto; abrir(a: Abrir): void }) {
           <h3>Lotes</h3>
           {lotes.length ? (
             <ul className="lista-simples">
-              {lotes.map((l) => (
+              {lotes.map(l => (
                 <li key={l.id}>
                   <div className="cresce">
                     {l.codigo}
@@ -525,7 +687,7 @@ function VerProduto({ p, abrir }: { p: Produto; abrir(a: Abrir): void }) {
           <div>
             <h3>Onde vai ser usado</h3>
             <ul className="lista-simples">
-              {usos.map((o) => (
+              {usos.map(o => (
                 <li key={o.id}>
                   <div className="cresce">
                     {o.titulo}
@@ -533,7 +695,7 @@ function VerProduto({ p, abrir }: { p: Produto; abrir(a: Abrir): void }) {
                       {ix.area.get(o.areaId)?.nome}, {quando(o.dataPrevista)}
                     </small>
                   </div>
-                  {qtd(o.insumos.find((i) => i.produtoId === p.id)!.doseHa * o.areaPrevistaHa, p.unidade)}
+                  {qtd(o.insumos.find(i => i.produtoId === p.id)!.doseHa * o.areaPrevistaHa, p.unidade)}
                 </li>
               ))}
             </ul>
@@ -566,7 +728,17 @@ function VerProduto({ p, abrir }: { p: Produto; abrir(a: Abrir): void }) {
   )
 }
 
-function FormProduto({ p, categoria, fechar, depois }: { p?: Produto; categoria?: string; fechar(): void; /** Com o produto novo, para já dar entrada. */ depois?(id: string): void }) {
+function FormProduto({
+  p,
+  categoria,
+  fechar,
+  depois,
+}: {
+  p?: Produto
+  categoria?: string
+  fechar(): void
+  /** Com o produto novo, para já dar entrada. */ depois?(id: string): void
+}) {
   return (
     <Formulario
       acao={p ? 'produtoEditar' : 'produto'}
@@ -574,23 +746,40 @@ function FormProduto({ p, categoria, fechar, depois }: { p?: Produto; categoria?
       botao={p ? 'Salvar' : 'Cadastrar produto'}
       feito={p ? 'Produto salvo.' : 'Produto cadastrado. Agora dê entrada na primeira compra.'}
       fechar={fechar}
-      apos={(x) => x?.id && depois?.(x.id)}
+      apos={x => x?.id && depois?.(x.id)}
       inicial={p ?? { categoria, unidade: UNIDADE_USUAL[categoria ?? ''] ?? 'L', estoqueMinimo: 0 }}
       campos={[
         { k: 'nome', rotulo: 'Nome comercial' },
-        { k: 'categoria', rotulo: 'Categoria', tipo: 'escolha', opcoes: CATEGORIAS.map((c) => [c, c]), meia: true },
-        { k: 'unidade', rotulo: 'Unidade', tipo: 'escolha', opcoes: UNIDADES.map((u) => [u, { kg: 'Quilo (kg)', L: 'Litro (L)', un: 'Unidade', sc: 'Saca (sc)', t: 'Tonelada (t)' }[u]]), meia: true },
+        { k: 'categoria', rotulo: 'Categoria', tipo: 'escolha', opcoes: CATEGORIAS.map(c => [c, c]), meia: true },
+        {
+          k: 'unidade',
+          rotulo: 'Unidade',
+          tipo: 'escolha',
+          opcoes: UNIDADES.map(u => [u, { kg: 'Quilo (kg)', L: 'Litro (L)', un: 'Unidade', sc: 'Saca (sc)', t: 'Tonelada (t)' }[u]]),
+          meia: true,
+        },
         { k: 'principioAtivo', rotulo: 'Princípio ativo ou fórmula', opcional: true },
         { k: 'estoqueMinimo', rotulo: 'Estoque mínimo', tipo: 'numero', meia: true },
-        { k: 'carenciaDias', rotulo: 'Carência', tipo: 'numero', sufixo: 'dias', meia: true, opcional: true, dica: 'O intervalo até a colheita que está na bula.' },
+        {
+          k: 'carenciaDias',
+          rotulo: 'Carência',
+          tipo: 'numero',
+          sufixo: 'dias',
+          meia: true,
+          opcional: true,
+          dica: 'O intervalo até a colheita que está na bula.',
+        },
       ]}
-      perigo={p && { acao: 'produtoExcluir', rotulo: 'Excluir produto', confirmar: 'Tocar de novo para excluir', feito: 'Produto excluído.' }}
+      perigo={
+        p && { acao: 'produtoExcluir', rotulo: 'Excluir produto', confirmar: 'Tocar de novo para excluir', feito: 'Produto excluído.' }
+      }
     />
   )
 }
 
 function FormEntrada({ p, fechar }: { p?: Produto; fechar(): void }) {
-  const { r } = useDados(), ix = useIndice()
+  const { r } = useDados(),
+    ix = useIndice()
   return (
     <Formulario
       acao="entrada"
@@ -599,10 +788,20 @@ function FormEntrada({ p, fechar }: { p?: Produto; fechar(): void }) {
       botao="Dar entrada"
       feito="Entrada registrada."
       fechar={fechar}
-      inicial={{ produtoId: p?.id ?? '', custoUnit: p?.custoMedio || undefined, local: r.lotes.find((l) => l.produtoId === p?.id)?.local ?? '' }}
-      montar={(v) => ({ ...v, codigo: v.codigo || 'Sem lote', custoUnit: v.custoUnit ?? 0 })}
+      inicial={{
+        produtoId: p?.id ?? '',
+        custoUnit: p?.custoMedio || undefined,
+        local: r.lotes.find(l => l.produtoId === p?.id)?.local ?? '',
+      }}
+      montar={v => ({ ...v, codigo: v.codigo || 'Sem lote', custoUnit: v.custoUnit ?? 0 })}
       campos={[
-        { k: 'produtoId', rotulo: 'Produto', tipo: 'escolha', opcoes: r.produtos.map((x) => [x.id, `${x.nome} (${x.unidade})`]), quando: () => !p },
+        {
+          k: 'produtoId',
+          rotulo: 'Produto',
+          tipo: 'escolha',
+          opcoes: r.produtos.map(x => [x.id, `${x.nome} (${x.unidade})`]),
+          quando: () => !p,
+        },
         { k: 'quantidade', rotulo: 'Quantidade', tipo: 'numero', sufixo: p?.unidade, meia: true },
         { k: 'custoUnit', rotulo: 'Preço por unidade', tipo: 'numero', sufixo: 'R$', meia: true, opcional: true },
         { k: 'codigo', rotulo: 'Lote do fabricante', meia: true, opcional: true },
@@ -610,12 +809,20 @@ function FormEntrada({ p, fechar }: { p?: Produto; fechar(): void }) {
         { k: 'fornecedor', rotulo: 'Fornecedor', meia: true, opcional: true },
         { k: 'nota', rotulo: 'Nota fiscal', meia: true, opcional: true },
         { k: 'local', rotulo: 'Onde fica guardado', opcional: true },
-        { k: 'pagarEm', rotulo: 'Vencimento do pagamento', tipo: 'data', opcional: true, dica: 'Preencha para lançar a compra nas contas a pagar.' },
+        {
+          k: 'pagarEm',
+          rotulo: 'Vencimento do pagamento',
+          tipo: 'data',
+          opcional: true,
+          dica: 'Preencha para lançar a compra nas contas a pagar.',
+        },
       ]}
-      previa={(v) => {
+      previa={v => {
         const x = p ?? ix.produto.get(v.produtoId)
         if (!x || !(v.quantidade > 0)) return null
-        const total = v.quantidade * (v.custoUnit || 0), saldo = x.saldo + v.quantidade, usa = ix.necessidade.find((n) => n.produtoId === x.id)?.necessario ?? 0
+        const total = v.quantidade * (v.custoUnit || 0),
+          saldo = x.saldo + v.quantidade,
+          usa = ix.necessidade.find(n => n.produtoId === x.id)?.necessario ?? 0
         return (
           <div className="previa-plano">
             <p className="numero-grande">
@@ -623,7 +830,11 @@ function FormEntrada({ p, fechar }: { p?: Produto; fechar(): void }) {
               <small>{x.unidade} no estoque</small>
             </p>
             <p className="fraco">
-              depois desta entrada.{usa > 0 && (saldo >= usa ? ' Cobre tudo o que já está planejado.' : ` Ainda faltam ${qtd(usa - saldo, x.unidade)} para o que está planejado.`)}
+              depois desta entrada.
+              {usa > 0 &&
+                (saldo >= usa
+                  ? ' Cobre tudo o que já está planejado.'
+                  : ` Ainda faltam ${qtd(usa - saldo, x.unidade)} para o que está planejado.`)}
             </p>
             {total > 0 && (
               <dl className="pares">
@@ -647,7 +858,8 @@ function FormEntrada({ p, fechar }: { p?: Produto; fechar(): void }) {
 }
 
 function FormAjuste({ p, lote, fechar }: { p: Produto; lote: Lote | null; fechar(): void }) {
-  const { r } = useDados(), saldo = lote ? lote.saldo : p.saldo - r.lotes.filter((l) => l.produtoId === p.id).reduce((s, l) => s + l.saldo, 0)
+  const { r } = useDados(),
+    saldo = lote ? lote.saldo : p.saldo - r.lotes.filter(l => l.produtoId === p.id).reduce((s, l) => s + l.saldo, 0)
   return (
     <Formulario
       acao="ajuste"

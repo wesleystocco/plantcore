@@ -2,7 +2,8 @@ import { expect, test } from 'vitest'
 import { lerSolo, textura } from '../shared/solo.ts'
 
 const analise = { ph: 5.7, vBases: 70, fosforo: 13, potassio: 121, materiaOrganica: 2.9, argila: 56, ctc: 11.7 }
-const ler = (x: Partial<typeof analise>, uf: string) => Object.fromEntries(lerSolo({ ...analise, ...x }, null, uf).leituras.map((l) => [l.chave, l.classe]))
+const ler = (x: Partial<typeof analise>, uf: string) =>
+  Object.fromEntries(lerSolo({ ...analise, ...x }, null, uf).leituras.map(l => [l.chave, l.classe]))
 
 test('no RS, fósforo depende da argila e potássio da CTC', () => {
   // Argila de 41 a 60 %: médio vai de 8,1 a 12. CTC de 7,6 a 15: alto vai de 91 a 180.
@@ -27,9 +28,12 @@ test('fora dessas regiões vale a tabela geral', () => {
 test('aponta o que mais limita e não inventa o que falta no laudo', () => {
   expect(lerSolo({ ...analise, fosforo: 3 }, null, 'RS').limita?.chave).toBe('fosforo')
   expect(lerSolo(analise, null, 'RS').limita).toBeNull()
-  const sem = lerSolo({ ...analise, argila: null, ctc: null }, null, 'RS').leituras.map((l) => l.chave)
+  const sem = lerSolo({ ...analise, argila: null, ctc: null }, null, 'RS').leituras.map(l => l.chave)
   expect(sem).not.toContain('fosforo')
   expect(sem).not.toContain('potassio')
-  for (const l of lerSolo({ ...analise, ph: 14, potassio: 0 }, null, 'RS').leituras) { expect(l.pos).toBeGreaterThan(0); expect(l.pos).toBeLessThan(1) }
+  for (const l of lerSolo({ ...analise, ph: 14, potassio: 0 }, null, 'RS').leituras) {
+    expect(l.pos).toBeGreaterThan(0)
+    expect(l.pos).toBeLessThan(1)
+  }
 })
 test('textura pela argila', () => expect([10, 20, 50, 65].map(textura)).toEqual(['arenoso', 'textura média', 'argiloso', 'muito argiloso']))

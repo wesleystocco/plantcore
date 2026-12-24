@@ -14,23 +14,39 @@ import { data, mes, n0, n1, plural, semana } from '../formato.ts'
 const CONDICOES = { boa: 'Boa', atencao: 'Com cuidado', ruim: 'Evite' }
 
 export default function Clima() {
-  const { data: c, error, dataUpdatedAt } = useClima(), { r } = useDados(), ix = useIndice(), agua = useAgua()
+  const { data: c, error, dataUpdatedAt } = useClima(),
+    { r } = useDados(),
+    ix = useIndice(),
+    agua = useAgua()
   return (
     <>
-      <Faixa foto="clima" titulo="Clima" sub="Previsão para o ponto da sua lavoura, os melhores horários para pulverizar e a água que resta no solo." />
+      <Faixa
+        foto="clima"
+        titulo="Clima"
+        sub="Previsão para o ponto da sua lavoura, os melhores horários para pulverizar e a água que resta no solo."
+      />
       <div className="conteudo">
         {c ? (
           <>
             <Agora c={c} />
-            <Secao titulo="Quando pulverizar" sub="Vento de 3 a 10 km/h, até 30 °C, umidade acima de 55 % e sem chuva. Confira sempre a bula do produto e o vento no local.">
+            <Secao
+              titulo="Quando pulverizar"
+              sub="Vento de 3 a 10 km/h, até 30 °C, umidade acima de 55 % e sem chuva. Confira sempre a bula do produto e o vento no local."
+            >
               <Pulverizar c={c} />
             </Secao>
             {agua.length > 0 && (
-              <Secao titulo="Água no solo" sub="Estimada pela chuva, pelo consumo da lavoura e pelo tipo de solo, sem sensor. Antes de irrigar, confira a umidade no campo.">
+              <Secao
+                titulo="Água no solo"
+                sub="Estimada pela chuva, pelo consumo da lavoura e pelo tipo de solo, sem sensor. Antes de irrigar, confira a umidade no campo."
+              >
                 <QuadroAgua linhas={agua} />
               </Secao>
             )}
-            <Secao titulo="Próximos sete dias" sub={`Previsão atualizada às ${new Date(dataUpdatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.`}>
+            <Secao
+              titulo="Próximos sete dias"
+              sub={`Previsão atualizada às ${new Date(dataUpdatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.`}
+            >
               <ul className="semana">
                 {c.dias.map((d, i) => (
                   <li key={d.data} data-hoje={!i || undefined}>
@@ -55,8 +71,22 @@ export default function Clima() {
             </Secao>
           </>
         ) : (
-          <Vazio foto="clima" titulo={error ? 'A previsão não respondeu' : r.areas.length ? 'Carregando a previsão' : 'Marque a fazenda no mapa'} acao={!r.areas.length && <Link className="bt" to="/">Abrir o mapa</Link>}>
-            {error ? 'Confira a internet. Tentaremos de novo em instantes.' : !r.areas.length ? 'A previsão usa a localização do primeiro talhão.' : undefined}
+          <Vazio
+            foto="clima"
+            titulo={error ? 'A previsão não respondeu' : r.areas.length ? 'Carregando a previsão' : 'Marque a fazenda no mapa'}
+            acao={
+              !r.areas.length && (
+                <Link className="bt" to="/">
+                  Abrir o mapa
+                </Link>
+              )
+            }
+          >
+            {error
+              ? 'Confira a internet. Tentaremos de novo em instantes.'
+              : !r.areas.length
+                ? 'A previsão usa a localização do primeiro talhão.'
+                : undefined}
           </Vazio>
         )}
         <Chuvas hoje={ix.hoje} />
@@ -67,10 +97,17 @@ export default function Clima() {
 
 /** O tempo neste momento, para onde o vento leva a gota e como fica nas próximas 48 horas. */
 function Agora({ c }: { c: DadosClima }) {
-  const hs = proximas(c, 48), a = hs[0], dica = useDica()
+  const hs = proximas(c, 48),
+    a = hs[0],
+    dica = useDica()
   if (!a) return null
-  const p = condicaoPulverizar(a), dt = deltaT(a.temp, a.umidade), temps = hs.map((h) => h.temp), min = Math.floor(Math.min(...temps) / 3) * 3, max = min + Math.max(6, Math.ceil((Math.max(...temps) - min) / 3) * 3)
-  const hora = (i: number) => (hs[i] ? `${semana(hs[i].hora)} ${Number(hs[i].hora.slice(11, 13))}h` : ''), marcas = [0, 12, 24, 36, hs.length - 1].filter((i, n, l) => hs[i] && l.indexOf(i) === n)
+  const p = condicaoPulverizar(a),
+    dt = deltaT(a.temp, a.umidade),
+    temps = hs.map(h => h.temp),
+    min = Math.floor(Math.min(...temps) / 3) * 3,
+    max = min + Math.max(6, Math.ceil((Math.max(...temps) - min) / 3) * 3)
+  const hora = (i: number) => (hs[i] ? `${semana(hs[i].hora)} ${Number(hs[i].hora.slice(11, 13))}h` : ''),
+    marcas = [0, 12, 24, 36, hs.length - 1].filter((i, n, l) => hs[i] && l.indexOf(i) === n)
   const numeros: [string, string, string][] = [
     [`${n0(a.umidade)}%`, 'umidade do ar', ''],
     [n1(dt), 'Delta T', dt >= 2 && dt <= 8 ? 'bom' : 'ruim'],
@@ -88,13 +125,18 @@ function Agora({ c }: { c: DadosClima }) {
         </p>
         <dl className="tres-numeros">
           {numeros.map(([v, t, s]) => (
-            <div key={t} {...(t === 'Delta T' ? dica('Mostra se a gota evapora antes de chegar na folha.\nDe 2 a 8 é o ideal para pulverizar.') : {})}>
+            <div
+              key={t}
+              {...(t === 'Delta T' ? dica('Mostra se a gota evapora antes de chegar na folha.\nDe 2 a 8 é o ideal para pulverizar.') : {})}
+            >
               <dd className={s === 'ruim' ? 'neg' : s === 'bom' ? 'pos' : ''}>{v}</dd>
               <dt>{t}</dt>
             </div>
           ))}
         </dl>
-        <Medida cor={{ boa: '#7ddb7a', atencao: '#f2cf3a', ruim: '#ff8a66' }[p.condicao]}>{p.condicao === 'boa' ? 'Bom para pulverizar agora' : `Para pulverizar agora: ${p.motivo}`}</Medida>
+        <Medida cor={{ boa: '#7ddb7a', atencao: '#f2cf3a', ruim: '#ff8a66' }[p.condicao]}>
+          {p.condicao === 'boa' ? 'Bom para pulverizar agora' : `Para pulverizar agora: ${p.motivo}`}
+        </Medida>
       </Cartao>
       {a.rumo !== undefined && (
         <Cartao titulo="Vento" className="vento">
@@ -106,7 +148,17 @@ function Agora({ c }: { c: DadosClima }) {
       )}
       <Cartao titulo="Próximas 48 horas" className="horas48">
         <h4>Temperatura</h4>
-        <Curvas series={[{ nome: 'Temperatura', cor: 'var(--canola)', pontos: temps.map((v, x) => ({ x, v })), fundo: true }]} min={min} max={max} fmt={(v) => `${n0(v)}°`} fmtX={hora} marcas={marcas} altura={156} pontos={false} rotulo="Temperatura nas próximas 48 horas" />
+        <Curvas
+          series={[{ nome: 'Temperatura', cor: 'var(--canola)', pontos: temps.map((v, x) => ({ x, v })), fundo: true }]}
+          min={min}
+          max={max}
+          fmt={v => `${n0(v)}°`}
+          fmtX={hora}
+          marcas={marcas}
+          altura={156}
+          pontos={false}
+          rotulo="Temperatura nas próximas 48 horas"
+        />
         <h4>Chance de chuva</h4>
         <div className="chances" role="img" aria-label="Chance de chuva, hora a hora">
           {hs.map((h, i) => (
@@ -122,34 +174,37 @@ function Agora({ c }: { c: DadosClima }) {
 
 /** Sete dias por vinte e quatro horas: o verde mostra quando dá para entrar na lavoura. */
 function Pulverizar({ c }: { c: DadosClima }) {
-  const dica = useDica(), ix = useIndice(), agora = proximas(c, 1)[0]?.hora ?? ''
+  const dica = useDica(),
+    ix = useIndice(),
+    agora = proximas(c, 1)[0]?.hora ?? ''
   return (
     <div className="folha rola">
       <div className="grade-horas">
         <div className="grade-linha grade-topo" aria-hidden>
           <span />
           <div>
-            {[0, 3, 6, 9, 12, 15, 18, 21].map((h) => (
+            {[0, 3, 6, 9, 12, 15, 18, 21].map(h => (
               <span key={h}>{h}h</span>
             ))}
           </div>
           <span>Melhor horário</span>
         </div>
         {c.dias.map((d, i) => {
-          const hs = c.horas.filter((h) => h.hora.startsWith(d.data)), j = janelaDoDia(c, d.data)
+          const hs = c.horas.filter(h => h.hora.startsWith(d.data)),
+            j = janelaDoDia(c, d.data)
           return (
             <div className="grade-linha" key={d.data}>
-              <span>
-                {d.data === ix.hoje || !i ? 'hoje' : `${semana(d.data)} ${d.data.slice(8)}`}
-              </span>
+              <span>{d.data === ix.hoje || !i ? 'hoje' : `${semana(d.data)} ${d.data.slice(8)}`}</span>
               <div className="grade-celulas">
-                {hs.map((h) => {
+                {hs.map(h => {
                   const x = condicaoPulverizar(h)
                   return (
                     <i
                       key={h.hora}
                       className={`${x.condicao} ${h.hora < agora ? 'passou' : ''}`}
-                      {...dica(`${semana(d.data)}, ${Number(h.hora.slice(11, 13))}h: ${CONDICOES[x.condicao].toLowerCase()}, ${x.motivo}\nVento ${n0(h.vento)} km/h, ${n0(h.temp)} °C, umidade ${n0(h.umidade)} %\nChuva: ${n0(h.probChuva)} % de chance`)}
+                      {...dica(
+                        `${semana(d.data)}, ${Number(h.hora.slice(11, 13))}h: ${CONDICOES[x.condicao].toLowerCase()}, ${x.motivo}\nVento ${n0(h.vento)} km/h, ${n0(h.temp)} °C, umidade ${n0(h.umidade)} %\nChuva: ${n0(h.probChuva)} % de chance`,
+                      )}
                     />
                   )
                 })}
@@ -172,12 +227,16 @@ function Pulverizar({ c }: { c: DadosClima }) {
 }
 
 function Chuvas({ hoje }: { hoje: string }) {
-  const { r, fazenda, safra, pode } = useDados(), [abrir, setAbrir] = useState(false)
+  const { r, fazenda, safra, pode } = useDados(),
+    [abrir, setAbrir] = useState(false)
   // Com várias fazendas e nenhuma escolhida, mostra a média entre elas para não somar a mesma chuva.
-  const n = fazenda ? 1 : Math.max(1, new Set(r.chuvas.map((c) => c.fazendaId)).size), l = fazenda ? r.chuvas.filter((c) => c.fazendaId === fazenda.id) : r.chuvas
-  const [ano, m0] = hoje.split('-').map(Number), meses = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(ano, m0 - 12 + i, 1)).toISOString().slice(0, 7))
-  const soma = (f: (d: string) => boolean) => l.filter((c) => f(c.data)).reduce((s, c) => s + c.mm, 0) / n
-  const noPeriodo = safra ? soma((d) => d >= safra.inicio && d <= safra.fim) : 0, nome = new Map(r.fazendas.map((f) => [f.id, f.nome]))
+  const n = fazenda ? 1 : Math.max(1, new Set(r.chuvas.map(c => c.fazendaId)).size),
+    l = fazenda ? r.chuvas.filter(c => c.fazendaId === fazenda.id) : r.chuvas
+  const [ano, m0] = hoje.split('-').map(Number),
+    meses = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(ano, m0 - 12 + i, 1)).toISOString().slice(0, 7))
+  const soma = (f: (d: string) => boolean) => l.filter(c => f(c.data)).reduce((s, c) => s + c.mm, 0) / n
+  const noPeriodo = safra ? soma(d => d >= safra.inicio && d <= safra.fim) : 0,
+    nome = new Map(r.fazendas.map(f => [f.id, f.nome]))
   return (
     <Secao
       titulo="Chuva na fazenda"
@@ -185,7 +244,10 @@ function Chuvas({ hoje }: { hoje: string }) {
       acao={
         <div className="linha quebra">
           {l.length > 0 && (
-            <button className="bt claro" onClick={() => csv('chuvas', [['Fazenda', 'Data', 'Chuva (mm)'], ...l.map((c) => [nome.get(c.fazendaId), c.data, c.mm])])}>
+            <button
+              className="bt claro"
+              onClick={() => csv('chuvas', [['Fazenda', 'Data', 'Chuva (mm)'], ...l.map(c => [nome.get(c.fazendaId), c.data, c.mm])])}
+            >
               Baixar planilha
             </button>
           )}
@@ -203,26 +265,38 @@ function Chuvas({ hoje }: { hoje: string }) {
           <div className="folha rola miolo encosta">
             <Colunas
               altura={240}
-              itens={meses.map((k) => {
-                const v = soma((d) => d.startsWith(k)), dias = new Set(l.filter((c) => c.data.startsWith(k) && c.mm > 0).map((c) => c.data)).size
-                return { nome: `${mes(`${k}-15`)}${k.endsWith('-01') ? ` ${k.slice(2, 4)}` : ''}`, v, txt: v ? n0(v) : '', cor: 'var(--chuva)', dica: `${mes(`${k}-15`)} de ${k.slice(0, 4)}\n${n1(v)} mm em ${plural(dias, 'dia', 'dias')} de chuva` }
+              itens={meses.map(k => {
+                const v = soma(d => d.startsWith(k)),
+                  dias = new Set(l.filter(c => c.data.startsWith(k) && c.mm > 0).map(c => c.data)).size
+                return {
+                  nome: `${mes(`${k}-15`)}${k.endsWith('-01') ? ` ${k.slice(2, 4)}` : ''}`,
+                  v,
+                  txt: v ? n0(v) : '',
+                  cor: 'var(--chuva)',
+                  dica: `${mes(`${k}-15`)} de ${k.slice(0, 4)}\n${n1(v)} mm em ${plural(dias, 'dia', 'dias')} de chuva`,
+                }
               })}
             />
           </div>
           <ul className="lista">
-            {[...l].reverse().slice(0, 6).map((c) => (
-              <li key={c.fazendaId + c.data}>
-                <span className="cresce">
-                  {data(c.data)}
-                  {r.fazendas.length > 1 && <span className="fraco">, {nome.get(c.fazendaId)}</span>}
-                </span>
-                <b>{n1(c.mm)} mm</b>
-              </li>
-            ))}
+            {[...l]
+              .reverse()
+              .slice(0, 6)
+              .map(c => (
+                <li key={c.fazendaId + c.data}>
+                  <span className="cresce">
+                    {data(c.data)}
+                    {r.fazendas.length > 1 && <span className="fraco">, {nome.get(c.fazendaId)}</span>}
+                  </span>
+                  <b>{n1(c.mm)} mm</b>
+                </li>
+              ))}
           </ul>
         </div>
       ) : (
-        <Vazio foto="clima" titulo="Nenhuma chuva registrada">Anote a leitura do pluviômetro. Funciona sem sinal e entra no caderno de campo.</Vazio>
+        <Vazio foto="clima" titulo="Nenhuma chuva registrada">
+          Anote a leitura do pluviômetro. Funciona sem sinal e entra no caderno de campo.
+        </Vazio>
       )}
       {abrir && (
         <Formulario
@@ -234,7 +308,7 @@ function Chuvas({ hoje }: { hoje: string }) {
           fechar={() => setAbrir(false)}
           inicial={{ fazendaId: fazenda?.id ?? '', data: hoje }}
           campos={[
-            { k: 'fazendaId', rotulo: 'Fazenda', tipo: 'escolha', opcoes: r.fazendas.map((f) => [f.id, f.nome]), quando: () => !fazenda },
+            { k: 'fazendaId', rotulo: 'Fazenda', tipo: 'escolha', opcoes: r.fazendas.map(f => [f.id, f.nome]), quando: () => !fazenda },
             { k: 'data', rotulo: 'Data', tipo: 'data', meia: true },
             { k: 'mm', rotulo: 'Chuva medida', tipo: 'numero', sufixo: 'mm', meia: true },
           ]}

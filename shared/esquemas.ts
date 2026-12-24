@@ -10,7 +10,7 @@ const txt = z.string().trim().max(2000).default('')
 const pos = z.number().positive('Informe um valor maior que zero.')
 const nn = z.number().min(0, 'O valor não pode ser negativo.')
 const senha = z.string().min(10, 'Use pelo menos 10 caracteres.').max(200)
-const opc = <T extends z.ZodType>(t: T) => t.nullish().transform((v) => v ?? null)
+const opc = <T extends z.ZodType>(t: T) => t.nullish().transform(v => v ?? null)
 
 const ponto = z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)]).rest(z.number())
 const anel = z.array(ponto).min(4).max(5000)
@@ -23,7 +23,7 @@ const chaves = <T extends Record<string, string>>(o: T) => z.enum(Object.keys(o)
 const insumos = z
   .array(z.object({ produtoId: id, doseHa: pos }))
   .max(20)
-  .refine((l) => new Set(l.map((i) => i.produtoId)).size === l.length, 'O mesmo insumo aparece duas vezes.')
+  .refine(l => new Set(l.map(i => i.produtoId)).size === l.length, 'O mesmo insumo aparece duas vezes.')
 
 const fazenda = z.object({
   nome,
@@ -61,7 +61,18 @@ const maquina = z.object({
 })
 const silo = z.object({ nome, capacidadeT: pos })
 const contrato = z.object({ comprador: nome, sacas: pos, precoSc: pos, entregaAte: data })
-const documento = z.object({ tipo: chaves(TIPOS_DOCUMENTO), nome, numero: opc(z.string().trim().max(120)), validade: opc(data), fazendaId: opc(id), areaId: opc(id), obs: txt, /** Vazio mantém o arquivo atual. */ arquivo: opc(z.object({ nome: z.string().trim().min(1).max(200), dados: z.string().max(14_000_000, 'O arquivo passa de 10 MB.') })) })
+const documento = z.object({
+  tipo: chaves(TIPOS_DOCUMENTO),
+  nome,
+  numero: opc(z.string().trim().max(120)),
+  validade: opc(data),
+  fazendaId: opc(id),
+  areaId: opc(id),
+  obs: txt,
+  /** Vazio mantém o arquivo atual. */ arquivo: opc(
+    z.object({ nome: z.string().trim().min(1).max(200), dados: z.string().max(14_000_000, 'O arquivo passa de 10 MB.') }),
+  ),
+})
 const lancamento = z.object({
   tipo: z.enum(['pagar', 'receber']),
   categoria: nome,
@@ -87,7 +98,10 @@ export const E = {
   fazendaEditar: fazenda.extend({ id }),
   areas: z.object({
     fazendaId: id,
-    areas: z.array(z.object({ nome, tipo: chaves(TIPOS_AREA), posse: chaves(POSSES), geometria })).min(1).max(500),
+    areas: z
+      .array(z.object({ nome, tipo: chaves(TIPOS_AREA), posse: chaves(POSSES), geometria }))
+      .min(1)
+      .max(500),
   }),
   areaEditar: z.object({ id, nome, tipo: chaves(TIPOS_AREA), posse: chaves(POSSES), geometria: opc(geometria) }),
   solo: z.object({
@@ -183,8 +197,15 @@ export const E = {
     itens: z
       .array(
         z
-          .object({ produtoId: opc(id), novo: opc(z.object({ nome, categoria: z.enum(CATEGORIAS), unidade: z.enum(UNIDADES) })), quantidade: pos, custoUnit: nn, codigo: nome, validade: opc(data) })
-          .refine((i) => i.produtoId || i.novo, 'Escolha o produto de cada item.'),
+          .object({
+            produtoId: opc(id),
+            novo: opc(z.object({ nome, categoria: z.enum(CATEGORIAS), unidade: z.enum(UNIDADES) })),
+            quantidade: pos,
+            custoUnit: nn,
+            codigo: nome,
+            validade: opc(data),
+          })
+          .refine(i => i.produtoId || i.novo, 'Escolha o produto de cada item.'),
       )
       .min(1, 'Escolha pelo menos um item da nota.')
       .max(300),

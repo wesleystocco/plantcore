@@ -23,7 +23,13 @@ test('as fases cobrem o ciclo inteiro, sem buraco, e só usam tipos que existem'
 
 test('perímetro em metros, com furo e em mais de uma parte', () => {
   // Um grau de latitude tem cerca de 111,2 km; 0,01 grau, 1.112 m.
-  const quadrado = (x: number, y: number, l: number) => [[x, y], [x + l, y], [x + l, y + l], [x, y + l], [x, y]]
+  const quadrado = (x: number, y: number, l: number) => [
+    [x, y],
+    [x + l, y],
+    [x + l, y + l],
+    [x, y + l],
+    [x, y],
+  ]
   const um = perimetroM({ type: 'Polygon', coordinates: [quadrado(-53, 0, 0.01)] })
   expect(um).toBeGreaterThan(4440)
   expect(um).toBeLessThan(4455)

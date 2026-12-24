@@ -11,14 +11,18 @@ const GRUPOS: [nome: string, cor: string, categorias: string[]][] = [
 
 /** Divide o que já foi gasto nos cultivos. Só "insumos" esconderia quase tudo em uma fatia. */
 export function useCustos() {
-  const { r } = useDados(), ix = useIndice()
+  const { r } = useDados(),
+    ix = useIndice()
   return (ks: Cultivo[]) => {
-    const ids = new Set(ks.map((k) => k.id)), soma = (f: (k: Cultivo) => number | null) => ks.reduce((s, k) => s + (f(k) ?? 0), 0)
-    const insumos = r.operacoes.filter((o) => o.cultivoId && ids.has(o.cultivoId)).flatMap((o) => o.insumos)
-    const v = GRUPOS.map(([, , cats]) => insumos.reduce((s, i) => s + (cats.includes(ix.produto.get(i.produtoId)?.categoria ?? '') ? (i.custo ?? 0) : 0), 0))
-    const sobra = soma((k) => k.custoInsumos) - v.reduce((a, b) => a + b, 0)
-    v[3] = soma((k) => k.custoMaquinas) + soma((k) => k.custoCombustivel)
-    v[4] = soma((k) => k.custoMaoObra) + soma((k) => k.custoOutros) + Math.max(0, sobra)
-    return GRUPOS.map(([nome, cor], i) => ({ nome, cor, v: v[i] })).filter((p) => p.v > 0.5)
+    const ids = new Set(ks.map(k => k.id)),
+      soma = (f: (k: Cultivo) => number | null) => ks.reduce((s, k) => s + (f(k) ?? 0), 0)
+    const insumos = r.operacoes.filter(o => o.cultivoId && ids.has(o.cultivoId)).flatMap(o => o.insumos)
+    const v = GRUPOS.map(([, , cats]) =>
+      insumos.reduce((s, i) => s + (cats.includes(ix.produto.get(i.produtoId)?.categoria ?? '') ? (i.custo ?? 0) : 0), 0),
+    )
+    const sobra = soma(k => k.custoInsumos) - v.reduce((a, b) => a + b, 0)
+    v[3] = soma(k => k.custoMaquinas) + soma(k => k.custoCombustivel)
+    v[4] = soma(k => k.custoMaoObra) + soma(k => k.custoOutros) + Math.max(0, sobra)
+    return GRUPOS.map(([nome, cor], i) => ({ nome, cor, v: v[i] })).filter(p => p.v > 0.5)
   }
 }

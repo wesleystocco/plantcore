@@ -12,7 +12,9 @@ export const origem = (url: string) => (url.match(/^https?:\/\/[^/]+/)?.[0] ?? '
 export function tela(pasta = './dist') {
   const pagina = readFileSync(`${pasta}/index.html`, 'utf8')
   // O único trecho de código dentro da página é o que escolhe o tema antes de pintar; só ele é liberado, pela assinatura.
-  const trechos = [...pagina.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`)
+  const trechos = [...pagina.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
+    m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`,
+  )
   const mapas = [process.env.VITE_SATELITE_URL || SATELITE_PADRAO, process.env.VITE_RELEVO_URL || RELEVO_PADRAO].map(origem)
   const app = new Hono()
   app.use(
@@ -39,10 +41,21 @@ export function tela(pasta = './dist') {
   app.use(async (c, next) => {
     await next()
     const p = c.req.path
-    c.header('cache-control', !c.res.ok ? 'no-store' : p.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : p.startsWith('/fotos/') ? 'public, max-age=2592000' : 'no-cache')
+    c.header(
+      'cache-control',
+      !c.res.ok
+        ? 'no-store'
+        : p.startsWith('/assets/')
+          ? 'public, max-age=31536000, immutable'
+          : p.startsWith('/fotos/')
+            ? 'public, max-age=2592000'
+            : 'no-cache',
+    )
   })
   app.use(serveStatic({ root: pasta, precompressed: true }))
   // Endereço de tela, como /safra: quem decide o que mostrar é o aplicativo. Arquivo que não existe continua sendo erro.
-  app.get('*', async (c, next) => (/\.[a-z0-9]+$/i.test(c.req.path) ? c.notFound() : serveStatic({ path: `${pasta}/index.html`, precompressed: true })(c, next)))
+  app.get('*', async (c, next) =>
+    /\.[a-z0-9]+$/i.test(c.req.path) ? c.notFound() : serveStatic({ path: `${pasta}/index.html`, precompressed: true })(c, next),
+  )
   return app
 }

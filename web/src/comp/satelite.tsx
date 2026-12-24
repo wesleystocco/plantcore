@@ -5,16 +5,20 @@ import { plural } from '../formato.ts'
 
 /** Busca as passagens novas de uma propriedade ou, sem escolha, de todas. */
 export function useSatelite() {
-  const { r, fazenda, recarregar, avisar } = useDados(), [buscando, setBuscando] = useState(false)
+  const { r, fazenda, recarregar, avisar } = useDados(),
+    [buscando, setBuscando] = useState(false)
   const buscar = async (fazendaId?: string) => {
     setBuscando(true)
     try {
       let novas = 0
-      for (const id of fazendaId ? [fazendaId] : fazenda ? [fazenda.id] : r.fazendas.map((f) => f.id)) novas += (await api<{ novas: number }>(`/ndvi/${id}`, {})).novas
+      for (const id of fazendaId ? [fazendaId] : fazenda ? [fazenda.id] : r.fazendas.map(f => f.id))
+        novas += (await api<{ novas: number }>(`/ndvi/${id}`, {})).novas
       await recarregar()
       avisar(novas ? `${plural(novas, 'medição nova', 'medições novas')} do satélite.` : 'Nenhuma passagem nova sem nuvens.')
     } catch (e) {
-      avisar(e instanceof DOMException ? 'O satélite está demorando. As medições continuam chegando em segundo plano.' : (e as Error).message)
+      avisar(
+        e instanceof DOMException ? 'O satélite está demorando. As medições continuam chegando em segundo plano.' : (e as Error).message,
+      )
     } finally {
       setBuscando(false)
     }

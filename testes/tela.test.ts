@@ -24,7 +24,8 @@ beforeAll(() => {
 afterAll(() => rmSync(pasta, { recursive: true }))
 
 it('só libera o trecho de código da própria página e bloqueia ser aberta dentro de outro site', async () => {
-  const r = await pedir('/'), csp = r.headers.get('content-security-policy')!
+  const r = await pedir('/'),
+    csp = r.headers.get('content-security-policy')!
   expect(csp).toContain(`script-src 'self' 'sha256-${createHash('sha256').update(TEMA).digest('base64')}'`)
   expect(csp).not.toMatch(/script-src[^;]*unsafe/)
   expect(csp).toContain("frame-ancestors 'none'")
@@ -55,5 +56,6 @@ it('a página sempre confere se há versão nova; arquivo com nome único fica g
   expect((await pedir('/fotos/soja.avif')).headers.get('cache-control')).toContain('max-age=2592000')
 })
 it('não entrega nada de fora da pasta', async () => {
-  for (const c of ['/../package.json', '/%2e%2e/package.json', '/..%2fpackage.json', '/assets/..%5c..%5cpackage.json']) expect(await (await pedir(c)).text()).not.toContain('plantcore')
+  for (const c of ['/../package.json', '/%2e%2e/package.json', '/..%2fpackage.json', '/assets/..%5c..%5cpackage.json'])
+    expect(await (await pedir(c)).text()).not.toContain('plantcore')
 })

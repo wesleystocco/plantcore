@@ -10,19 +10,39 @@ describe('leitura da NF-e', () => {
   it('lê cabeçalho e parcelas', () => {
     expect(n).toMatchObject({ numero: '4521', fornecedor: 'Revenda Exemplo', emitida: '2026-12-18', valor: 63680 })
     expect(n.chave).toHaveLength(44)
-    expect(n.parcelas).toEqual([{ vencimento: '2027-01-18', valor: 31840 }, { vencimento: '2027-04-30', valor: 31840 }])
+    expect(n.parcelas).toEqual([
+      { vencimento: '2027-01-18', valor: 31840 },
+      { vencimento: '2027-04-30', valor: 31840 },
+    ])
   })
   it('converte embalagem em litros e separa os lotes, com o desconto no custo', () => {
-    const g = n.itens.filter((i) => i.descricao.startsWith('GLIFOSATO'))
-    expect(g).toMatchObject([{ lote: 'GL2611', validade: '2029-06-01', quantidade: 600, unidade: 'L', categoria: 'Herbicidas' }, { lote: 'GL2612', quantidade: 400 }])
+    const g = n.itens.filter(i => i.descricao.startsWith('GLIFOSATO'))
+    expect(g).toMatchObject([
+      { lote: 'GL2611', validade: '2029-06-01', quantidade: 600, unidade: 'L', categoria: 'Herbicidas' },
+      { lote: 'GL2612', quantidade: 400 },
+    ])
     expect(g[0].custo + g[1].custo).toBeCloseTo(21000)
   })
   it('soma o frete e não confunde concentração com embalagem', () => {
-    expect(n.itens.find((i) => i.descricao.startsWith('UREIA'))).toMatchObject({ quantidade: 12, unidade: 't', custo: 35400, categoria: 'Fertilizantes' })
-    expect(n.itens.find((i) => i.descricao.startsWith('PICOX'))).toMatchObject({ descricao: 'PICOXISTROBINA & CIPROCONAZOL 280 G/L 5 L', quantidade: 40, unidade: 'L', categoria: 'Fungicidas' })
+    expect(n.itens.find(i => i.descricao.startsWith('UREIA'))).toMatchObject({
+      quantidade: 12,
+      unidade: 't',
+      custo: 35400,
+      categoria: 'Fertilizantes',
+    })
+    expect(n.itens.find(i => i.descricao.startsWith('PICOX'))).toMatchObject({
+      descricao: 'PICOXISTROBINA & CIPROCONAZOL 280 G/L 5 L',
+      quantidade: 40,
+      unidade: 'L',
+      categoria: 'Fungicidas',
+    })
   })
   it('casa com o produto já cadastrado e converte a unidade', () => {
-    const ps = [{ nome: 'Glifosato 480', principioAtivo: 'Glifosato' }, { nome: 'Ureia 46%', principioAtivo: 'Nitrogênio' }, { nome: 'Óleo mineral', principioAtivo: null }]
+    const ps = [
+      { nome: 'Glifosato 480', principioAtivo: 'Glifosato' },
+      { nome: 'Ureia 46%', principioAtivo: 'Nitrogênio' },
+      { nome: 'Óleo mineral', principioAtivo: null },
+    ]
     expect(casarProduto('GLIFOSATO 480 SL BB 20L', ps)?.nome).toBe('Glifosato 480')
     expect(casarProduto('URÉIA 46% BIG BAG 1000KG', ps)?.nome).toBe('Ureia 46%')
     expect(casarProduto('PICOXISTROBINA 5 L', ps)).toBeUndefined()
@@ -43,23 +63,47 @@ describe('entrada pela nota e documentos', () => {
     await op.pedir('POST', '/entrar', { email: op.email, senha: SENHA })
   }, 60_000)
   it('cria o que falta, soma o estoque, lança as parcelas e não repete a nota', async () => {
-    const n = lerNfe(XML), novo = { nome: 'Glifosato 480 SL', categoria: 'Herbicidas', unidade: 'L' }
+    const n = lerNfe(XML),
+      novo = { nome: 'Glifosato 480 SL', categoria: 'Herbicidas', unidade: 'L' }
     const itens = [
-      ...n.itens.filter((i) => i.unidade === 'L' && i.lote?.startsWith('GL')).map((i) => ({ novo, quantidade: i.quantidade, custoUnit: i.custo / i.quantidade, codigo: i.lote, validade: i.validade })),
+      ...n.itens
+        .filter(i => i.unidade === 'L' && i.lote?.startsWith('GL'))
+        .map(i => ({ novo, quantidade: i.quantidade, custoUnit: i.custo / i.quantidade, codigo: i.lote, validade: i.validade })),
       { produtoId: ureia, quantidade: 12000, custoUnit: 2.95, codigo: 'Sem lote' },
     ]
-    const corpo = { chave: n.chave, numero: n.numero, fornecedor: n.fornecedor, documento: n.documento, emitida: n.emitida, valor: n.valor, local: 'Depósito', itens, parcelas: n.parcelas }
+    const corpo = {
+      chave: n.chave,
+      numero: n.numero,
+      fornecedor: n.fornecedor,
+      documento: n.documento,
+      emitida: n.emitida,
+      valor: n.valor,
+      local: 'Depósito',
+      itens,
+      parcelas: n.parcelas,
+    }
     expect((await ana.feito('nota', corpo)).novos).toBe(1)
     expect((await ana.acao('nota', corpo)).status).toBe(409)
     const r = await ana.retrato()
-    expect(r.produtos.map((p: any) => [p.nome, p.saldo])).toEqual([['Glifosato 480 SL', 1000], ['Ureia 46%', 12000]])
+    expect(r.produtos.map((p: any) => [p.nome, p.saldo])).toEqual([
+      ['Glifosato 480 SL', 1000],
+      ['Ureia 46%', 12000],
+    ])
     expect(r.lotes).toHaveLength(3)
-    expect(r.lancamentos.map((l: any) => [l.tipo, l.valor, l.vencimento])).toEqual([['pagar', 31840, '2027-01-18'], ['pagar', 31840, '2027-04-30']])
+    expect(r.lancamentos.map((l: any) => [l.tipo, l.valor, l.vencimento])).toEqual([
+      ['pagar', 31840, '2027-01-18'],
+      ['pagar', 31840, '2027-04-30'],
+    ])
     expect(r.notas).toMatchObject([{ numero: '4521', valor: 63680 }])
     expect((await bia.feito('nota', { ...corpo, itens: [itens[0]] })).novos).toBe(1) // a chave só vale dentro da mesma empresa
   })
   it('guarda, troca e apaga o arquivo do documento', async () => {
-    const { id } = await ana.feito('documento', { tipo: 'car', nome: 'CAR da fazenda', validade: '2027-06-30', arquivo: { nome: 'car.pdf', dados: PDF } })
+    const { id } = await ana.feito('documento', {
+      tipo: 'car',
+      nome: 'CAR da fazenda',
+      validade: '2027-06-30',
+      arquivo: { nome: 'car.pdf', dados: PDF },
+    })
     const [d] = (await ana.retrato()).documentos
     expect(d).toMatchObject({ id, tipo: 'car', arquivoNome: 'car.pdf', arquivoTipo: 'application/pdf' })
     const abrir = async (p: Pessoa) => (await p.pedir('GET', `/arquivos/${d.arquivoId}`)).status

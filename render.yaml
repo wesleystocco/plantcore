@@ -8,7 +8,7 @@ databases:
     databaseName: plantcore
     plan: free
     region: virginia
-    postgresMajorVersion: "17"
+    postgresMajorVersion: '17'
     ipAllowList: [] # ninguém de fora alcança o banco, só o servidor
 
 services:
@@ -28,6 +28,6 @@ services:
       - key: NODE_ENV
         value: production
       - key: DEMO
-        value: "1"
+        value: '1'
       - key: CABECALHO_IP
         value: cf-connecting-ip

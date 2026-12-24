@@ -18,6 +18,6 @@ describe('coordenadas', () => {
     perto('+28.63811, +53.60822', 28.638, 53.608)
   })
   it('não confunde nome de lugar nem número solto com coordenada', () => {
-    for (const t of ['Cruz Alta', '-28.6', '120.5, 20.1', 'Rua 15, 200', '28°38\'S 27°10\'S', '']) expect(lerCoordenada(t), t).toBeNull()
+    for (const t of ['Cruz Alta', '-28.6', '120.5, 20.1', 'Rua 15, 200', "28°38'S 27°10'S", '']) expect(lerCoordenada(t), t).toBeNull()
   })
 })

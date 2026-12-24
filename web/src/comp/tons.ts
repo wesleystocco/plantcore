@@ -1,8 +1,8 @@
 // Gerado das fotos: cinco tons de cima a baixo, pintados enquanto a foto em alta definição chega.
 const TONS: Record<string, string> = {
-  'cadastros': '88842c6a6f11627c0d4f690e415811',
-  'clima': '716e7055535945484c556723394d0e',
-  'colheita': '7abcf2ae9569ad7e39966c2588621c',
+  cadastros: '88842c6a6f11627c0d4f690e415811',
+  clima: '716e7055535945484c556723394d0e',
+  colheita: '7abcf2ae9569ad7e39966c2588621c',
   'cultura-algodao': 'e2ccb1ba88589d6e48947055977762',
   'cultura-arroz': '9c7d2da18131a2812f9e7e2a8a6f22',
   'cultura-aveia': '734d237854247a5826735423684a1d',
@@ -21,9 +21,9 @@ const TONS: Record<string, string> = {
   'cultura-tomate': '37532d57562554572c4e633a5d6d42',
   'cultura-trigo': '809a73728a636079554c673f3e5937',
   'cultura-uva': '6f817b6c7564474d2b585c2e686a31',
-  'documentos': '504f395054365357364f5132414127',
-  'entrada': '285e271e48264f5e3d72734d4c6e38',
-  'estoque': '4b4b5268666b7d7a7e7c7a7e67666a',
+  documentos: '504f395054365357364f5132414127',
+  entrada: '285e271e48264f5e3d72734d4c6e38',
+  estoque: '4b4b5268666b7d7a7e7c7a7e67666a',
   'insumo-corretivos': '8e7d74ab9b92cdbfb8cabdb7afa8a2',
   'insumo-defensivos': '2a74c75596d495a8bb7b733a878328',
   'insumo-fertilizantes': 'b3b3aeb3b4aebebfbbb9bab6c1c2be',
@@ -40,16 +40,23 @@ const TONS: Record<string, string> = {
   'maquina-pulverizador': 'cfe0f5c7cada8d837c95a6197d8d05',
   'maquina-trator': 'a2bade94b8e07a7e8384644d9c846a',
   'maquina-trator-2': '6092df7698cc757265a08347957a3e',
-  'maquinas': 'eaf3fcabb2a3786c47a88c6dc3a07c',
-  'operacoes': 'dad9db82967544631b3d561d334e17',
-  'painel': '182c13192e15192e191a31181a3417',
-  'resultado': 'eedcd5dabda4b58f68835030592411',
-  'safras': '4464443f5b3c3e57393b563c3e5e42',
-  'silos': 'fffffeae967a5c564b464e51364045',
-  'talhao': 'cececb787c60686a4941492e253325',
+  maquinas: 'eaf3fcabb2a3786c47a88c6dc3a07c',
+  operacoes: 'dad9db82967544631b3d561d334e17',
+  painel: '182c13192e15192e191a31181a3417',
+  resultado: 'eedcd5dabda4b58f68835030592411',
+  safras: '4464443f5b3c3e57393b563c3e5e42',
+  silos: 'fffffeae967a5c564b464e51364045',
+  talhao: 'cececb787c60686a4941492e253325',
 }
 /** Fundo com as cores da foto. Não é uma versão menor dela: é só cor. */
 export const tomDaFoto = (nome: string) => {
   const t = TONS[nome]
-  return t ? { background: `linear-gradient(${t.match(/.{6}/g)!.map((c) => '#' + c).join(',')})` } : undefined
+  return t
+    ? {
+        background: `linear-gradient(${t
+          .match(/.{6}/g)!
+          .map(c => '#' + c)
+          .join(',')})`,
+      }
+    : undefined
 }

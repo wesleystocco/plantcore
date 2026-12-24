@@ -51,7 +51,11 @@
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28);
 }
 .ritmo-pista > a.plano {
-  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--c) 76%, #06140c) 0 6px, color-mix(in srgb, var(--c) 54%, #06140c) 6px 12px);
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--c) 76%, #06140c) 0 6px,
+    color-mix(in srgb, var(--c) 54%, #06140c) 6px 12px
+  );
 }
 .ritmo-pista > a.perdido {
   opacity: 0.5;
@@ -268,7 +272,11 @@
   height: 34px;
   border-radius: 10px;
   overflow: hidden;
-  background: repeating-linear-gradient(115deg, color-mix(in srgb, currentColor 40%, transparent) 0 3px, color-mix(in srgb, currentColor 17%, transparent) 3px 8px);
+  background: repeating-linear-gradient(
+    115deg,
+    color-mix(in srgb, currentColor 40%, transparent) 0 3px,
+    color-mix(in srgb, currentColor 17%, transparent) 3px 8px
+  );
 }
 .venda-barra i {
   display: block;

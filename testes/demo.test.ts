@@ -1,6 +1,9 @@
 // A demonstração usa as mesmas ações do sistema: se ela fecha, as contas do sistema fecham.
 import { afterAll, beforeAll, expect, it, vi } from 'vitest'
-vi.mock('../server/externo.ts', async (o) => ({ ...(await o<typeof import('../server/externo.ts')>()), atualizarNdvi: async () => ({ novas: 0, falhas: 0 }) }))
+vi.mock('../server/externo.ts', async o => ({
+  ...(await o<typeof import('../server/externo.ts')>()),
+  atualizarNdvi: async () => ({ novas: 0, falhas: 0 }),
+}))
 import type { Banco } from '../server/db/banco.ts'
 import { entrarNaDemo } from '../server/db/demo.ts'
 import { retrato } from '../server/retrato.ts'
@@ -30,7 +33,9 @@ it('estoque e silos nunca ficam negativos', () => {
 })
 it('nenhum movimento é de zero, e cada um está no nome de quem faria aquilo', () => {
   for (const m of r.movimentos) expect(Math.abs(m.quantidade), JSON.stringify(m)).toBeGreaterThan(0.001)
-  expect(new Set(r.movimentos.filter((m: any) => m.motivo === 'aplicacao').map((m: any) => m.usuario))).toEqual(new Set(['Jonas Weber', 'Luan Pires']))
+  expect(new Set(r.movimentos.filter((m: any) => m.motivo === 'aplicacao').map((m: any) => m.usuario))).toEqual(
+    new Set(['Jonas Weber', 'Luan Pires']),
+  )
   expect(new Set(r.movimentos.filter((m: any) => m.motivo === 'entrada').map((m: any) => m.usuario))).toEqual(new Set(['Davi Fontana']))
 })
 it('os nomes seguem a ordem alfabética do português em qualquer banco', () => {
@@ -41,11 +46,15 @@ it('os nomes seguem a ordem alfabética do português em qualquer banco', () => 
 it('a lista de atividades já nasce com o que a equipe fez, sem nada no futuro', async () => {
   const l = await b.q('select acao,em,usuario_id from auditoria where org_id=$1 order by id desc', [r.org.id])
   expect(l.length).toBeGreaterThan(40)
-  expect(new Set(l.map((x) => x.acao)).size).toBeGreaterThan(5)
-  for (const x of l) { expect(Date.parse(x.em)).toBeLessThanOrEqual(Date.now()); expect(x.usuario_id, x.acao).toBeTruthy() }
+  expect(new Set(l.map(x => x.acao)).size).toBeGreaterThan(5)
+  for (const x of l) {
+    expect(Date.parse(x.em)).toBeLessThanOrEqual(Date.now())
+    expect(x.usuario_id, x.acao).toBeTruthy()
+  }
 })
 it('cada talhão tem histórico de três safras', () => {
-  for (const a of r.areas.filter((a: any) => a.tipo === 'talhao')) expect(new Set(r.historico.filter((h: any) => h.areaId === a.id).map((h: any) => h.safra)).size).toBe(3)
+  for (const a of r.areas.filter((a: any) => a.tipo === 'talhao'))
+    expect(new Set(r.historico.filter((h: any) => h.areaId === a.id).map((h: any) => h.safra)).size).toBe(3)
 })
 it('mostra a fazenda pelos olhos de cada função, sempre com alguém da mesma equipe', async () => {
   for (const papel of PAPEIS) {

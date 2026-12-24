@@ -5,7 +5,9 @@ import { api, ErroApi } from '../dados.tsx'
 
 export default function Entrar() {
   const q = useQueryClient()
-  const [novo, setNovo] = useState(false), [erro, setErro] = useState(''), [ocupado, setOcupado] = useState<'' | 'form' | 'demo'>('')
+  const [novo, setNovo] = useState(false),
+    [erro, setErro] = useState(''),
+    [ocupado, setOcupado] = useState<'' | 'form' | 'demo'>('')
   const { data: config } = useQuery({ queryKey: ['config'], queryFn: () => api<{ demo: boolean }>('/config') })
   useEffect(() => {
     document.title = 'Entrar | Plantcore'
@@ -30,7 +32,15 @@ export default function Entrar() {
   const campo = (nome: string, rotulo: string, tipo: string, completar: string) => (
     <div className="campo">
       <label htmlFor={nome}>{rotulo}</label>
-      <input id={nome} name={nome} type={tipo} autoComplete={completar} className="entrada" required minLength={nome === 'senha' && novo ? 10 : undefined} />
+      <input
+        id={nome}
+        name={nome}
+        type={tipo}
+        autoComplete={completar}
+        className="entrada"
+        required
+        minLength={nome === 'senha' && novo ? 10 : undefined}
+      />
     </div>
   )
   return (
@@ -40,7 +50,10 @@ export default function Entrar() {
         <Marca />
         <div className="porta-texto">
           <h1>A fazenda inteira, talhão por talhão</h1>
-          <p>Desenhe suas áreas no mapa e acompanhe plantio, insumos, máquinas, colheita e lucro de cada hectare. Funciona no celular, mesmo sem sinal.</p>
+          <p>
+            Desenhe suas áreas no mapa e acompanhe plantio, insumos, máquinas, colheita e lucro de cada hectare. Funciona no celular, mesmo
+            sem sinal.
+          </p>
         </div>
         <form className="vidro porta-caixa" onSubmit={enviar} key={String(novo)}>
           <h2>{novo ? 'Criar conta da fazenda' : 'Entrar'}</h2>
@@ -60,7 +73,14 @@ export default function Entrar() {
             </button>
           )}
           <p className="porta-troca">
-            <button type="button" className="link" onClick={() => { setNovo(!novo); setErro('') }}>
+            <button
+              type="button"
+              className="link"
+              onClick={() => {
+                setNovo(!novo)
+                setErro('')
+              }}
+            >
               {novo ? 'Já tenho conta' : 'Criar conta da fazenda'}
             </button>
           </p>

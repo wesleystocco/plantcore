@@ -14,31 +14,56 @@ import { ndviTxt } from '../comp/vigor.ts'
 import { useDados, useIndice } from '../dados.tsx'
 import { data, dataAno, fino, n0, n1, qtd } from '../formato.ts'
 
-const DIA = 86_400_000, GRAVIDADE = ['', 'leve', 'moderada', 'grave']
+const DIA = 86_400_000,
+  GRAVIDADE = ['', 'leve', 'moderada', 'grave']
 
 const diaDoPlantio = (d: number) => (d === 0 ? 'no dia' : `${Math.abs(d)} ${d < 0 ? 'antes' : 'depois'}`)
 
 export default function Caderno() {
-  const { id } = useParams(), { r, safra } = useDados(), ix = useIndice(), a = ix.area.get(id ?? ''), ciclos = ix.ciclos.get(id ?? '') ?? []
-  const [escolhido, setEscolhido] = useState(''), k = ciclos.find((x) => x.id === escolhido) ?? ix.atual.get(id ?? ''), c = k && ix.cultura.get(k.culturaId)
+  const { id } = useParams(),
+    { r, safra } = useDados(),
+    ix = useIndice(),
+    a = ix.area.get(id ?? ''),
+    ciclos = ix.ciclos.get(id ?? '') ?? []
+  const [escolhido, setEscolhido] = useState(''),
+    k = ciclos.find(x => x.id === escolhido) ?? ix.atual.get(id ?? ''),
+    c = k && ix.cultura.get(k.culturaId)
   useEffect(() => {
     document.title = `Caderno de campo ${a?.nome ?? ''} | Plantcore`
   }, [a])
   if (!a || !k || !c)
     return (
       <div className="conteudo">
-        <Vazio titulo="Não há cultivo para mostrar" acao={<Link className="bt" to={a ? `/talhao/${a.id}` : '/'}>Voltar</Link>}>
+        <Vazio
+          titulo="Não há cultivo para mostrar"
+          acao={
+            <Link className="bt" to={a ? `/talhao/${a.id}` : '/'}>
+              Voltar
+            </Link>
+          }
+        >
           O caderno de campo é montado a partir do cultivo e das operações concluídas.
         </Vazio>
       </div>
     )
-  const f = r.fazendas.find((x) => x.id === a.fazendaId)!, plantio = k.plantioReal ?? k.plantioPrevisto
-  const ops = r.operacoes.filter((o) => o.cultivoId === k.id && foiFeita(o)).sort((x, y) => x.concluidaEm!.localeCompare(y.concluidaEm!))
-  const cargas = r.cargas.filter((x) => x.cultivoId === k.id), chuva = r.chuvas.filter((x) => x.fazendaId === f.id && x.data >= plantio && x.data <= (k.colheitaFinal ?? ix.hoje)).reduce((s, x) => s + x.mm, 0)
-  const fim = k.colheitaFinal ?? ix.hoje, vigor = (ix.ndvi.get(a.id) ?? []).filter((v) => v.data >= plantio && v.data <= fim).map((v) => ({ x: Date.parse(v.data) / DIA, v: v.media })), dia = (x: number) => data(new Date(x * DIA).toISOString().slice(0, 10))
-  const ocorrencias = r.ocorrencias.filter((o) => o.areaId === a.id && o.em.slice(0, 10) >= plantio && o.em.slice(0, 10) <= fim).sort((x, y) => x.em.localeCompare(y.em))
-  const analise = r.solo.filter((s) => s.areaId === a.id && s.data <= fim).sort((x, y) => y.data.localeCompare(x.data))[0], solo = analise && lerSolo(analise, undefined, f.uf)
-  const areas = r.areas.filter((x) => x.fazendaId === f.id)
+  const f = r.fazendas.find(x => x.id === a.fazendaId)!,
+    plantio = k.plantioReal ?? k.plantioPrevisto
+  const ops = r.operacoes.filter(o => o.cultivoId === k.id && foiFeita(o)).sort((x, y) => x.concluidaEm!.localeCompare(y.concluidaEm!))
+  const cargas = r.cargas.filter(x => x.cultivoId === k.id),
+    chuva = r.chuvas
+      .filter(x => x.fazendaId === f.id && x.data >= plantio && x.data <= (k.colheitaFinal ?? ix.hoje))
+      .reduce((s, x) => s + x.mm, 0)
+  const fim = k.colheitaFinal ?? ix.hoje,
+    vigor = (ix.ndvi.get(a.id) ?? [])
+      .filter(v => v.data >= plantio && v.data <= fim)
+      .map(v => ({ x: Date.parse(v.data) / DIA, v: v.media })),
+    dia = (x: number) => data(new Date(x * DIA).toISOString().slice(0, 10))
+  const ocorrencias = r.ocorrencias
+    .filter(o => o.areaId === a.id && o.em.slice(0, 10) >= plantio && o.em.slice(0, 10) <= fim)
+    .sort((x, y) => x.em.localeCompare(y.em))
+  const analise = r.solo.filter(s => s.areaId === a.id && s.data <= fim).sort((x, y) => y.data.localeCompare(x.data))[0],
+    solo = analise && lerSolo(analise, undefined, f.uf)
+  const areas = r.areas.filter(x => x.fazendaId === f.id)
   const dados: [string, string][] = [
     ['Produtor', r.org.nome],
     ['Propriedade', [f.nome, f.municipio, f.uf].filter(Boolean).join(', ')],
@@ -62,8 +87,8 @@ export default function Caderno() {
         </Link>
         <div className="linha">
           {ciclos.length > 1 && (
-            <select className="filtro" aria-label="Cultivo" value={k.id} onChange={(e) => setEscolhido(e.target.value)}>
-              {ciclos.map((x) => (
+            <select className="filtro" aria-label="Cultivo" value={k.id} onChange={e => setEscolhido(e.target.value)}>
+              {ciclos.map(x => (
                 <option key={x.id} value={x.id}>
                   {ix.cultura.get(x.culturaId)?.nome}, {dataAno(x.plantioReal ?? x.plantioPrevisto)}
                 </option>
@@ -92,7 +117,7 @@ export default function Caderno() {
             </p>
           </div>
           <figure>
-            <DesenhoFazenda areas={areas} cor={(x) => (x.id === a.id ? c.cor : '#d9e1d6')} marcada={a.id} />
+            <DesenhoFazenda areas={areas} cor={x => (x.id === a.id ? c.cor : '#d9e1d6')} marcada={a.id} />
             <figcaption>Posição na fazenda</figcaption>
           </figure>
         </header>
@@ -107,7 +132,16 @@ export default function Caderno() {
         {vigor.length > 2 && (
           <section>
             <h2>Vigor da lavoura por satélite</h2>
-            <Curvas series={[{ nome: 'NDVI', cor: c.cor, pontos: vigor, fundo: true }]} min={0} max={1} fmt={ndviTxt} fmtX={dia} marcas={[vigor[0].x, (vigor[0].x + vigor.at(-1)!.x) / 2, vigor.at(-1)!.x]} altura={170} rotulo={`Índice de vigor de ${a.nome} no ciclo`} />
+            <Curvas
+              series={[{ nome: 'NDVI', cor: c.cor, pontos: vigor, fundo: true }]}
+              min={0}
+              max={1}
+              fmt={ndviTxt}
+              fmtX={dia}
+              marcas={[vigor[0].x, (vigor[0].x + vigor.at(-1)!.x) / 2, vigor.at(-1)!.x]}
+              altura={170}
+              rotulo={`Índice de vigor de ${a.nome} no ciclo`}
+            />
           </section>
         )}
         <h2>Operações realizadas</h2>
@@ -126,10 +160,13 @@ export default function Caderno() {
               </tr>
             </thead>
             <tbody>
-              {ops.flatMap((o) => {
-                const linhas = o.insumos.filter((i) => i.usado !== 0), dia = o.concluidaEm!, n = Math.max(1, linhas.length)
+              {ops.flatMap(o => {
+                const linhas = o.insumos.filter(i => i.usado !== 0),
+                  dia = o.concluidaEm!,
+                  n = Math.max(1, linhas.length)
                 return Array.from({ length: n }, (_, j) => {
-                  const i = linhas[j], p = i && ix.produto.get(i.produtoId)
+                  const i = linhas[j],
+                    p = i && ix.produto.get(i.produtoId)
                   return (
                     <tr key={`${o.id}${j}`} className={j ? 'continua' : ''}>
                       {!j && (
@@ -146,7 +183,9 @@ export default function Caderno() {
                         {p?.nome ?? 'Sem insumos'}
                         {p && (
                           <small>
-                            {[p.principioAtivo, i.lotes && `lote ${i.lotes}`, p.carenciaDias && `carência de ${p.carenciaDias} dias`].filter(Boolean).join(', ')}
+                            {[p.principioAtivo, i.lotes && `lote ${i.lotes}`, p.carenciaDias && `carência de ${p.carenciaDias} dias`]
+                              .filter(Boolean)
+                              .join(', ')}
                           </small>
                         )}
                       </td>
@@ -176,7 +215,8 @@ export default function Caderno() {
           <>
             <h2>Colheita</h2>
             <p>
-              {cargas.length} cargas pesadas, {n1(k.producaoKg / 1000)} t após os descontos, {n1(k.producaoKg / c.kgSaca)} sacas de {c.kgSaca} kg, {n1(k.producaoKg / c.kgSaca / k.areaHa)} sacas por hectare.
+              {cargas.length} cargas pesadas, {n1(k.producaoKg / 1000)} t após os descontos, {n1(k.producaoKg / c.kgSaca)} sacas de{' '}
+              {c.kgSaca} kg, {n1(k.producaoKg / c.kgSaca / k.areaHa)} sacas por hectare.
             </p>
           </>
         )}
@@ -194,7 +234,7 @@ export default function Caderno() {
                 </tr>
               </thead>
               <tbody>
-                {ocorrencias.map((o) => (
+                {ocorrencias.map(o => (
                   <tr key={o.id}>
                     <td>{dataAno(o.em.slice(0, 10))}</td>
                     <td>
@@ -220,7 +260,7 @@ export default function Caderno() {
                   <dd>{n0(analise.argila)}%</dd>
                 </div>
               )}
-              {solo.leituras.map((x) => (
+              {solo.leituras.map(x => (
                 <div key={x.chave}>
                   <dt>{x.nome}</dt>
                   <dd>
@@ -235,7 +275,9 @@ export default function Caderno() {
         <footer>
           <div>Responsável pela propriedade</div>
           <div>Responsável técnico e registro no CREA</div>
-          <p>Emitido em {dataAno(ix.hoje)} por {r.usuario.nome}, pelo sistema Plantcore.</p>
+          <p>
+            Emitido em {dataAno(ix.hoje)} por {r.usuario.nome}, pelo sistema Plantcore.
+          </p>
         </footer>
       </article>
     </div>

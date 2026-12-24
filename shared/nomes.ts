@@ -12,7 +12,16 @@ export const TIPOS_OPERACAO = {
   colheita: 'Colheita',
   outro: 'Outro serviço',
 } as const
-export const CATEGORIAS = ['Sementes', 'Fertilizantes', 'Herbicidas', 'Fungicidas', 'Inseticidas', 'Adjuvantes', 'Corretivos', 'Outros'] as const
+export const CATEGORIAS = [
+  'Sementes',
+  'Fertilizantes',
+  'Herbicidas',
+  'Fungicidas',
+  'Inseticidas',
+  'Adjuvantes',
+  'Corretivos',
+  'Outros',
+] as const
 export const UNIDADES = ['kg', 'L', 'un', 'sc', 't'] as const
 export const TIPOS_OCORRENCIA = {
   praga: 'Praga',

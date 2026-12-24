@@ -8,9 +8,20 @@ export function areaHa(geo: GeoJSON.Polygon | GeoJSON.MultiPolygon): number {
   return r2(turfArea(geo) / 10_000)
 }
 
-const PAULISTA = { nome: 'paulista', ha: 2.42 }, MINEIRO = { nome: 'mineiro', ha: 4.84 }, GOIANO = { nome: 'goiano', ha: 4.84 }
+const PAULISTA = { nome: 'paulista', ha: 2.42 },
+  MINEIRO = { nome: 'mineiro', ha: 4.84 },
+  GOIANO = { nome: 'goiano', ha: 4.84 }
 /** O alqueire muda de tamanho conforme a região. Só os estados com medida bem definida entram, e a tela sempre mostra o valor em hectares ao lado. */
-const ALQUEIRE: Record<string, { nome: string; ha: number }> = { SP: PAULISTA, PR: PAULISTA, MG: MINEIRO, ES: MINEIRO, RJ: MINEIRO, GO: GOIANO, DF: GOIANO, TO: GOIANO }
+const ALQUEIRE: Record<string, { nome: string; ha: number }> = {
+  SP: PAULISTA,
+  PR: PAULISTA,
+  MG: MINEIRO,
+  ES: MINEIRO,
+  RJ: MINEIRO,
+  GO: GOIANO,
+  DF: GOIANO,
+  TO: GOIANO,
+}
 export function alqueires(ha: number, uf?: string | null) {
   const a = ALQUEIRE[uf ?? '']
   return a ? { ...a, v: ha / a.ha } : null
@@ -18,16 +29,25 @@ export function alqueires(ha: number, uf?: string | null) {
 
 /** Volta completa do contorno, em metros. Serve para cerca, bordadura e caminhada de monitoramento. */
 export function perimetroM(geo: GeoJSON.Polygon | GeoJSON.MultiPolygon): number {
-  const R = 6_371_008.8, rad = Math.PI / 180
+  const R = 6_371_008.8,
+    rad = Math.PI / 180
   const passo = ([x0, y0]: number[], [x1, y1]: number[]) => {
     const h = Math.sin(((y1 - y0) * rad) / 2) ** 2 + Math.cos(y0 * rad) * Math.cos(y1 * rad) * Math.sin(((x1 - x0) * rad) / 2) ** 2
     return 2 * R * Math.asin(Math.sqrt(h))
   }
-  return (geo.type === 'Polygon' ? [geo.coordinates] : geo.coordinates).reduce((s, p) => s + p[0].slice(1).reduce((t, c, i) => t + passo(p[0][i], c), 0), 0)
+  return (geo.type === 'Polygon' ? [geo.coordinates] : geo.coordinates).reduce(
+    (s, p) => s + p[0].slice(1).reduce((t, c, i) => t + passo(p[0][i], c), 0),
+    0,
+  )
 }
 
 // ───────────── Pesagem e classificação ─────────────
-export interface Pesagem { pesoBruto: number; tara: number; umidade: number; impureza: number }
+export interface Pesagem {
+  pesoBruto: number
+  tara: number
+  umidade: number
+  impureza: number
+}
 /**
  * Desconto por classificação. Primeiro sai o excesso de impureza, depois o excesso de umidade
  * pela perda de massa na secagem: (100 − U) / (100 − padrão). Abaixo do padrão não há bônus.
@@ -42,20 +62,26 @@ export function classificarCarga(p: Pesagem, umidadePadrao = 14, impurezaPadrao 
 }
 
 // ───────────── Estoque ─────────────
-export interface LoteSaldo { id: string; saldo: number; custoUnit: number; validade: string | null }
-export interface Baixa { loteId: string | null; quantidade: number; custoUnit: number }
+export interface LoteSaldo {
+  id: string
+  saldo: number
+  custoUnit: number
+  validade: string | null
+}
+export interface Baixa {
+  loteId: string | null
+  quantidade: number
+  custoUnit: number
+}
 const POUCO = 1e-6 // resto de conta com vírgula, não é produto
 /**
  * Baixa pelo lote que vence primeiro. Se faltar saldo, o restante sai sem lote ao custo médio:
  * o produto já foi aplicado no campo, então o registro não pode ser recusado, e sim conferido.
  */
 export function baixarLotes(lotes: LoteSaldo[], quantidade: number): Baixa[] {
-  const ordem = lotes.filter(l => l.saldo > POUCO)
-    .sort((a, b) => (a.validade ?? '9999').localeCompare(b.validade ?? '9999'))
+  const ordem = lotes.filter(l => l.saldo > POUCO).sort((a, b) => (a.validade ?? '9999').localeCompare(b.validade ?? '9999'))
   const totalSaldo = ordem.reduce((s, l) => s + l.saldo, 0)
-  const medio = totalSaldo > 0
-    ? ordem.reduce((s, l) => s + l.saldo * l.custoUnit, 0) / totalSaldo
-    : (lotes.at(-1)?.custoUnit ?? 0)
+  const medio = totalSaldo > 0 ? ordem.reduce((s, l) => s + l.saldo * l.custoUnit, 0) / totalSaldo : (lotes.at(-1)?.custoUnit ?? 0)
   const baixas: Baixa[] = []
   let falta = quantidade
   for (const l of ordem) {
@@ -68,7 +94,13 @@ export function baixarLotes(lotes: LoteSaldo[], quantidade: number): Baixa[] {
   return baixas
 }
 
-export interface Necessidade { produtoId: string; necessario: number; saldo: number; comprar: number; faltaEm: string | null }
+export interface Necessidade {
+  produtoId: string
+  necessario: number
+  saldo: number
+  comprar: number
+  faltaEm: string | null
+}
 /** O que as operações em aberto vão consumir, comparado ao saldo, e a data em que o estoque acaba. */
 export function necessidadeInsumos(
   abertas: { data: string; areaHa: number; insumos: { produtoId: string; doseHa: number }[] }[],
@@ -90,8 +122,14 @@ export function necessidadeInsumos(
 
 // ───────────── Resultado ─────────────
 export interface EntradaResultado {
-  areaHa: number; producaoKg: number; metaScHa: number; kgSaca: number; preco: number
-  custoDireto: number; rateioHa: number; colhido: boolean
+  areaHa: number
+  producaoKg: number
+  metaScHa: number
+  kgSaca: number
+  preco: number
+  custoDireto: number
+  rateioHa: number
+  colhido: boolean
 }
 /** Resultado de um cultivo. Enquanto não foi colhido, a receita é projetada pela meta. */
 export function resultadoCultivo(e: EntradaResultado) {
@@ -101,8 +139,13 @@ export function resultadoCultivo(e: EntradaResultado) {
   const margem = receita - custo
   const ha = e.areaHa || 1
   return {
-    sacas: r2(sacas), scHa: r2(sacas / ha), receita: r2(receita), custo: r2(custo), margem: r2(margem),
-    custoHa: r2(custo / ha), margemHa: r2(margem / ha),
+    sacas: r2(sacas),
+    scHa: r2(sacas / ha),
+    receita: r2(receita),
+    custo: r2(custo),
+    margem: r2(margem),
+    custoHa: r2(custo / ha),
+    margemHa: r2(margem / ha),
     custoSaca: sacas > 0 ? r2(custo / sacas) : null,
     equilibrioScHa: e.preco > 0 ? r2(custo / e.preco / ha) : null,
     projetado: !e.colhido,
@@ -116,14 +159,22 @@ export function calagem(vAtual: number, vDesejado: number, ctc: number, prnt = 8
 }
 
 // ───────────── Vigor por satélite ─────────────
-export interface LeituraVigor { areaId: string; culturaId: string; plantio: string; data: string; media: number }
+export interface LeituraVigor {
+  areaId: string
+  culturaId: string
+  plantio: string
+  data: string
+  media: number
+}
 /**
  * Talhões com vigor bem abaixo dos outros de mesma cultura e plantio próximo (até 15 dias),
  * medidos na mesma passagem. Com menos de dois talhões parecidos não há comparação justa.
  */
 export function vigorAbaixo(leituras: LeituraVigor[], diferenca = 0.1): (LeituraVigor & { esperado: number })[] {
   return leituras.flatMap(l => {
-    const pares = leituras.filter(x => x !== l && x.culturaId === l.culturaId && x.data === l.data && Math.abs(diasEntre(x.plantio, l.plantio)) <= 15)
+    const pares = leituras.filter(
+      x => x !== l && x.culturaId === l.culturaId && x.data === l.data && Math.abs(diasEntre(x.plantio, l.plantio)) <= 15,
+    )
     if (pares.length < 2) return []
     const esperado = r2(pares.reduce((s, x) => s + x.media, 0) / pares.length)
     return esperado - l.media >= diferenca ? [{ ...l, esperado }] : []
@@ -131,7 +182,16 @@ export function vigorAbaixo(leituras: LeituraVigor[], diferenca = 0.1): (Leitura
 }
 
 // ───────────── Clima ─────────────
-export interface HoraClima { hora: string; temp: number; umidade: number; vento: number; chuva: number; probChuva: number; /** De onde o vento vem, em graus. */ rumo?: number; /** Código do tempo da OMM. */ codigo?: number }
+export interface HoraClima {
+  hora: string
+  temp: number
+  umidade: number
+  vento: number
+  chuva: number
+  probChuva: number
+  /** De onde o vento vem, em graus. */ rumo?: number
+  /** Código do tempo da OMM. */ codigo?: number
+}
 export type Condicao = 'boa' | 'atencao' | 'ruim'
 /** Condição para pulverizar: vento 3–10 km/h, até 30 °C, umidade acima de 55 % e sem chuva. */
 export function condicaoPulverizar(h: HoraClima): { condicao: Condicao; motivo: string } {
@@ -166,9 +226,22 @@ export const PAPEIS = ['proprietario', 'gerente', 'agronomo', 'almoxarife', 'ope
 export type Papel = (typeof PAPEIS)[number]
 /** Dono da fazenda de demonstração: é por ele que o sistema reconhece a conta aberta ao público. */
 export const EMAIL_DEMO = 'demonstracao@plantcore.local'
-export type Acao = 'areas' | 'planejar' | 'operar' | 'executar' | 'monitorar' | 'estoque' | 'maquinas' | 'colheita' | 'financeiro' | 'documentos' | 'equipe'
+export type Acao =
+  'areas' | 'planejar' | 'operar' | 'executar' | 'monitorar' | 'estoque' | 'maquinas' | 'colheita' | 'financeiro' | 'documentos' | 'equipe'
 const REGRAS: Record<Papel, readonly Acao[]> = {
-  proprietario: ['areas', 'planejar', 'operar', 'executar', 'monitorar', 'estoque', 'maquinas', 'colheita', 'financeiro', 'documentos', 'equipe'],
+  proprietario: [
+    'areas',
+    'planejar',
+    'operar',
+    'executar',
+    'monitorar',
+    'estoque',
+    'maquinas',
+    'colheita',
+    'financeiro',
+    'documentos',
+    'equipe',
+  ],
   gerente: ['areas', 'planejar', 'operar', 'executar', 'monitorar', 'estoque', 'maquinas', 'colheita', 'financeiro', 'documentos'],
   agronomo: ['areas', 'planejar', 'operar', 'monitorar', 'documentos'],
   almoxarife: ['estoque', 'monitorar'],

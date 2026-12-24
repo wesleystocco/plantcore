@@ -8,7 +8,27 @@ import './estilos/paginas.css'
 import './estilos/celular.css'
 import { QueryClient } from '@tanstack/react-query'
 import { type PersistedClient, PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
-import { BarChart3, CalendarRange, ClipboardList, CloudSun, FolderOpen, LayoutDashboard, LogOut, Map as IconeMapa, Menu, Moon, Package, RefreshCw, Search, Settings, Sun, Tractor, Wheat, WifiOff, X } from 'lucide-react'
+import {
+  BarChart3,
+  CalendarRange,
+  ClipboardList,
+  CloudSun,
+  FolderOpen,
+  LayoutDashboard,
+  LogOut,
+  Map as IconeMapa,
+  Menu,
+  Moon,
+  Package,
+  RefreshCw,
+  Search,
+  Settings,
+  Sun,
+  Tractor,
+  Wheat,
+  WifiOff,
+  X,
+} from 'lucide-react'
 import { Component, lazy, type ReactNode, StrictMode, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, NavLink, Route, Routes, useLocation } from 'react-router'
@@ -35,7 +55,7 @@ const TELAS = [
 ]
 const Talhao = lazy(() => import('./telas/Talhao.tsx'))
 const Caderno = lazy(() => import('./telas/Caderno.tsx'))
-const Busca = lazy(() => import('./comp/busca.tsx').then((m) => ({ default: m.Busca })))
+const Busca = lazy(() => import('./comp/busca.tsx').then(m => ({ default: m.Busca })))
 
 // ───────────── Dados guardados no aparelho ─────────────
 const DUAS_SEMANAS = 14 * 86_400_000
@@ -55,15 +75,24 @@ const opcoesGuardar = {
   maxAge: DUAS_SEMANAS,
   // Subir junto com FORMATO em server/retrato.ts: uma cópia antiga não tem os campos novos.
   buster: 'v3',
-  dehydrateOptions: { shouldDehydrateQuery: (q: { state: { status: string }; queryKey: readonly unknown[] }) => q.state.status === 'success' && GUARDADOS.has(q.queryKey[0] as string) },
+  dehydrateOptions: {
+    shouldDehydrateQuery: (q: { state: { status: string }; queryKey: readonly unknown[] }) =>
+      q.state.status === 'success' && GUARDADOS.has(q.queryKey[0] as string),
+  },
 }
 
 // ───────────── Moldura ─────────────
 function Moldura() {
   const { r, fazenda, mudarFazenda, safra, mudarSafra, online, fila, aviso, sincronizar, descartar, pode } = useDados()
-  const [aberto, setAberto] = useState<'conta' | 'mais' | ''>(''), alternar = (qual: 'conta' | 'mais') => setAberto(aberto === qual ? '' : qual), lugar = useLocation(), [tema, mudarTema] = useTema()
+  const [aberto, setAberto] = useState<'conta' | 'mais' | ''>(''),
+    alternar = (qual: 'conta' | 'mais') => setAberto(aberto === qual ? '' : qual),
+    lugar = useLocation(),
+    [tema, mudarTema] = useTema()
   const [buscando, setBuscando] = useState(false)
-  const telas = TELAS.filter((t) => (t.para !== '/resultado' || r.veValores) && (t.para !== '/documentos' || pode('documentos'))), daConta = telas.filter((t) => t.conta), recusados = fila.filter((e) => e.erro), aEnviar = fila.length - recusados.length
+  const telas = TELAS.filter(t => (t.para !== '/resultado' || r.veValores) && (t.para !== '/documentos' || pode('documentos'))),
+    daConta = telas.filter(t => t.conta),
+    recusados = fila.filter(e => e.erro),
+    aEnviar = fila.length - recusados.length
 
   useEffect(() => {
     setAberto('')
@@ -82,7 +111,8 @@ function Moldura() {
   useEffect(() => {
     if (!aberto) return
     const fechar = (e: Event) => {
-      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !(e.target as Element).closest?.('.menu, .menu-mais, .abas > button')) setAberto('')
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !(e.target as Element).closest?.('.menu, .menu-mais, .abas > button'))
+        setAberto('')
     }
     addEventListener('pointerdown', fechar)
     addEventListener('keydown', fechar)
@@ -93,15 +123,16 @@ function Moldura() {
   }, [aberto])
 
   const sair = async () => {
-    if (aEnviar && !confirm(`Há ${aEnviar} registros que ainda não foram enviados. Se sair agora, eles serão perdidos. Sair mesmo assim?`)) return
+    if (aEnviar && !confirm(`Há ${aEnviar} registros que ainda não foram enviados. Se sair agora, eles serão perdidos. Sair mesmo assim?`))
+      return
     await api('/sair', {}).catch(() => {})
     await limparAparelho(cliente)
     location.href = '/'
   }
   const escolherFazenda = r.fazendas.length > 1 && (
-    <select className="pilula vidro" aria-label="Fazenda" value={fazenda?.id ?? ''} onChange={(e) => mudarFazenda(e.target.value)}>
+    <select className="pilula vidro" aria-label="Fazenda" value={fazenda?.id ?? ''} onChange={e => mudarFazenda(e.target.value)}>
       <option value="">Todas as fazendas</option>
-      {r.fazendas.map((f) => (
+      {r.fazendas.map(f => (
         <option key={f.id} value={f.id}>
           {f.nome}
         </option>
@@ -113,7 +144,7 @@ function Moldura() {
     <div className="ver-como">
       <p>Ver a fazenda como</p>
       <div>
-        {PAPEIS.map((p) => (
+        {PAPEIS.map(p => (
           <button
             key={p}
             aria-pressed={p === r.usuario.papel}
@@ -146,19 +177,26 @@ function Moldura() {
       <header className="topo escuro">
         <Marca />
         <nav className="nav" aria-label="Principal">
-          {telas.filter((t) => !t.conta).map(({ para, nome, Icone }) => (
-            <NavLink key={para} to={para} end={para === '/'}>
-              <Icone size={16} strokeWidth={1.7} aria-hidden />
-              {nome}
-            </NavLink>
-          ))}
+          {telas
+            .filter(t => !t.conta)
+            .map(({ para, nome, Icone }) => (
+              <NavLink key={para} to={para} end={para === '/'}>
+                <Icone size={16} strokeWidth={1.7} aria-hidden />
+                {nome}
+              </NavLink>
+            ))}
         </nav>
         <div className="topo-fim">
           <button className="redondo vidro" aria-label="Buscar" title="Buscar (Ctrl+K)" onClick={() => setBuscando(true)}>
             <Search size={18} strokeWidth={1.8} />
           </button>
           {(!online || aEnviar > 0) && (
-            <button className="pilula vidro sinal" onClick={() => void sincronizar()} title="Tentar enviar agora" aria-label={aEnviar ? `${aEnviar} a enviar` : 'Sem sinal'}>
+            <button
+              className="pilula vidro sinal"
+              onClick={() => void sincronizar()}
+              title="Tentar enviar agora"
+              aria-label={aEnviar ? `${aEnviar} a enviar` : 'Sem sinal'}
+            >
               {online ? <RefreshCw size={16} /> : <WifiOff size={16} />}
               {aEnviar > 0 && <b>{aEnviar}</b>}
               <span>{aEnviar ? 'a enviar' : 'Sem sinal'}</span>
@@ -166,8 +204,8 @@ function Moldura() {
           )}
           <span className="so-largo">{escolherFazenda}</span>
           {r.safras.length > 0 && (
-            <select className="pilula vidro" aria-label="Safra" value={safra?.id ?? ''} onChange={(e) => mudarSafra(e.target.value)}>
-              {r.safras.map((s) => (
+            <select className="pilula vidro" aria-label="Safra" value={safra?.id ?? ''} onChange={e => mudarSafra(e.target.value)}>
+              {r.safras.map(s => (
                 <option key={s.id} value={s.id}>
                   {s.nome}
                 </option>
@@ -208,11 +246,21 @@ function Moldura() {
         <Protecao key={lugar.pathname}>
           <Suspense fallback={<div className="espera" />}>
             <Routes>
-              {telas.map((t) => (
+              {telas.map(t => (
                 <Route key={t.para} path={t.para} element={<t.Tela />} />
               ))}
               <Route path="talhao/:id" element={<Talhao />} />
-              <Route path="*" element={<TelaCheia titulo="Página não encontrada" texto="O endereço pode ter mudado." botao="Voltar ao mapa" fazer={() => location.assign('/')} />} />
+              <Route
+                path="*"
+                element={
+                  <TelaCheia
+                    titulo="Página não encontrada"
+                    texto="O endereço pode ter mudado."
+                    botao="Voltar ao mapa"
+                    fazer={() => location.assign('/')}
+                  />
+                }
+              />
             </Routes>
           </Suspense>
         </Protecao>
@@ -220,7 +268,7 @@ function Moldura() {
 
       <nav className="abas vidro escuro" aria-label="Principal no celular">
         {telas
-          .filter((t) => t.aba)
+          .filter(t => t.aba)
           .map(({ para, nome, Icone }) => (
             <NavLink key={para} to={para} end={para === '/'}>
               <Icone size={21} strokeWidth={1.7} />
@@ -236,7 +284,7 @@ function Moldura() {
         <div className="menu-caixa menu-mais">
           {escolherFazenda && <div className="menu-fazenda">{escolherFazenda}</div>}
           {telas
-            .filter((t) => !t.aba)
+            .filter(t => !t.aba)
             .map(({ para, nome, Icone }) => (
               <NavLink key={para} to={para}>
                 <Icone size={19} strokeWidth={1.7} />
@@ -255,7 +303,7 @@ function Moldura() {
 
       {recusados.length > 0 ? (
         <div className="torrada ruim" role="alert">
-          {recusados.map((e) => (
+          {recusados.map(e => (
             <div key={e.chave} className="linha">
               <span className="cresce">
                 {e.resumo}, registrado em {data(e.em)}, não foi aceito: {e.erro}
@@ -295,7 +343,14 @@ class Protecao extends Component<{ children: ReactNode }, { quebrou: boolean }> 
   }
   render() {
     if (!this.state.quebrou) return this.props.children
-    return <TelaCheia titulo="Esta tela não abriu" texto="Seus registros estão guardados. Recarregue para continuar." botao="Recarregar" fazer={() => location.reload()} />
+    return (
+      <TelaCheia
+        titulo="Esta tela não abriu"
+        texto="Seus registros estão guardados. Recarregue para continuar."
+        botao="Recarregar"
+        fazer={() => location.reload()}
+      />
+    )
   }
 }
 const Carregando = (
@@ -313,7 +368,14 @@ createRoot(document.getElementById('raiz')!).render(
             <Dados
               carregando={Carregando}
               semSessao={<Entrar />}
-              semConexao={(tentar) => <TelaCheia titulo="Sem conexão com o servidor" texto="Este aparelho ainda não tem os dados da fazenda guardados. Conecte à internet uma vez e depois ele abre mesmo sem sinal." botao="Tentar de novo" fazer={tentar} />}
+              semConexao={tentar => (
+                <TelaCheia
+                  titulo="Sem conexão com o servidor"
+                  texto="Este aparelho ainda não tem os dados da fazenda guardados. Conecte à internet uma vez e depois ele abre mesmo sem sinal."
+                  botao="Tentar de novo"
+                  fazer={tentar}
+                />
+              )}
             >
               <Routes>
                 <Route

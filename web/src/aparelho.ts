@@ -13,5 +13,6 @@ export const ler = <T>(chave: string) => comPrazo(get<T>(chave), 4_000).catch(()
 /** Para o que não pode se perder: quem chama fica sabendo se não deu para gravar. */
 export const mudar = <T>(chave: string, f: (antes: T | undefined) => T) => comPrazo(update<T>(chave, f), 10_000)
 /** Cópia da fazenda para abrir sem sinal. Se não couber, o aplicativo continua funcionando com internet. */
-export const copiar = (chave: string, valor: unknown) => set(chave, valor).catch((e) => console.warn('A cópia da fazenda não coube no aparelho:', e))
+export const copiar = (chave: string, valor: unknown) =>
+  set(chave, valor).catch(e => console.warn('A cópia da fazenda não coube no aparelho:', e))
 export const apagar = (chave: string) => comPrazo(del(chave), 4_000).catch(() => undefined)
