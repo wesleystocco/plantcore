@@ -14,7 +14,7 @@ import { api, corArea, custoDireto, useAgir, useDados, useIndice } from '../dado
 import { data, dataAno, lerNumero, n1, plural, reais } from '../formato.ts'
 import type { Area, Cultivo, Ocorrencia } from '../tipos.ts'
 
-export const CORES_CUSTO = { Insumos: '#2F8F4E', Máquinas: '#E0A100', Diesel: '#8A5A9E', 'Mão de obra': '#C2562D', Outros: '#3E86C6' }
+export const CORES_CUSTO = { Insumos: '#2B8C4B', Máquinas: '#C98F00', Diesel: '#9B67B1', 'Mão de obra': '#CC5C33', Outros: '#4489C9' }
 export const partesCusto = (ks: Cultivo[]) => {
   const soma = (f: (k: Cultivo) => number | null) => ks.reduce((s, k) => s + (f(k) ?? 0), 0)
   const v = [soma((k) => k.custoInsumos), soma((k) => k.custoMaquinas), soma((k) => k.custoCombustivel), soma((k) => k.custoMaoObra), soma((k) => k.custoOutros)]

@@ -1,12 +1,14 @@
-import { Download, Fuel, Plus, Wrench } from 'lucide-react'
+import { ChevronRight, Download, Fuel, Plus, Wrench } from 'lucide-react'
 import { useState } from 'react'
 import { revisao } from '../../../shared/regras.ts'
-import { BotaoSeguro, Colunas, csv, Faixa, Gaveta, Secao, Selo, Vazio } from '../comp/base.tsx'
+import { BotaoSeguro, Colunas, csv, Faixa, Gaveta, Opcoes, Secao, Selo, useAbrirPorLink, Vazio } from '../comp/base.tsx'
 import { Formulario } from '../comp/formulario.tsx'
+import { FotoCartao, fotoMaquina, Medida } from '../comp/vidro.tsx'
 import { useAgir, useDados, useIndice } from '../dados.tsx'
 import { data, mes, n0, n1, plural, reais } from '../formato.ts'
 import type { Maquina } from '../tipos.ts'
 
+type Modo = 'fichas' | 'tabela'
 type Abrir = { que: 'maquina' | 'editar' | 'ver' | 'abastecer' | 'manutencao'; m?: Maquina } | null
 const TIPOS = ['Trator', 'Pulverizador', 'Colhedora', 'Plantadeira', 'Distribuidor', 'Caminhão', 'Implemento', 'Outro']
 
@@ -16,7 +18,8 @@ function SeloRevisao({ m }: { m: Maquina }) {
 }
 
 export default function Maquinas() {
-  const { r, pode } = useDados(), ix = useIndice(), [abrir, setAbrir] = useState<Abrir>(null)
+  const { r, pode } = useDados(), ix = useIndice(), [abrir, setAbrir] = useState<Abrir>(null), [modo, setModo] = useState<Modo>(r.maquinas.length > 12 ? 'tabela' : 'fichas')
+  useAbrirPorLink('m', (id) => ix.maquina.has(id) && setAbrir({ que: 'ver', m: ix.maquina.get(id) }))
   const mexe = pode('maquinas'), abastece = mexe || pode('executar')
   const soma = (f: (m: Maquina) => number) => r.maquinas.reduce((s, m) => s + f(m), 0), litros = soma((m) => m.litrosSafra), ha = soma((m) => (m.litrosSafra ? m.haSafra : 0))
   const vencidas = r.maquinas.filter((m) => revisao(m.horimetro, m.revisaoUltima, m.revisaoIntervalo).estado === 'vencida').length
@@ -26,6 +29,10 @@ export default function Maquinas() {
   for (const a of r.abastecimentos) porMes.set(a.data.slice(0, 7), (porMes.get(a.data.slice(0, 7)) ?? 0) + a.litros)
   const [ano, m0] = ix.hoje.split('-').map(Number)
   const meses = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(ano, m0 - 12 + i, 1)).toISOString().slice(0, 7))
+  const registros = [
+    ...r.abastecimentos.map((x) => ({ id: x.id, maquinaId: x.maquinaId, data: x.data, litros: x.litros, texto: `${n0(x.litros)} litros no tanque`, valor: x.custoTotal })),
+    ...r.manutencoes.map((x) => ({ id: x.id, maquinaId: x.maquinaId, data: x.data, litros: 0, texto: x.descricao, valor: x.custo })),
+  ].sort((p, q) => q.data.localeCompare(p.data))
   const baixar = () =>
     csv('maquinas', [
       ['Máquina', 'Tipo', 'Modelo', 'Ano', 'Horímetro', 'Última revisão', 'Intervalo', 'Horas na safra', 'Hectares na safra', 'Diesel na safra (L)', ...(r.veValores ? ['Custo por hora (R$)', 'Manutenção (R$)'] : [])],
@@ -45,33 +52,39 @@ export default function Maquinas() {
         ]}
       />
       <div className="conteudo">
-        <Secao
-          titulo="Frota"
-          sub={r.maquinas.length ? 'Toque no nome para ver abastecimentos e manutenções.' : undefined}
-          acao={
-            <div className="linha quebra">
-              {r.maquinas.length > 0 && (
-                <button className="bt claro" onClick={baixar}>
-                  <Download size={16} />
-                  Baixar planilha
-                </button>
-              )}
-              {abastece && r.maquinas.length > 0 && (
-                <button className="bt claro" onClick={() => setAbrir({ que: 'abastecer' })}>
-                  <Fuel size={16} />
-                  Registrar abastecimento
-                </button>
-              )}
-              {mexe && (
-                <button className="bt" onClick={() => setAbrir({ que: 'maquina' })}>
-                  <Plus size={17} />
-                  Cadastrar máquina
-                </button>
-              )}
-            </div>
-          }
-        >
-          {r.maquinas.length ? (
+        <div className="barra">
+          {r.maquinas.length > 0 ? <Opcoes<Modo> rotulo="Como mostrar" valor={modo} mudar={setModo} itens={[['fichas', 'Cartões'], ['tabela', 'Comparar em tabela']]} /> : <span />}
+          <div className="linha quebra">
+            {r.maquinas.length > 0 && (
+              <button className="bt claro" onClick={baixar}>
+                <Download size={16} />
+                Baixar planilha
+              </button>
+            )}
+            {abastece && r.maquinas.length > 0 && (
+              <button className="bt claro" onClick={() => setAbrir({ que: 'abastecer' })}>
+                <Fuel size={16} />
+                Registrar abastecimento
+              </button>
+            )}
+            {mexe && (
+              <button className="bt" onClick={() => setAbrir({ que: 'maquina' })}>
+                <Plus size={17} />
+                Cadastrar máquina
+              </button>
+            )}
+          </div>
+        </div>
+        {!r.maquinas.length ? (
+          <Vazio titulo="Nenhuma máquina cadastrada">Com o horímetro e o custo por hora, cada operação já calcula o custo da máquina e avisa quando a revisão está perto.</Vazio>
+        ) : modo === 'fichas' ? (
+          <div className="fichas">
+            {r.maquinas.map((m) => (
+              <Ficha key={m.id} m={m} abrir={setAbrir} />
+            ))}
+          </div>
+        ) : (
+          <Secao titulo="Frota" sub="Toque no nome para ver abastecimentos e manutenções.">
             <div className="tab">
               <table className="empilha">
                 <thead>
@@ -135,16 +148,32 @@ export default function Maquinas() {
                 </tbody>
               </table>
             </div>
-          ) : (
-            <Vazio titulo="Nenhuma máquina cadastrada">Com o horímetro e o custo por hora, cada operação já calcula o custo da máquina e avisa quando a revisão está perto.</Vazio>
-          )}
-        </Secao>
-        {r.abastecimentos.length > 0 && (
-          <Secao titulo="Diesel por mês" sub="Litros colocados nos tanques nos últimos 12 meses.">
-            <div className="folha rola">
-              <Colunas itens={meses.map((k) => ({ nome: `${mes(`${k}-15`)}${k.endsWith('-01') ? ` ${k.slice(2, 4)}` : ''}`, v: porMes.get(k) ?? 0, txt: porMes.has(k) ? n0(porMes.get(k)!) : '', cor: 'var(--folha)', dica: `${mes(`${k}-15`)} de ${k.slice(0, 4)}\n${n0(porMes.get(k) ?? 0)} litros` }))} />
-            </div>
           </Secao>
+        )}
+        {(r.abastecimentos.length > 0 || r.manutencoes.length > 0) && (
+          <div className="duas">
+            <Secao titulo="Diesel por mês" sub="Litros colocados nos tanques nos últimos 12 meses.">
+              <div className="folha rola">
+                <Colunas altura={230} itens={meses.map((k) => ({ nome: `${mes(`${k}-15`)}${k.endsWith('-01') ? ` ${k.slice(2, 4)}` : ''}`, v: porMes.get(k) ?? 0, txt: porMes.has(k) ? n0(porMes.get(k)!) : '', cor: 'var(--canola)', dica: `${mes(`${k}-15`)} de ${k.slice(0, 4)}\n${n0(porMes.get(k) ?? 0)} litros` }))} />
+              </div>
+            </Secao>
+            <Secao titulo="Últimos registros" sub="Tanque e oficina, do mais novo para o mais antigo.">
+              <ul className="lista">
+                {registros.slice(0, 7).map((x) => (
+                  <li key={x.id}>
+                    <span className="bolinha">{x.litros ? <Fuel size={17} strokeWidth={1.7} /> : <Wrench size={17} strokeWidth={1.7} />}</span>
+                    <span className="cresce">
+                      <b>{x.texto}</b>
+                      <small>
+                        {ix.maquina.get(x.maquinaId)?.nome}, {data(x.data)}
+                      </small>
+                    </span>
+                    {r.veValores && !!x.valor && <span>{reais(x.valor)}</span>}
+                  </li>
+                ))}
+              </ul>
+            </Secao>
+          </div>
         )}
       </div>
       {abrir?.que === 'maquina' && <FormMaquina fechar={() => setAbrir(null)} />}
@@ -153,6 +182,72 @@ export default function Maquinas() {
       {abrir?.que === 'abastecer' && <FormAbastecer m={abrir.m} fechar={() => setAbrir(null)} />}
       {abrir?.que === 'manutencao' && <FormManutencao m={abrir.m!} fechar={() => setAbrir(null)} />}
     </>
+  )
+}
+
+/** Máquina com foto, o que está fazendo agora e quanto falta para a revisão. */
+function Ficha({ m, abrir }: { m: Maquina; abrir(a: Abrir): void }) {
+  const { r, pode } = useDados(), ix = useIndice(), o = ix.abertas.find((x) => x.maquinaId === m.id && x.situacao === 'em_andamento'), proxima = o ?? ix.abertas.find((x) => x.maquinaId === m.id)
+  const v = revisao(m.horimetro, m.revisaoUltima, m.revisaoIntervalo), usado = Math.max(0, m.horimetro - m.revisaoUltima)
+  const numeros: [string, string, string][] = [
+    [n0(m.horimetro), 'h', 'no horímetro'],
+    m.horasSafra ? [n0(m.haSafra), 'ha', 'feitos na safra'] : ['0', 'ha', 'feitos na safra'],
+    [m.horasSafra ? n1(m.haSafra / m.horasSafra) : '0', 'ha/h', 'de rendimento'],
+    r.veValores ? [reais(m.custoHora).replace('R$', '').trim(), 'R$/h', 'de custo'] : [m.haSafra ? n1(m.litrosSafra / m.haSafra) : '0', 'L/ha', 'de diesel'],
+  ]
+  return (
+    <section className="cartao ficha">
+      <button className="ficha-foto escuro" onClick={() => abrir({ que: 'ver', m })} aria-label={`Ver ${m.nome}`}>
+        <FotoCartao nome={fotoMaquina(m)} sizes="(max-width: 700px) 100vw, 420px" />
+        <Medida cor={o ? '#8fe07a' : v.estado === 'vencida' ? '#ff8a66' : '#d9e1d8'} className={o ? 'viva' : ''}>
+          {o ? 'trabalhando agora' : v.estado === 'vencida' ? 'revisão vencida' : 'parada'}
+        </Medida>
+        <span>
+          <b>{m.nome}</b>
+          <small>{[m.modelo || m.tipo, m.ano].filter(Boolean).join(', ')}</small>
+        </span>
+      </button>
+      <div className="ficha-corpo">
+        <dl className="quatro">
+          {numeros.map(([n, u, t]) => (
+            <div key={t}>
+              <dd>
+                {n}
+                <small>{u}</small>
+              </dd>
+              <dt>{t}</dt>
+            </div>
+          ))}
+        </dl>
+        <div>
+          <p className="linha entre">
+            <span>Revisão</span>
+            <SeloRevisao m={m} />
+          </p>
+          <div className={`trilho grosso ${v.estado === 'vencida' ? 'ruim' : v.estado === 'proxima' ? 'atencao' : ''}`} role="img" aria-label={`${n0(usado)} de ${n0(m.revisaoIntervalo)} horas desde a última revisão`}>
+            <i style={{ width: `${Math.min(100, (usado / m.revisaoIntervalo) * 100)}%` }} />
+          </div>
+        </div>
+        <p className="ficha-op">{proxima ? `${o ? 'Agora' : 'A seguir'}: ${proxima.titulo.toLowerCase()} em ${ix.area.get(proxima.areaId)?.nome}` : 'Sem operações marcadas.'}</p>
+        <div className="linha">
+          {(pode('maquinas') || pode('executar')) && (
+            <button className="bt claro p" onClick={() => abrir({ que: 'abastecer', m })}>
+              <Fuel size={15} />
+              Abastecer
+            </button>
+          )}
+          {pode('maquinas') && (
+            <button className="bt claro p" onClick={() => abrir({ que: 'manutencao', m })}>
+              <Wrench size={15} />
+              Oficina
+            </button>
+          )}
+          <button className="redondo neutro fim" onClick={() => abrir({ que: 'ver', m })} aria-label={`Histórico de ${m.nome}`} title="Histórico">
+            <ChevronRight size={18} />
+          </button>
+        </div>
+      </div>
+    </section>
   )
 }
 

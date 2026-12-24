@@ -1,31 +1,39 @@
 import '@fontsource-variable/geologica/wght.css'
-import './estilo.css'
+import './estilos/base.css'
+import './estilos/pecas.css'
+import './estilos/mapa.css'
+import './estilos/telas.css'
+import './estilos/painel.css'
+import './estilos/paginas.css'
 import { QueryClient } from '@tanstack/react-query'
 import { type PersistedClient, PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
 import { del, get, set } from 'idb-keyval'
-import { BarChart3, CalendarRange, ClipboardList, CloudSun, LogOut, Map as IconeMapa, Menu, Package, RefreshCw, Settings, Tractor, Wheat, WifiOff, X } from 'lucide-react'
+import { BarChart3, CalendarRange, ClipboardList, CloudSun, FolderOpen, LayoutDashboard, LogOut, Map as IconeMapa, Menu, Moon, Package, RefreshCw, Search, Settings, Sun, Tractor, Wheat, WifiOff, X } from 'lucide-react'
 import { Component, lazy, type ReactNode, StrictMode, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, NavLink, Route, Routes, useLocation } from 'react-router'
 import { NOMES_PAPEL } from '../../shared/esquemas.ts'
-import { ComDica, Foto, Marca } from './comp/base.tsx'
+import { ComDica, Foto, Marca, useTema } from './comp/base.tsx'
 import { api, Dados, limparAparelho, useDados } from './dados.tsx'
 import { data } from './formato.ts'
 import Entrar from './telas/Entrar.tsx'
 
 const TELAS = [
   { para: '/', nome: 'Fazenda', Icone: IconeMapa, Tela: lazy(() => import('./telas/Fazenda.tsx')), aba: true },
+  { para: '/painel', nome: 'Painel', Icone: LayoutDashboard, Tela: lazy(() => import('./telas/Painel.tsx')), aba: true },
   { para: '/safra', nome: 'Safra', Icone: CalendarRange, Tela: lazy(() => import('./telas/Safra.tsx')) },
   { para: '/operacoes', nome: 'Operações', Icone: ClipboardList, Tela: lazy(() => import('./telas/Operacoes.tsx')), aba: true },
-  { para: '/estoque', nome: 'Estoque', Icone: Package, Tela: lazy(() => import('./telas/Estoque.tsx')), aba: true },
+  { para: '/estoque', nome: 'Estoque', Icone: Package, Tela: lazy(() => import('./telas/Estoque.tsx')) },
   { para: '/maquinas', nome: 'Máquinas', Icone: Tractor, Tela: lazy(() => import('./telas/Maquinas.tsx')) },
   { para: '/colheita', nome: 'Colheita', Icone: Wheat, Tela: lazy(() => import('./telas/Colheita.tsx')), aba: true },
   { para: '/resultado', nome: 'Resultado', Icone: BarChart3, Tela: lazy(() => import('./telas/Resultado.tsx')) },
   { para: '/clima', nome: 'Clima', Icone: CloudSun, Tela: lazy(() => import('./telas/Clima.tsx')) },
+  { para: '/documentos', nome: 'Documentos', Icone: FolderOpen, Tela: lazy(() => import('./telas/Documentos.tsx')), conta: true },
+  { para: '/cadastros', nome: 'Cadastros e equipe', Icone: Settings, Tela: lazy(() => import('./telas/Cadastros.tsx')), conta: true },
 ]
 const Talhao = lazy(() => import('./telas/Talhao.tsx'))
 const Caderno = lazy(() => import('./telas/Caderno.tsx'))
-const Cadastros = lazy(() => import('./telas/Cadastros.tsx'))
+const Busca = lazy(() => import('./comp/busca.tsx').then((m) => ({ default: m.Busca })))
 
 // ───────────── Dados guardados no aparelho ─────────────
 const DUAS_SEMANAS = 14 * 86_400_000
@@ -43,21 +51,33 @@ const GUARDADOS = new Set(['retrato', 'clima'])
 const opcoesGuardar = {
   persister: guardar,
   maxAge: DUAS_SEMANAS,
-  buster: 'v1',
+  // Subir junto com FORMATO em server/retrato.ts: uma cópia antiga não tem os campos novos.
+  buster: 'v2',
   dehydrateOptions: { shouldDehydrateQuery: (q: { state: { status: string }; queryKey: readonly unknown[] }) => q.state.status === 'success' && GUARDADOS.has(q.queryKey[0] as string) },
 }
 
 // ───────────── Moldura ─────────────
 function Moldura() {
-  const { r, fazenda, mudarFazenda, safra, mudarSafra, online, fila, aviso, sincronizar, descartar } = useDados()
-  const [menu, setMenu] = useState(false), [mais, setMais] = useState(false), caixa = useRef<HTMLDivElement>(null), lugar = useLocation()
-  const telas = TELAS.filter((t) => t.para !== '/resultado' || r.veValores), recusados = fila.filter((e) => e.erro), aEnviar = fila.length - recusados.length
+  const { r, fazenda, mudarFazenda, safra, mudarSafra, online, fila, aviso, sincronizar, descartar, pode } = useDados()
+  const [menu, setMenu] = useState(false), [mais, setMais] = useState(false), caixa = useRef<HTMLDivElement>(null), lugar = useLocation(), [tema, mudarTema] = useTema()
+  const [buscando, setBuscando] = useState(false)
+  const telas = TELAS.filter((t) => (t.para !== '/resultado' || r.veValores) && (t.para !== '/documentos' || pode('documentos'))), daConta = telas.filter((t) => t.conta), recusados = fila.filter((e) => e.erro), aEnviar = fila.length - recusados.length
 
   useEffect(() => {
     setMenu(false)
     setMais(false)
     scrollTo(0, 0)
   }, [lugar.pathname])
+  useEffect(() => {
+    const atalho = (e: KeyboardEvent) => {
+      const escrevendo = (e.target as HTMLElement).closest?.('input, textarea, select')
+      if (!((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !escrevendo)) || document.querySelector('dialog[open]')) return
+      e.preventDefault()
+      setBuscando(true)
+    }
+    addEventListener('keydown', atalho)
+    return () => removeEventListener('keydown', atalho)
+  }, [])
   useEffect(() => {
     if (!menu) return
     const fechar = (e: Event) => {
@@ -87,6 +107,15 @@ function Moldura() {
       ))}
     </select>
   )
+  const trocaTema = (
+    <button onClick={() => mudarTema(tema === 'claro' ? 'escuro' : 'claro')}>
+      {tema === 'claro' ? <Moon size={18} /> : <Sun size={18} />}
+      <span>
+        {tema === 'claro' ? 'Usar tela escura' : 'Usar tela clara'}
+        <small>{tema === 'claro' ? 'Descansa a vista à noite' : 'Melhor para ler no sol'}</small>
+      </span>
+    </button>
+  )
   return (
     <>
       <a className="pular" href="#conteudo">
@@ -94,14 +123,18 @@ function Moldura() {
       </a>
       <header className="topo escuro">
         <Marca />
-        <nav className="nav vidro" aria-label="Principal">
-          {telas.map((t) => (
-            <NavLink key={t.para} to={t.para} end={t.para === '/'}>
-              {t.nome}
+        <nav className="nav" aria-label="Principal">
+          {telas.filter((t) => !t.conta).map(({ para, nome, Icone }) => (
+            <NavLink key={para} to={para} end={para === '/'}>
+              <Icone size={16} strokeWidth={1.7} aria-hidden />
+              {nome}
             </NavLink>
           ))}
         </nav>
         <div className="topo-fim">
+          <button className="redondo vidro" aria-label="Buscar" title="Buscar (Ctrl+K)" onClick={() => setBuscando(true)}>
+            <Search size={18} strokeWidth={1.8} />
+          </button>
           {(!online || aEnviar > 0) && (
             <button className="pilula vidro" onClick={() => void sincronizar()} title="Tentar enviar agora">
               {online ? <RefreshCw size={16} /> : <WifiOff size={16} />}
@@ -134,10 +167,13 @@ function Moldura() {
                     {NOMES_PAPEL[r.usuario.papel]}, {r.org.nome}
                   </p>
                 </div>
-                <NavLink to="/cadastros">
-                  <Settings size={18} />
-                  Cadastros e equipe
-                </NavLink>
+                {daConta.map(({ para, nome, Icone }) => (
+                  <NavLink key={para} to={para}>
+                    <Icone size={18} />
+                    {nome}
+                  </NavLink>
+                ))}
+                {trocaTema}
                 <button onClick={sair}>
                   <LogOut size={18} />
                   Sair
@@ -156,14 +192,13 @@ function Moldura() {
                 <Route key={t.para} path={t.para} element={<t.Tela />} />
               ))}
               <Route path="talhao/:id" element={<Talhao />} />
-              <Route path="cadastros" element={<Cadastros />} />
               <Route path="*" element={<TelaCheia titulo="Página não encontrada" texto="O endereço pode ter mudado." botao="Voltar ao mapa" fazer={() => location.assign('/')} />} />
             </Routes>
           </Suspense>
         </Protecao>
       </main>
 
-      <nav className="abas" aria-label="Principal no celular">
+      <nav className="abas vidro escuro" aria-label="Principal no celular">
         {telas
           .filter((t) => t.aba)
           .map(({ para, nome, Icone }) => (
@@ -188,11 +223,14 @@ function Moldura() {
                 {nome}
               </NavLink>
             ))}
-          <NavLink to="/cadastros">
-            <Settings size={19} strokeWidth={1.7} />
-            Cadastros e equipe
-          </NavLink>
+          {trocaTema}
         </div>
+      )}
+
+      {buscando && (
+        <Suspense fallback={null}>
+          <Busca telas={telas} fechar={() => setBuscando(false)} />
+        </Suspense>
       )}
 
       {recusados.length > 0 ? (

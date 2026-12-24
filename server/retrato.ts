@@ -4,7 +4,7 @@ import type { Banco, Linha } from './db/banco.ts'
 
 const camel = (l: Linha) => Object.fromEntries(Object.entries(l).map(([k, v]) => [k.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase()), v]))
 
-const FORMATO = 1 // aumente quando o formato do retrato mudar
+const FORMATO = 2 // aumente quando o formato do retrato mudar
 /** Assinatura barata do estado da conta. Se não mudou, o aparelho não baixa o retrato de novo. */
 export async function versaoRetrato(b: Banco, c: Ctx, safra = '') {
   const [v] = await b.q('select (select max(id) from auditoria where org_id=$1) a, (select count(*) from ndvi where org_id=$1) n', [c.orgId])
@@ -21,7 +21,7 @@ export async function retrato(b: Banco, c: Ctx, safraPedida?: string) {
   const safraId: string | null = (safras.find(s => s.id === safraPedida) ?? safras.find(s => s.inicio <= hoje() && s.fim >= hoje()) ?? safras[0])?.id ?? null
   const s = [c.orgId, safraId]
   const $ = veValores(c.papel), fin = <T>(q: Promise<T[]>) => $ ? q : Promise.resolve([] as T[])
-  const [org, usuario, fazendas, areas, solo, culturas, cultivos, historico, produtos, lotes, movimentos, maquinas, manutencoes, operacoes, ocorrencias, silos, cargas, contratos, lancamentos, chuvas, ndvi, equipe, rateio, abastecimentos, versao] = await Promise.all([
+  const [org, usuario, fazendas, areas, solo, culturas, cultivos, historico, produtos, lotes, movimentos, maquinas, manutencoes, operacoes, ocorrencias, silos, cargas, contratos, lancamentos, chuvas, ndvi, equipe, rateio, abastecimentos, documentos, notas, versao] = await Promise.all([
     b.q('select id,nome from orgs where id=$1', o),
     b.q('select id,nome,email,papel from usuarios where org_id=$1 and id=$2', [c.orgId, c.usuarioId]),
     b.q('select id,nome,municipio,uf,car,matriculas,area_documento_ha from fazendas where org_id=$1 order by nome', o),
@@ -68,6 +68,8 @@ export async function retrato(b: Banco, c: Ctx, safraPedida?: string) {
     b.q('select id,nome,papel,email,custo_hora,ativo from usuarios where org_id=$1 order by nome', o),
     b.q(`select coalesce((select sum(valor) from lancamentos where org_id=$1 and no_custo and cultivo_id is null and safra_id=$2),0) / nullif((select sum(area_ha) from cultivos where org_id=$1 and safra_id=$2 and situacao<>'perdido'),0) v`, s),
     b.q('select id,maquina_id,data,litros,custo_total,horimetro from abastecimentos where org_id=$1 and data > now()::date - 400 order by data desc, horimetro desc limit 1000', o),
+    pode(c.papel, 'documentos') ? b.q('select d.id,d.fazenda_id,d.area_id,d.tipo,d.nome,d.numero,d.validade,d.obs,d.em,d.arquivo_id,a.nome arquivo_nome,a.tipo arquivo_tipo,a.tamanho arquivo_tamanho,u.nome usuario from documentos d left join arquivos a on a.id=d.arquivo_id left join usuarios u on u.id=d.usuario_id where d.org_id=$1 order by d.nome', o) : [],
+    pode(c.papel, 'estoque') ? b.q('select id,numero,fornecedor,emitida,valor,em from notas where org_id=$1 order by em desc limit 100', o) : [],
     versaoRetrato(b, c, safraPedida),
   ])
   const semValor = (campos: string[]) => (l: Linha) => { if (!$) for (const k of campos) if (k in l) l[k] = null; return l }
@@ -80,6 +82,7 @@ export async function retrato(b: Banco, c: Ctx, safraPedida?: string) {
     maquinas: m(maquinas, ['custoHora', 'custoManutencao']), manutencoes: m(manutencoes, ['custo']), abastecimentos: m(abastecimentos, ['custoTotal']),
     operacoes: m(operacoes, ['custoInsumos', 'custoMaquina', 'custoCombustivel', 'custoMaoObra']).map(x => ({ ...x, insumos: (x as any).insumos.map((i: Linha) => $ ? i : { ...i, custo: null }) })),
     ocorrencias: m(ocorrencias), silos: m(silos), cargas: m(cargas), contratos: m(contratos), lancamentos: m(lancamentos), chuvas: m(chuvas), ndvi: m(ndvi),
+    documentos: m(documentos), notas: m(notas),
     equipe: m(equipe, ['custoHora'], pode(c.papel, 'equipe') ? [] : ['email']),
   }
 }

@@ -1,7 +1,30 @@
 import { X } from 'lucide-react'
 import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import type { Area } from '../tipos.ts'
+
+export type Tema = 'escuro' | 'claro'
+/** A tela escura é a padrão. A clara serve para ler no sol, e a escolha fica guardada no aparelho. */
+export function useTema() {
+  const [tema, setTema] = useState<Tema>(() => (document.documentElement.dataset.tema === 'claro' ? 'claro' : 'escuro'))
+  const mudar = (t: Tema) => {
+    if (t === 'claro') document.documentElement.dataset.tema = t
+    else delete document.documentElement.dataset.tema
+    localStorage.setItem('tema', t)
+    setTema(t)
+  }
+  return [tema, mudar] as const
+}
+
+/** Abre o item de um endereço como /estoque?p=ID e depois limpa o endereço, para o botão voltar não abrir de novo. */
+export function useAbrirPorLink(chave: string, abrir: (id: string) => void) {
+  const [busca, mudar] = useSearchParams(), id = busca.get(chave)
+  useEffect(() => {
+    if (!id) return
+    abrir(id)
+    mudar({}, { replace: true })
+  }, [id])
+}
 
 /** Foto de fundo em alta resolução: o navegador escolhe até 3840 px conforme a tela. */
 export function Foto({ nome, foco = 'center', sizes = '100vw', alt = '' }: { nome: string; foco?: string; sizes?: string; alt?: string }) {
@@ -42,13 +65,14 @@ export function Silhueta({ area, cor, tam = 38, contorno }: { area?: Area; cor: 
 
 export function Faixa({ foto, foco, titulo, sub, numeros, children }: { foto: string; foco?: string; titulo: string; sub?: ReactNode; numeros?: [ReactNode, string][]; children?: ReactNode }) {
   useEffect(() => { document.title = `${titulo} | Plantcore` }, [titulo])
-  return <header className="faixa escuro"><Foto nome={foto} foco={foco} /><div className="faixa-corpo">
+  return <header className="faixa escuro"><div className="cenario" aria-hidden><Foto nome={foto} foco={foco} /></div><div className="faixa-corpo">
     <div><h1>{titulo}</h1>{sub && <p className="faixa-sub">{sub}</p>}{children}</div>
     {numeros && <div className="numeros vidro">{numeros.map(([v, r]) => <div key={r}><b>{v}</b><span>{r}</span></div>)}</div>}
   </div></header>
 }
-export function Secao({ titulo, sub, acao, children }: { titulo: string; sub?: ReactNode; acao?: ReactNode; children: ReactNode }) {
-  return <section className="secao"><header><div><h2>{titulo}</h2>{sub && <p>{sub}</p>}</div>{acao}</header>{children}</section>
+/** Painel com título. Listas e tabelas encostam nas bordas; o resto do conteúdo vai dentro de `.miolo`. Com `solta`, fica só o título e quem está dentro traz os próprios cartões. */
+export function Secao({ titulo, sub, acao, children, solta }: { titulo: string; sub?: ReactNode; acao?: ReactNode; children: ReactNode; solta?: boolean }) {
+  return <section className={solta ? 'secao solta' : 'secao'}><header><div><h2>{titulo}</h2>{sub && <p>{sub}</p>}</div>{acao}</header>{children}</section>
 }
 export const Vazio = ({ titulo, children, acao }: { titulo: string; children?: ReactNode; acao?: ReactNode }) => <div className="vazio"><b>{titulo}</b>{children}{acao && <div>{acao}</div>}</div>
 export const Selo = ({ tipo = '', children }: { tipo?: '' | 'bom' | 'atencao' | 'ruim'; children: ReactNode }) => <span className={`selo ${tipo}`}>{children}</span>
@@ -61,7 +85,7 @@ export function Gaveta({ titulo, sub, fechar, children, travada }: { titulo: str
   const ref = useRef<HTMLDialogElement>(null), id = useId()
   useEffect(() => { const d = ref.current!; d.showModal(); return () => d.close() }, [])
   return <dialog ref={ref} aria-labelledby={id} onCancel={e => { e.preventDefault(); fechar() }} onMouseDown={e => { if (e.target === ref.current && !travada) fechar() }}>
-    <div className="gaveta"><header><div><h2 id={id}>{titulo}</h2>{sub && <p className="fraco">{sub}</p>}</div><button type="button" className="redondo" style={{ background: 'var(--geada)' }} onClick={fechar} aria-label="Fechar"><X size={19} /></button></header>{children}</div>
+    <div className="gaveta"><header><div><h2 id={id}>{titulo}</h2>{sub && <p className="fraco">{sub}</p>}</div><button type="button" className="redondo neutro" onClick={fechar} aria-label="Fechar"><X size={19} /></button></header>{children}</div>
   </dialog>
 }
 
@@ -84,9 +108,10 @@ export function useDica() {
 }
 
 // ───────────── Gráficos ─────────────
-export function Colunas({ itens, altura = 190, rotulos = true }: { itens: { nome: string; v: number; txt: string; cor: string; dica?: string }[]; altura?: number; rotulos?: boolean }) {
+/** Com `partes`, cada coluna é empilhada na ordem recebida. */
+export function Colunas({ itens, altura = 190, rotulos = true }: { itens: { nome: string; v: number; txt: string; cor: string; dica?: string; partes?: { nome: string; v: number; cor: string }[] }[]; altura?: number; rotulos?: boolean }) {
   const dica = useDica(), max = Math.max(...itens.map(i => i.v), 1)
-  return <div className="barras" style={{ height: altura }}>{itens.map((i, k) => <div key={k} {...dica(i.dica ?? `${i.nome}\n${i.txt}`)}>{rotulos && <em>{i.txt}</em>}<i style={{ height: `${Math.max(i.v / max * 100, i.v ? 1.5 : 0)}%`, background: i.cor }} /><span>{i.nome}</span></div>)}</div>
+  return <div className="barras" style={{ height: altura }}>{itens.map((i, k) => <div key={k} {...dica(i.dica ?? `${i.nome}\n${i.txt}`)}>{rotulos && <em>{i.txt}</em>}<i style={{ height: `${Math.max(i.v / max * 100, i.v ? 1.5 : 0)}%`, background: i.partes && i.partes.length > 1 ? 'none' : i.cor }}>{i.partes && i.partes.length > 1 && i.partes.map(p => <u key={p.nome} style={{ flex: p.v, background: p.cor }} />)}</i><span>{i.nome}</span></div>)}</div>
 }
 /** Linha do tempo com cursor. Mostra só o que foi medido, com um ponto em cada medição. */
 export function Linha({ pontos, min, max, fmt, cor = 'var(--folha)', rotuloData }: { pontos: { d: string; v: number }[]; min: number; max: number; fmt(v: number): string; cor?: string; rotuloData(d: string): string }) {
@@ -99,7 +124,7 @@ export function Linha({ pontos, min, max, fmt, cor = 'var(--folha)', rotuloData 
     <text x="38" y={H - 6} fontSize="13" fill="var(--tinta-2)">{rotuloData(pontos[0].d)}</text><text x={W - 14} y={H - 6} fontSize="13" textAnchor="end" fill="var(--tinta-2)">{rotuloData(pontos[ult].d)}</text>
     {i !== null && <line x1={x(i)} x2={x(i)} y1="8" y2={H - 28} stroke="var(--tinta-3)" />}
     <polyline points={pontos.map((p, k) => `${x(k)},${y(p.v)}`).join(' ')} fill="none" stroke={cor} strokeWidth="2.2" strokeLinejoin="round" />
-    {pontos.map((p, k) => <circle key={k} cx={x(k)} cy={y(p.v)} r={k === s ? 6 : 4} fill={cor} stroke="#fff" strokeWidth="2" />)}
+    {pontos.map((p, k) => <circle key={k} cx={x(k)} cy={y(p.v)} r={k === s ? 6 : 4} fill={cor} stroke="var(--caixa)" strokeWidth="2" />)}
     <text x={Math.max(60, Math.min(W - 60, x(s)))} y={Math.max(12, y(pontos[s].v) - 14)} fontSize="14" fontWeight="600" textAnchor="middle" fill="var(--tinta)">{fmt(pontos[s].v)}{i !== null ? `, ${rotuloData(pontos[s].d)}` : ''}</text>
   </svg>
 }

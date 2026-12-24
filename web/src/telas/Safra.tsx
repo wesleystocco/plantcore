@@ -1,17 +1,18 @@
 import { CalendarPlus, Download, Pencil, Plus } from 'lucide-react'
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { diasEntre } from '../../../shared/regras.ts'
 import { csv, Faixa, Pilha, Secao, Silhueta, useDica, Vazio } from '../comp/base.tsx'
 import { FormSafra } from '../comp/cadastro.tsx'
 import { EditarCultivo, EncerrarCultivo, PlanejarCultivo, SeloCultivo } from '../comp/cultivo.tsx'
+import { Anel, FotoCartao, fotoCultura, Medida } from '../comp/vidro.tsx'
 import { corArea, useDados, useIndice } from '../dados.tsx'
-import { data, mes, n0, n1, plural, reais } from '../formato.ts'
-import type { Cultivo } from '../tipos.ts'
+import { data, mes, n0, n1, plural, quando, reais } from '../formato.ts'
+import type { Cultivo, Cultura } from '../tipos.ts'
 
 export default function Safra() {
   const { r, safra, pode } = useDados(), ix = useIndice()
-  const [abrir, setAbrir] = useState<'cultivo' | 'safra' | 'editar' | null>(null), [editar, setEditar] = useState<Cultivo | null>(null), [encerrar, setEncerrar] = useState<Cultivo | null>(null)
+  const [abrir, setAbrir] = useState<'cultivo' | 'safra' | 'editar' | null>(null), [editar, setEditar] = useState<Cultivo | null>(null), [encerrar, setEncerrar] = useState<Cultivo | null>(null), [so, setSo] = useState('')
   const formularios = (
     <>
       {abrir === 'cultivo' && <PlanejarCultivo fechar={() => setAbrir(null)} />}
@@ -46,7 +47,7 @@ export default function Safra() {
   const vivos = r.cultivos.filter((k) => k.situacao !== 'perdido'), campo = r.cultivos.filter((k) => k.situacao === 'em_campo'), ha = (l: Cultivo[]) => l.reduce((s, k) => s + k.areaHa, 0)
   const sacas = vivos.reduce((s, k) => s + (k.situacao === 'colhido' ? k.producaoKg / ix.cultura.get(k.culturaId)!.kgSaca : k.metaScHa * k.areaHa), 0)
   const porCultura = r.culturas.map((c) => ({ c, ks: r.cultivos.filter((k) => k.culturaId === c.id) })).filter((x) => x.ks.length)
-  const ordem = [...r.cultivos].sort((a, b) => (a.plantioReal ?? a.plantioPrevisto).localeCompare(b.plantioReal ?? b.plantioPrevisto))
+  const ordem = r.cultivos.filter((k) => !so || k.culturaId === so).sort((a, b) => (a.plantioReal ?? a.plantioPrevisto).localeCompare(b.plantioReal ?? b.plantioPrevisto))
   const baixar = () =>
     csv(`safra-${safra.nome.replace('/', '-')}`, [
       ['Talhão', 'Cultura', 'Variedade', 'Área (ha)', 'Plantio previsto', 'Plantio', 'Colheita prevista', 'Colheita', 'Meta (sc/ha)', 'Produzido (sc)', 'Situação'],
@@ -70,6 +71,13 @@ export default function Safra() {
         ]}
       />
       <div className="conteudo">
+        {porCultura.length > 0 && (
+          <div className="culturas">
+            {porCultura.map(({ c, ks }) => (
+              <CartaoCultura key={c.id} c={c} ks={ks} ativo={so === c.id} apagado={!!so && so !== c.id} tocar={() => setSo(so === c.id ? '' : c.id)} />
+            ))}
+          </div>
+        )}
         <Secao
           titulo="Ocupação dos talhões"
           sub="Cada barra é um cultivo. Listrado é o que ainda está no plano."
@@ -92,13 +100,13 @@ export default function Safra() {
             ) : undefined
           }
         >
-          {ix.talhoes.length ? <Ritmo /> : <Vazio titulo="Nenhum talhão no mapa" acao={<Link className="bt" to="/">Abrir o mapa</Link>}>Desenhe ou importe os talhões para planejar a safra.</Vazio>}
+          {ix.talhoes.length ? <Ritmo so={so} /> : <Vazio titulo="Nenhum talhão no mapa" acao={<Link className="bt" to="/">Abrir o mapa</Link>}>Desenhe ou importe os talhões para planejar a safra.</Vazio>}
         </Secao>
 
         <div className="duas">
           <Secao
             titulo="Cultivos"
-            sub={ordem.length ? `${plural(ordem.length, 'cultivo', 'cultivos')} nesta safra` : undefined}
+            sub={ordem.length ? `${plural(ordem.length, 'cultivo', 'cultivos')}${so ? ` de ${ix.cultura.get(so)?.nome.toLowerCase()}` : ''} nesta safra` : undefined}
             acao={
               ordem.length ? (
                 <button className="bt claro" onClick={baixar}>
@@ -198,8 +206,38 @@ export default function Safra() {
   )
 }
 
+/** Cultura da safra com foto, avanço e o que falta. Tocar filtra a tela inteira. */
+function CartaoCultura({ c, ks, ativo, apagado, tocar }: { c: Cultura; ks: Cultivo[]; ativo: boolean; apagado: boolean; tocar(): void }) {
+  const ix = useIndice(), ha = ks.reduce((s, k) => s + k.areaHa, 0), vivos = ks.filter((k) => k.situacao === 'em_campo'), plano = ks.filter((k) => k.situacao === 'planejado'), colhidos = ks.filter((k) => k.situacao === 'colhido')
+  const haDe = (l: Cultivo[]) => l.reduce((s, k) => s + k.areaHa, 0) || 1
+  const p = vivos.length ? vivos.reduce((s, k) => s + ix.progresso(k).p * k.areaHa, 0) / haDe(vivos) : colhidos.length && !plano.length ? 1 : 0
+  const proxima = vivos.map((k) => k.colheitaPrevista).sort()[0], plantio = plano.map((k) => k.plantioPrevisto).sort()[0]
+  const sc = colhidos.reduce((s, k) => s + k.producaoKg, 0) / c.kgSaca / haDe(colhidos), meta = colhidos.reduce((s, k) => s + k.metaScHa * k.areaHa, 0) / haDe(colhidos)
+  return (
+    <button className="cultura escuro" aria-pressed={ativo} data-apagado={apagado || undefined} onClick={tocar} aria-label={`${ativo ? 'Mostrar todas as culturas' : `Ver só ${c.nome}`}`}>
+      <FotoCartao nome={fotoCultura(c.nome)} sizes="(max-width: 700px) 82vw, 440px" />
+      <span className="cultura-topo">
+        <b>{c.nome}</b>
+        <Anel p={p} cor={c.cor} tam={62} traco={6} />
+      </span>
+      <span className="cultura-pe">
+        <span className="numero-grande">
+          {n0(ha)}
+          <small>ha</small>
+        </span>
+        <span className="linha quebra">
+          <Medida>{plural(new Set(ks.map((k) => k.areaId)).size, 'talhão', 'talhões')}</Medida>
+          {proxima ? <Medida>{`colhe ${quando(proxima)}`}</Medida> : plantio ? <Medida>{`planta ${quando(plantio)}`}</Medida> : null}
+          {colhidos.length > 0 && <Medida cor={sc >= meta ? '#7ddb7a' : '#f2cf3a'}>{`${n1(sc)} sc/ha, ${n0((sc / (meta || 1)) * 100)}% da meta`}</Medida>}
+          {!colhidos.length && ks.length > 0 && <Medida>{`meta de ${n0(ks.reduce((s, k) => s + k.metaScHa * k.areaHa, 0) / (ha || 1))} sc/ha`}</Medida>}
+        </span>
+      </span>
+    </button>
+  )
+}
+
 /** Linha do tempo da safra: uma pista por talhão, do primeiro ao último mês. */
-function Ritmo() {
+function Ritmo({ so }: { so: string }) {
   const { r, safra } = useDados(), ix = useIndice(), dica = useDica()
   const datas = r.cultivos.flatMap((k) => [k.plantioReal ?? k.plantioPrevisto, k.colheitaFinal ?? k.colheitaPrevista]).sort()
   const mes1 = [safra!.inicio, ...datas].sort()[0].slice(0, 7), ultimo = [safra!.fim, ...datas].sort().at(-1)!.slice(0, 7)
@@ -238,9 +276,10 @@ function Ritmo() {
               {(ix.ciclos.get(t.id) ?? []).map((k) => {
                 const c = ix.cultura.get(k.culturaId)!, de = k.plantioReal ?? k.plantioPrevisto, ate = k.colheitaFinal ?? k.colheitaPrevista
                 return (
-                  <Fragment key={k.id}>
                     <Link
+                      key={k.id}
                       to={`/talhao/${t.id}`}
+                      data-apagado={(so && so !== k.culturaId) || undefined}
                       className={k.situacao === 'planejado' ? 'plano' : k.situacao === 'perdido' ? 'perdido' : ''}
                       style={{ left: `${pos(de)}%`, width: `${Math.max(1, pos(ate) - pos(de))}%`, background: c.cor, '--c': c.cor } as React.CSSProperties}
                       aria-label={`${c.nome} em ${t.nome}, de ${data(de)} a ${data(ate)}`}
@@ -248,7 +287,6 @@ function Ritmo() {
                     >
                       {c.nome}
                     </Link>
-                  </Fragment>
                 )
               })}
             </div>

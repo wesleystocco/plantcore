@@ -188,6 +188,8 @@ export function Dados({ children, carregando, semSessao, semConexao }: { childre
       return 'igual' in x ? antes! : x
     },
     staleTime: 30_000,
+    // Ao abrir o aplicativo, sempre confere com o servidor: a sessão pode ter vencido e o que está guardado, mudado.
+    refetchOnMount: 'always',
     refetchInterval: 120_000,
     placeholderData: (p) => p,
     retry: (n, e) => semResposta(e) && n < 2,

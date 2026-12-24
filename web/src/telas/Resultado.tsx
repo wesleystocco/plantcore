@@ -256,7 +256,7 @@ function Orcado({ ks }: { ks: Cultivo[] }) {
                 <div className="fraco">{c.nome}</div>
               </Link>
               <div className="prod-barra" title={`Orçado: ${reais(orcado)}/ha`}>
-                <i style={{ width: `${(gasto / max) * 100}%`, background: passou > 0.005 ? '#c2562d' : 'var(--folha)' }} />
+                <i style={{ width: `${(gasto / max) * 100}%`, background: passou > 0.005 ? 'var(--terra)' : 'var(--folha)' }} />
                 <u style={{ left: `${(orcado / max) * 100}%` }} />
               </div>
               <div className="prod-valor">

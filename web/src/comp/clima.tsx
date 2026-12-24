@@ -1,13 +1,14 @@
 import turfCentroid from '@turf/centroid'
 import { useQuery } from '@tanstack/react-query'
 import { Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, Sun } from 'lucide-react'
+import type { DiaAgua } from '../../../shared/agua.ts'
 import { condicaoPulverizar, type HoraClima } from '../../../shared/regras.ts'
 import { api, useDados } from '../dados.tsx'
 import { hojeISO } from '../../../shared/regras.ts'
 import { n0, n1, quando, semana } from '../formato.ts'
 import { useDica } from './base.tsx'
 
-export interface Clima { horas: HoraClima[]; dias: { data: string; max: number; min: number; chuva: number; prob: number; codigo: number; vento: number }[] }
+export interface Clima { agua?: DiaAgua[]; horas: HoraClima[]; dias: { data: string; max: number; min: number; chuva: number; prob: number; codigo: number; vento: number }[] }
 export function useClima() {
   const { r } = useDados(), a = r.areas.find(a => a.tipo === 'talhao') ?? r.areas[0]
   const p = a ? turfCentroid(a.geometria).geometry.coordinates : null
@@ -17,6 +18,8 @@ export function IconeTempo({ codigo, tam = 24 }: { codigo: number; tam?: number 
   const I = codigo === 0 ? Sun : codigo <= 2 ? CloudSun : codigo === 3 ? Cloud : codigo <= 48 ? CloudFog : codigo >= 95 ? CloudLightning : CloudRain
   return <I size={tam} strokeWidth={1.5} aria-hidden />
 }
+const TEMPO: [number, string][] = [[0, 'Céu limpo'], [1, 'Quase limpo'], [2, 'Sol entre nuvens'], [3, 'Nublado'], [48, 'Neblina'], [57, 'Garoa'], [67, 'Chuva'], [77, 'Neve'], [82, 'Pancadas de chuva'], [86, 'Neve'], [99, 'Trovoada']]
+export const textoTempo = (codigo: number) => TEMPO.find(([ate]) => codigo <= ate)?.[1] ?? 'Nublado'
 const agoraISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 13) }
 export const proximas = (c: Clima, n: number) => { const i = c.horas.findIndex(h => h.hora.slice(0, 13) >= agoraISO()); return c.horas.slice(Math.max(0, i), Math.max(0, i) + n) }
 /** Maior sequência de horas boas para pulverizar, com pelo menos duas horas. */

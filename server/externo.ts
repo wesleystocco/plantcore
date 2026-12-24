@@ -1,5 +1,6 @@
 // Dados de fora: previsão do tempo (Open-Meteo) e satélite Sentinel-2 (Planetary Computer).
 import turfBbox from '@turf/bbox'
+import type { DiaAgua } from '../shared/agua.ts'
 import type { HoraClima } from '../shared/regras.ts'
 import type { Banco } from './db/banco.ts'
 
@@ -21,11 +22,16 @@ export async function clima(lat: number, lng: number) {
   const la = lat.toFixed(2), ln = lng.toFixed(2)
   return guardar(`clima${la},${ln}`, 30, async () => {
     const chave = process.env.OPENMETEO_CHAVE
-    const base = chave ? 'https://customer-api.open-meteo.com' : 'https://api.open-meteo.com'
-    const j = await (await pedir(`${base}/v1/forecast?latitude=${la}&longitude=${ln}&timezone=auto&forecast_days=7&hourly=temperature_2m,relative_humidity_2m,precipitation,precipitation_probability,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,weather_code,wind_speed_10m_max${chave ? `&apikey=${chave}` : ''}`)).json() as any
-    const h = j.hourly, d = j.daily
+    const base = `${chave ? 'https://customer-api.open-meteo.com' : 'https://api.open-meteo.com'}/v1/forecast?latitude=${la}&longitude=${ln}&timezone=auto&forecast_days=7${chave ? `&apikey=${chave}` : ''}`
+    const [j, a] = await Promise.all([
+      pedir(`${base}&hourly=temperature_2m,relative_humidity_2m,precipitation,precipitation_probability,wind_speed_10m,wind_direction_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,weather_code,wind_speed_10m_max`).then((r) => r.json() as any),
+      // Chuva e evapotranspiração dos últimos três meses, para o balanço de água. Se falhar, a previsão segue sem ele.
+      pedir(`${base}&past_days=92&daily=precipitation_sum,et0_fao_evapotranspiration`).then((r) => r.json() as any).catch((e) => void console.warn('Balanço de água:', e.message)),
+    ])
+    const h = j.hourly, d = j.daily, agua: DiaAgua[] = (a?.daily?.time ?? []).map((data: string, i: number) => ({ data, chuva: a.daily.precipitation_sum[i] ?? 0, et0: a.daily.et0_fao_evapotranspiration[i] ?? 0 }))
     return {
-      horas: h.time.map((hora: string, i: number): HoraClima => ({ hora, temp: h.temperature_2m[i], umidade: h.relative_humidity_2m[i], vento: h.wind_speed_10m[i], chuva: h.precipitation[i], probChuva: h.precipitation_probability[i] ?? 0 })),
+      agua,
+      horas: h.time.map((hora: string, i: number): HoraClima => ({ hora, temp: h.temperature_2m[i], umidade: h.relative_humidity_2m[i], vento: h.wind_speed_10m[i], rumo: h.wind_direction_10m[i] ?? 0, chuva: h.precipitation[i], probChuva: h.precipitation_probability[i] ?? 0, codigo: h.weather_code[i] ?? 3 })),
       dias: d.time.map((data: string, i: number) => ({ data, max: d.temperature_2m_max[i], min: d.temperature_2m_min[i], chuva: d.precipitation_sum[i], prob: d.precipitation_probability_max[i], codigo: d.weather_code[i], vento: d.wind_speed_10m_max[i] })),
     }
   })

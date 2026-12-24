@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { aguaNoSolo, deltaT, diasDeReserva, kc, reservaDoSolo } from '../shared/agua.ts'
 import { vigorAbaixo } from '../shared/regras.ts'
 import { areaHa, baixarLotes, calagem, classificarCarga, condicaoPulverizar, necessidadeInsumos, pode, resultadoCultivo, revisao, veValores } from '../shared/regras.ts'
 
@@ -39,6 +40,33 @@ describe('resultado', () => {
   it('usa a produção real quando colhido', () => expect(resultadoCultivo({ ...base, colhido: true })).toMatchObject({ scHa: 60, receita: 720000, custo: 250000, margem: 470000, custoHa: 2500, custoSaca: 41.67, projetado: false }))
   it('projeta pela meta antes da colheita', () => expect(resultadoCultivo({ ...base, colhido: false })).toMatchObject({ scHa: 65, projetado: true }))
   it('não divide por zero sem produção', () => expect(resultadoCultivo({ ...base, producaoKg: 0, colhido: true }).custoSaca).toBeNull())
+})
+describe('água no solo', () => {
+  const dia = (i: number) => new Date(Date.UTC(2026, 10, 1 + i)).toISOString().slice(0, 10)
+  const serie = (n: number, chuva: (i: number) => number) => Array.from({ length: n }, (_, i) => ({ data: dia(i), chuva: chuva(i), et0: 5 }))
+  const base = { plantio: dia(0), colheita: dia(130), hoje: dia(60), argila: 55, cultura: 'Soja' }
+  it('sem chuva a reserva acaba; com chuva todo dia ela fica cheia', () => {
+    expect(aguaNoSolo({ ...base, dias: serie(67, () => 0) })!.hoje).toBeLessThan(0.2)
+    const cheia = aguaNoSolo({ ...base, dias: serie(67, () => 12) })!
+    expect(cheia.hoje).toBe(1); expect(cheia.lamina).toBe(0); expect(cheia.seca).toBeNull(); expect(cheia.previsao).toHaveLength(6)
+  })
+  it('avisa o dia em que vai faltar água', () => {
+    const a = aguaNoSolo({ ...base, dias: serie(75, (i) => (i <= 60 ? 12 : 0)) })!
+    expect(a.seca! > base.hoje).toBe(true)
+    expect(diasDeReserva(a)).toBe(Math.floor((75 / 2) / (5 * 1.15)))
+  })
+  it('a leitura do pluviômetro vale mais que a chuva estimada', () => {
+    const dias = serie(67, () => 12)
+    expect(aguaNoSolo({ ...base, dias, medida: new Map([[dia(3), 5]]) })!.hoje).toBeLessThan(0.2)
+  })
+  it('solo arenoso guarda menos e a cultura pede mais no meio do ciclo', () => {
+    expect([10, 20, 60, null].map(reservaDoSolo)).toEqual([35, 55, 75, 75])
+    expect(kc(0.05, 'Soja')).toBe(0.4); expect(kc(0.6, 'Milho')).toBe(1.2); expect(kc(1, 'Soja')).toBeCloseTo(0.5)
+  })
+  it('Delta T confere com a tabela usada na aplicação', () => {
+    expect(deltaT(25, 60)).toBeGreaterThan(5); expect(deltaT(25, 60)).toBeLessThan(6)
+    expect(deltaT(30, 40)).toBeGreaterThan(9.5)
+  })
 })
 describe('agronomia, clima e máquinas', () => {
   it('calcula calagem por saturação de bases', () => { expect(calagem(45, 65, 12, 80)).toBe(3); expect(calagem(70, 65, 12)).toBe(0) })

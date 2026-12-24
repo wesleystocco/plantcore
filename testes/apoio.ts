@@ -17,7 +17,7 @@ export async function montar() {
       const r = await app.request('/api' + u, { method: m, headers: { 'content-type': 'application/json', cookie, ...extra }, body: corpo ? JSON.stringify(corpo) : undefined })
       const s = r.headers.get('set-cookie')
       if (s) cookie = s.split(';')[0]
-      return { status: r.status, d: (await r.json()) as any }
+      return { status: r.status, d: (await r.json().catch(() => null)) as any }
     }
     const acao = (n: string, c: unknown, k?: string) => pedir('POST', `/acao/${n}`, c, k ? { 'x-envio': k } : {})
     return {

@@ -1,13 +1,15 @@
-import { Download, Plus } from 'lucide-react'
-import { useState } from 'react'
+import { Clock, Download, Plus } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { TIPOS_OPERACAO } from '../../../shared/esquemas.ts'
 import { somarDias } from '../../../shared/regras.ts'
-import { csv, Faixa, Opcoes, Secao, Vazio } from '../comp/base.tsx'
+import { csv, Faixa, Opcoes, Secao, Silhueta, useAbrirPorLink, Vazio } from '../comp/base.tsx'
+import { Horas, IconeTempo, janelaDoDia, melhorJanela, proximas, useClima } from '../comp/clima.tsx'
 import { LinhaOcorrencia, NovaOcorrencia, VerOcorrencia } from '../comp/ocorrencia.tsx'
-import { custoOperacao, foiFeita, LinhaOperacao, NovaOperacao } from '../comp/operacao.tsx'
-import { useDados, useIndice } from '../dados.tsx'
-import { n0, plural } from '../formato.ts'
+import { AcoesOperacao, custoOperacao, foiFeita, LinhaOperacao, NovaOperacao, VerOperacao } from '../comp/operacao.tsx'
+import { Cartao, FotoCartao, fotoCultura, fotoMaquina, Medida } from '../comp/vidro.tsx'
+import { corArea, useDados, useIndice } from '../dados.tsx'
+import { data, n0, n1, plural, quando, semana as diaSemana } from '../formato.ts'
 import type { Ocorrencia, Operacao } from '../tipos.ts'
 
 type Ver = 'abertas' | 'validar' | 'feitas' | 'ocorrencias'
@@ -16,14 +18,17 @@ const POR_VEZ = 40
 export default function Operacoes() {
   const { r, safra, pode } = useDados(), ix = useIndice(), [busca, setBusca] = useSearchParams()
   const ver = (busca.get('ver') as Ver) || 'abertas', [pessoa, setPessoa] = useState(r.usuario.papel === 'operador' ? r.usuario.id : ''), [tipo, setTipo] = useState('')
-  const [nova, setNova] = useState<'operacao' | 'ocorrencia' | null>(null), [oc, setOc] = useState<Ocorrencia | null>(null), [mostrar, setMostrar] = useState(POR_VEZ)
+  const [nova, setNova] = useState<'operacao' | 'ocorrencia' | null>(null), [oc, setOc] = useState<Ocorrencia | null>(null), [mostrar, setMostrar] = useState(POR_VEZ), [dia, setDia] = useState(''), [aberta, setAberta] = useState('')
+  useAbrirPorLink('op', setAberta)
+  const daBusca = r.operacoes.find((o) => o.id === aberta)
 
   const passa = (o: Operacao) => (!pessoa || o.operadorId === pessoa || (pessoa === r.usuario.id && !o.operadorId)) && (!tipo || o.tipo === tipo)
-  const abertas = ix.abertas.filter(passa), semana = somarDias(ix.hoje, 7), quinzena = somarDias(ix.hoje, 14)
+  const abertas = ix.abertas.filter((o) => passa(o) && (!dia || diaDe(o, ix.hoje) === dia)), agora = ix.abertas.filter((o) => o.situacao === 'em_andamento'), semana = somarDias(ix.hoje, 7), quinzena = somarDias(ix.hoje, 14)
   const feitas = r.operacoes.filter((o) => foiFeita(o) && passa(o)).sort((a, b) => b.concluidaEm!.localeCompare(a.concluidaEm!))
   const validar = feitas.filter((o) => o.situacao === 'concluida'), validadas = feitas.filter((o) => o.situacao === 'validada'), ocs = r.ocorrencias, ocAbertas = ocs.filter((o) => o.situacao === 'aberta')
   const grupos: [string, Operacao[]][] = [
-    ['Em andamento', abertas.filter((o) => o.situacao === 'em_andamento')],
+    // Uma só já aparece inteira no cartão com foto.
+    ['Em andamento', agora.length > 1 ? abertas.filter((o) => o.situacao === 'em_andamento') : []],
     ['Atrasadas', abertas.filter((o) => ix.atrasadas.includes(o))],
     ['Próximos 14 dias', abertas.filter((o) => o.situacao === 'planejada' && o.dataPrevista >= ix.hoje && o.dataPrevista <= quinzena)],
     ['Mais adiante', abertas.filter((o) => o.situacao === 'planejada' && o.dataPrevista > quinzena)],
@@ -52,7 +57,14 @@ export default function Operacoes() {
           [n0(r.operacoes.filter((o) => o.situacao === 'concluida').length), 'para validar'],
         ]}
       />
+      {daBusca && <VerOperacao o={daBusca} fechar={() => setAberta('')} />}
       <div className="conteudo">
+        {r.safraId && ix.talhoes.length > 0 && (
+          <div className="ao-vivo">
+            <AoVivo o={agora[0] ?? ix.abertas.find((o) => o.situacao === 'planejada')} planejar={() => setNova('operacao')} />
+            <Semana dia={dia} mudar={(d) => { setDia(d); setBusca({}, { replace: true }) }} />
+          </div>
+        )}
         <div className="barra">
           <Opcoes<Ver>
             rotulo="O que mostrar"
@@ -101,8 +113,16 @@ export default function Operacoes() {
           </div>
         </div>
 
+        {ver === 'abertas' && dia && (
+          <p className="linha quebra">
+            <Medida cor="var(--canola)">{`Só o que está marcado para ${quando(dia)}`}</Medida>
+            <button className="link" onClick={() => setDia('')}>
+              Mostrar todas
+            </button>
+          </p>
+        )}
         {ver === 'abertas' &&
-          (abertas.length ? (
+          (abertas.length > (agora.length === 1 && abertas.includes(agora[0]) ? 1 : 0) ? (
             grupos
               .filter(([, l]) => l.length)
               .map(([titulo, l]) => (
@@ -116,16 +136,16 @@ export default function Operacoes() {
               ))
           ) : (
             <Vazio
-              titulo={pessoa || tipo ? 'Nada em aberto com estes filtros' : 'Nenhuma operação em aberto'}
+              titulo={pessoa || tipo || dia ? 'Nada em aberto com estes filtros' : 'Nenhuma outra operação em aberto'}
               acao={
-                pessoa || tipo ? (
-                  <button className="bt claro" onClick={() => { setPessoa(''); setTipo('') }}>
+                pessoa || tipo || dia ? (
+                  <button className="bt claro" onClick={() => { setPessoa(''); setTipo(''); setDia('') }}>
                     Limpar filtros
                   </button>
                 ) : undefined
               }
             >
-              {!pessoa && !tipo && (ix.talhoes.length ? 'Planeje a próxima aplicação, plantio ou colheita.' : 'Desenhe os talhões no mapa para começar a planejar.')}
+              {!pessoa && !tipo && !dia && (ix.talhoes.length ? 'Planeje a próxima aplicação, plantio ou colheita.' : 'Desenhe os talhões no mapa para começar a planejar.')}
             </Vazio>
           ))}
 
@@ -162,6 +182,132 @@ export default function Operacoes() {
       {nova === 'ocorrencia' && <NovaOcorrencia fechar={() => setNova(null)} />}
       {oc && <VerOcorrencia o={oc} fechar={() => setOc(null)} />}
     </>
+  )
+}
+
+/** Dia em que a operação entra na agenda: o que atrasou precisa ser feito hoje. */
+const diaDe = (o: Operacao, hoje: string) => (o.situacao === 'em_andamento' || o.dataPrevista < hoje ? hoje : o.dataPrevista)
+const duracao = (h: number) => (h < 1 ? `${Math.max(1, Math.round(h * 60))} min` : `${Math.floor(h)} h${Math.round((h % 1) * 60) >= 5 ? ` ${Math.round((h % 1) * 60)} min` : ''}`)
+
+/** O serviço que está acontecendo agora ou, se nada começou, o próximo da fila. */
+function AoVivo({ o, planejar }: { o?: Operacao; planejar(): void }) {
+  const ix = useIndice(), { pode } = useDados(), [ver, setVer] = useState(false), [agora, setAgora] = useState(Date.now)
+  useEffect(() => {
+    const t = setInterval(() => setAgora(Date.now()), 30_000)
+    return () => clearInterval(t)
+  }, [])
+  if (!o)
+    return (
+      <section className="vivo escuro">
+        <FotoCartao nome="maquina-trator" sizes="(max-width: 1080px) 100vw, 760px" />
+        <div className="vivo-pe">
+          <h2>Nada marcado para o campo</h2>
+          <p>Planeje a próxima aplicação, plantio ou adubação. O insumo sai do estoque quando o serviço termina.</p>
+          {pode('operar') && (
+            <button className="bt" onClick={planejar}>
+              <Plus size={17} />
+              Planejar operação
+            </button>
+          )}
+        </div>
+      </section>
+    )
+  const m = ix.maquina.get(o.maquinaId ?? ''), a = ix.area.get(o.areaId), p = ix.pessoa.get(o.operadorId ?? ''), andando = o.situacao === 'em_andamento'
+  const passou = andando && o.iniciadaEm ? Math.max(0, (agora - Date.parse(o.iniciadaEm)) / 3_600_000) : 0, previsto = m?.horasSafra ? o.areaPrevistaHa / (m.haSafra / m.horasSafra) : 0
+  const itens: [string, string][] = [
+    [n1(o.areaPrevistaHa), 'hectares'],
+    ...(previsto ? [[duracao(previsto), 'de serviço, pelo ritmo da máquina'] as [string, string]] : []),
+    [String(o.insumos.length || 'nenhum'), o.insumos.length === 1 ? 'insumo na receita' : 'insumos na receita'],
+  ]
+  return (
+    <section className="vivo escuro">
+      <FotoCartao nome={m ? fotoMaquina(m) : fotoCultura(ix.cultura.get(ix.atual.get(o.areaId)?.culturaId ?? '')?.nome)} sizes="(max-width: 1080px) 100vw, 760px" />
+      <header>
+        <Medida cor={andando ? '#8fe07a' : o.dataPrevista < ix.hoje ? '#ff8a66' : '#f2cf3a'} className={andando ? 'viva' : ''}>
+          {andando ? 'no campo agora' : o.dataPrevista < ix.hoje ? `atrasada ${quando(o.dataPrevista)}` : `a próxima, ${quando(o.dataPrevista)}`}
+        </Medida>
+        {andando && !!passou && <Medida Icone={Clock}>{`há ${duracao(passou)}`}</Medida>}
+      </header>
+      <div className="vivo-pe">
+        <div className="linha entre fim-linha">
+          <div>
+            <h2>{o.titulo}</h2>
+            <p>{[a && `Talhão ${a.nome}`, m?.nome, p?.nome].filter(Boolean).join(', ')}</p>
+          </div>
+          {a && <Silhueta area={a} cor={corArea(a, ix)} tam={74} contorno="#fff" />}
+        </div>
+        {andando && previsto > 0 && (
+          <div className="trilho grosso" role="img" aria-label={`Passaram ${duracao(passou)} de cerca de ${duracao(previsto)}`}>
+            <i style={{ width: `${Math.min(100, (passou / previsto) * 100)}%` }} />
+          </div>
+        )}
+        <div className="linha quebra entre">
+          <dl className="tres-numeros">
+            {itens.map(([v, t]) => (
+              <div key={t}>
+                <dd>{v}</dd>
+                <dt>{t}</dt>
+              </div>
+            ))}
+          </dl>
+          <span className="linha">
+            <button className="bt vidrado p" onClick={() => setVer(true)}>
+              Ver detalhes
+            </button>
+            <AcoesOperacao o={o} />
+          </span>
+        </div>
+      </div>
+      {ver && <VerOperacao o={o} fechar={() => setVer(false)} />}
+    </section>
+  )
+}
+
+/** Sete dias com o que há para fazer e se o tempo deixa. */
+function Semana({ dia, mudar }: { dia: string; mudar(d: string): void }) {
+  const ix = useIndice(), { data: c } = useClima(), h = c && proximas(c, 48), j = h && melhorJanela(h)
+  const dias = Array.from({ length: 7 }, (_, i) => {
+    const d = somarDias(ix.hoje, i), l = ix.abertas.filter((o) => diaDe(o, ix.hoje) === d), t = c?.dias.find((x) => x.data === d), janela = c && janelaDoDia(c, d), aplica = l.some((o) => o.tipo === 'pulverizacao')
+    return { d, l, t, ha: l.reduce((s, o) => s + o.areaPrevistaHa, 0), alerta: aplica && janela ? (janela.bom ? 'bom' : 'ruim') : null, janela }
+  })
+  const semHora = dias.filter((x) => x.alerta === 'ruim').length
+  return (
+    <Cartao titulo="Sua semana" para="/clima" className="semana-op">
+      <div className="bolhas sete">
+        {dias.map((x, i) => (
+          <button key={x.d} aria-pressed={dia === x.d} onClick={() => mudar(dia === x.d ? '' : x.d)} title={`${data(x.d)}: ${plural(x.l.length, 'operação', 'operações')}${x.alerta ? `, ${x.janela!.texto}` : ''}`}>
+            <span>{i ? diaSemana(x.d) : 'hoje'}</span>
+            {x.t ? <IconeTempo codigo={x.t.codigo} tam={21} /> : <i className="sem-icone" />}
+            <b>{x.l.length || '–'}</b>
+            <small>{x.ha ? `${n0(x.ha)} ha` : 'livre'}</small>
+            <i className="ponto-dia" data-estado={x.alerta ?? undefined} />
+          </button>
+        ))}
+      </div>
+      <ul className="legenda legenda-linha">
+        <li>
+          <i className="ponto cond-boa" />
+          <span>tem horário bom para pulverizar</span>
+        </li>
+        <li>
+          <i className="ponto cond-ruim" />
+          <span>o tempo não deixa</span>
+        </li>
+      </ul>
+      {h && (
+        <div className="tempo-pulveriza">
+          <p>
+            <b>{j ? `Melhor horário: ${j}` : 'Sem horário bom para pulverizar em 48 horas'}</b>
+            <small>{semHora ? `${plural(semHora, 'dia', 'dias')} com aplicação marcada e tempo ruim. Vale adiantar ou adiar.` : 'As aplicações da semana têm horário bom.'}</small>
+          </p>
+          <Horas hs={h} />
+          <p className="linha entre fraco">
+            <span>agora</span>
+            <span>daqui a 48 horas</span>
+          </p>
+        </div>
+      )}
+    </Cartao>
   )
 }
 

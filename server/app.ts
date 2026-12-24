@@ -15,7 +15,7 @@ import { retrato, versaoRetrato } from './retrato.ts'
 import { conferir, gerarHash, hashToken, novoToken } from './senha.ts'
 
 const DIAS = 30
-export const CULTURAS_PADRAO = [['Soja', '#2F8F4E', 60, 14, 128], ['Milho', '#E0A100', 60, 14, 62], ['Aveia', '#8A5A9E', 40, 13, 48], ['Trigo', '#C2562D', 60, 13, 72], ['Canola', '#3E86C6', 60, 9, 135]] as const
+export const CULTURAS_PADRAO = [['Soja', '#2B8C4B', 60, 14, 128], ['Milho', '#C98F00', 60, 14, 62], ['Aveia', '#9B67B1', 40, 13, 48], ['Trigo', '#CC5C33', 60, 13, 72], ['Canola', '#4489C9', 60, 9, 135]] as const
 
 export async function criarConta(db: Db, d: { empresa: string; nome: string; email: string; senhaHash: string | null }) {
   const [org] = await db.q('insert into orgs (nome) values ($1) returning id', [d.empresa])
@@ -36,7 +36,8 @@ function limitador(max: number, minutos: number) {
 
 export function criarApp(b: Banco, opc: { demo?: (b: Banco) => Promise<string>; producao?: boolean } = {}) {
   const app = new Hono<{ Variables: { ctx: Ctx } }>().basePath('/api')
-  app.use(secureHeaders(), csrf(), compress(), bodyLimit({ maxSize: 8 * 1024 * 1024 }))
+  const comum = bodyLimit({ maxSize: 8 * 1024 * 1024 }), comArquivo = bodyLimit({ maxSize: 15 * 1024 * 1024 })
+  app.use(secureHeaders(), csrf(), compress(), (c, next) => (/\/acao\/documento(Editar)?$/.test(c.req.path) ? comArquivo : comum)(c, next))
   app.onError((e, c) => {
     if (e instanceof Recusa) return c.json({ erro: e.message }, e.status)
     if (e instanceof ZodError) return c.json({ erro: e.issues[0]?.message ?? 'Dados inválidos.', campos: e.issues.map(i => i.path.join('.')) }, 422)
@@ -136,7 +137,8 @@ export function criarApp(b: Banco, opc: { demo?: (b: Banco) => Promise<string>; 
         if (!novo.length) return (await db.q('select resposta from envios where org_id=$1 and chave=$2', [ctx.orgId, chave]))[0].resposta
       }
       const { antes, ...r } = await (acoes[nome] as any)(db, ctx, dados)
-      const { foto: _, senha: __, ...log } = dados as any
+      const { foto: _, senha: __, arquivo, ...log } = dados as any
+      if (arquivo) log.arquivo = arquivo.nome
       await db.q('insert into auditoria (org_id,usuario_id,acao,entidade_id,dados) values ($1,$2,$3,$4,$5)', [ctx.orgId, ctx.usuarioId, nome, r.id ?? null, JSON.stringify(antes ? { ...log, antes } : log)])
       if (chave) await db.q('update envios set resposta=$3 where org_id=$1 and chave=$2', [ctx.orgId, chave, JSON.stringify(r)])
       return r
@@ -147,6 +149,12 @@ export function criarApp(b: Banco, opc: { demo?: (b: Banco) => Promise<string>; 
     const id = c.req.param('id'); if (!/^[0-9a-f-]{36}$/i.test(id)) return c.notFound()
     const [f] = await b.q('select tipo,dados from fotos where org_id=$1 and id=$2', [c.get('ctx').orgId, id])
     return f ? c.body(new Uint8Array(f.dados), 200, { 'content-type': f.tipo, 'cache-control': 'private, max-age=31536000, immutable' }) : c.notFound()
+  })
+  app.get('/arquivos/:id', async c => {
+    const id = c.req.param('id'), ctx = c.get('ctx'); if (!/^[0-9a-f-]{36}$/i.test(id)) return c.notFound()
+    if (!pode(ctx.papel, 'documentos')) return c.json({ erro: 'Seu perfil não permite abrir documentos.' }, 403)
+    const [a] = await b.q('select nome,tipo,dados from arquivos where org_id=$1 and id=$2', [ctx.orgId, id])
+    return a ? c.body(new Uint8Array(a.dados), 200, { 'content-type': a.tipo, 'content-disposition': `${c.req.query('baixar') ? 'attachment' : 'inline'}; filename*=UTF-8''${encodeURIComponent(a.nome)}`, 'cache-control': 'private, no-store' }) : c.notFound()
   })
   app.get('/clima', async c => {
     const lat = Number(c.req.query('lat')), lng = Number(c.req.query('lng'))

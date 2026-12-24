@@ -252,6 +252,21 @@ export const acoes = {
     if (d.pagarEm && valor > 0) await inserir(db, 'lancamentos', { org_id: c.orgId, tipo: 'pagar', categoria: 'Insumos', descricao: `${p.nome}${d.fornecedor ? `, ${d.fornecedor}` : ''}`, valor: valor.toFixed(2), vencimento: d.pagarEm })
     return { loteId }
   },
+  /** Nota de compra inteira: cria os produtos que faltam, dá entrada em cada lote e lança as parcelas a pagar. */
+  async nota(db: Db, c: Ctx, d: D<'nota'>) {
+    const [ja] = d.chave ? await db.q('select 1 from notas where org_id=$1 and chave=$2', [c.orgId, d.chave]) : []
+    if (ja) throw new Recusa(`A nota ${d.numero} já foi lançada. O estoque não mudou.`, 409)
+    const id = await inserir(db, 'notas', { org_id: c.orgId, chave: d.chave, numero: d.numero, fornecedor: d.fornecedor, documento: d.documento, emitida: d.emitida, valor: d.valor.toFixed(2), usuario_id: c.usuarioId })
+    const novos = new Map<string, string>() // o mesmo produto novo em dois lotes é cadastrado uma vez só
+    for (const i of d.itens) {
+      const k = i.novo?.nome.toLowerCase() ?? ''
+      const produtoId = i.produtoId ?? novos.get(k) ?? (await acoes.produto(db, c, { ...i.novo!, principioAtivo: null, estoqueMinimo: 0, carenciaDias: null })).id
+      if (!i.produtoId) novos.set(k, produtoId)
+      await acoes.entrada(db, c, { produtoId, quantidade: i.quantidade, custoUnit: i.custoUnit, codigo: i.codigo, validade: i.validade, local: d.local, fornecedor: d.fornecedor, nota: d.numero, pagarEm: null })
+    }
+    for (const [n, p] of d.parcelas.entries()) await inserir(db, 'lancamentos', { org_id: c.orgId, tipo: 'pagar', categoria: 'Insumos', descricao: `Nota ${d.numero}, ${d.fornecedor}${d.parcelas.length > 1 ? `, parcela ${n + 1} de ${d.parcelas.length}` : ''}`, valor: p.valor.toFixed(2), vencimento: p.vencimento })
+    return { id, novos: novos.size }
+  },
   async ajuste(db: Db, c: Ctx, d: D<'ajuste'>) {
     await achar(db, 'produtos', c, d.produtoId, true)
     if (d.loteId && (await achar(db, 'lotes', c, d.loteId)).produto_id !== d.produtoId) throw new Recusa('Este lote é de outro produto.')
@@ -354,6 +369,22 @@ export const acoes = {
     await achar(db, 'ocorrencias', c, d.id)
     await db.q("update ocorrencias set situacao='resolvida' where org_id=$1 and id=$2", [c.orgId, d.id]); return { id: d.id }
   },
+  // ── Documentos ──
+  async documento(db: Db, c: Ctx, d: D<'documento'>) {
+    return { id: await inserir(db, 'documentos', { org_id: c.orgId, tipo: d.tipo, nome: d.nome, numero: d.numero, validade: d.validade, fazenda_id: d.fazendaId, area_id: d.areaId, obs: d.obs, arquivo_id: d.arquivo && await guardarArquivo(db, c, d.arquivo), usuario_id: c.usuarioId }) }
+  },
+  async documentoEditar(db: Db, c: Ctx, d: D<'documentoEditar'>) {
+    const antes = await achar(db, 'documentos', c, d.id, true), novo = d.arquivo ? await guardarArquivo(db, c, d.arquivo) : antes.arquivo_id
+    await db.q('update documentos set tipo=$3,nome=$4,numero=$5,validade=$6,fazenda_id=$7,area_id=$8,obs=$9,arquivo_id=$10 where org_id=$1 and id=$2', [c.orgId, d.id, d.tipo, d.nome, d.numero, d.validade, d.fazendaId, d.areaId, d.obs, novo])
+    if (antes.arquivo_id && antes.arquivo_id !== novo) await apagar(db, 'arquivos', c, antes.arquivo_id)
+    return { id: d.id, antes }
+  },
+  async documentoExcluir(db: Db, c: Ctx, d: D<'porId'>) {
+    const antes = await achar(db, 'documentos', c, d.id, true)
+    await apagar(db, 'documentos', c, d.id)
+    if (antes.arquivo_id) await apagar(db, 'arquivos', c, antes.arquivo_id)
+    return { id: d.id, antes }
+  },
   // ── Equipe ──
   async pessoaEditar(db: Db, c: Ctx, d: D<'pessoaEditar'>) {
     const u = await achar(db, 'usuarios', c, d.id, true)
@@ -367,6 +398,19 @@ export const acoes = {
   async pessoa(db: Db, c: Ctx, d: D<'pessoa'>) {
     return { id: await inserir(db, 'usuarios', { org_id: c.orgId, nome: d.nome, email: d.email.toLowerCase(), papel: d.papel, custo_hora: d.custoHora, senha_hash: await gerarHash(d.senha) }) }
   },
+}
+/** Tipos aceitos, reconhecidos pelo conteúdo do arquivo e nunca pelo nome. */
+const FORMATOS: [string, (b: Buffer) => boolean][] = [
+  ['application/pdf', b => b.subarray(0, 1024).includes('%PDF-')],
+  ['image/jpeg', b => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff],
+  ['image/png', b => b.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex'))],
+  ['image/webp', b => b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP'],
+]
+async function guardarArquivo(db: Db, c: Ctx, a: { nome: string; dados: string }): Promise<string> {
+  const b = Buffer.from(a.dados.slice(a.dados.indexOf(',') + 1), 'base64'), tipo = FORMATOS.find(([, f]) => f(b))?.[0]
+  if (!tipo) throw new Recusa('Guarde o documento em PDF, JPEG, PNG ou WebP.')
+  if (b.length > 10 * 1024 * 1024) throw new Recusa('O arquivo passa de 10 MB.')
+  return inserir(db, 'arquivos', { org_id: c.orgId, nome: a.nome, tipo, tamanho: b.length, dados: b })
 }
 /** Repete o manejo de um cultivo anterior, mantendo a distância de cada operação até o plantio. */
 async function copiarManejo(db: Db, c: Ctx, origem: Linha, novo: { id: string; areaId: string; ha: number; plantio: string; colheita: string }) {
@@ -387,11 +431,12 @@ export const CONTRATO: Record<NomeAcao, [Acao | Acao[], z.ZodType]> = {
   solo: ['monitorar', E.solo], soloExcluir: ['operar', E.porId], chuva: ['monitorar', E.chuva],
   safra: ['planejar', E.safra], safraEditar: ['planejar', E.safraEditar], safraExcluir: ['planejar', E.porId], cultura: ['planejar', E.cultura], culturaEditar: [['planejar', 'financeiro'], E.culturaEditar], cultivos: ['planejar', E.cultivos], cultivoEditar: ['planejar', E.cultivoEditar], cultivoExcluir: ['planejar', E.porId], encerrarCultivo: [['planejar', 'colheita'], E.encerrar],
   operacao: ['operar', E.operacao], operacaoEditar: ['operar', E.operacaoEditar], iniciarOperacao: ['executar', E.iniciar], concluirOperacao: ['executar', E.concluir], validarOperacao: ['operar', E.porId], reabrirOperacao: ['operar', E.porId], cancelarOperacao: ['operar', E.porId],
-  produto: ['estoque', E.produto], produtoEditar: ['estoque', E.produtoEditar], produtoExcluir: ['estoque', E.porId], entrada: ['estoque', E.entrada], ajuste: ['estoque', E.ajuste],
+  produto: ['estoque', E.produto], produtoEditar: ['estoque', E.produtoEditar], produtoExcluir: ['estoque', E.porId], entrada: ['estoque', E.entrada], nota: ['estoque', E.nota], ajuste: ['estoque', E.ajuste],
   maquina: ['maquinas', E.maquina], maquinaEditar: ['maquinas', E.maquinaEditar], maquinaExcluir: ['maquinas', E.porId],
   manutencao: ['maquinas', E.manutencao], manutencaoExcluir: ['maquinas', E.porId], abastecimentoExcluir: ['maquinas', E.porId], abastecimento: [['maquinas', 'executar'], E.abastecimento],
   silo: ['colheita', E.silo], siloEditar: ['colheita', E.siloEditar], siloExcluir: ['colheita', E.porId], carga: ['colheita', E.carga], cargaExcluir: ['colheita', E.porId],
   contrato: ['financeiro', E.contrato], contratoEditar: ['financeiro', E.contratoEditar], contratoExcluir: ['financeiro', E.porId], entrega: ['financeiro', E.entrega], entregaExcluir: ['financeiro', E.porId],
   lancamento: ['financeiro', E.lancamento], lancamentoEditar: ['financeiro', E.lancamentoEditar], lancamentoExcluir: ['financeiro', E.porId], pagarLancamento: ['financeiro', E.pagar],
-  ocorrencia: ['monitorar', E.ocorrencia], resolverOcorrencia: ['monitorar', E.porId], pessoa: ['equipe', E.pessoa], pessoaEditar: ['equipe', E.pessoaEditar],
+  ocorrencia: ['monitorar', E.ocorrencia], resolverOcorrencia: ['monitorar', E.porId],
+  documento: ['documentos', E.documento], documentoEditar: ['documentos', E.documentoEditar], documentoExcluir: ['documentos', E.porId], pessoa: ['equipe', E.pessoa], pessoaEditar: ['equipe', E.pessoaEditar],
 }

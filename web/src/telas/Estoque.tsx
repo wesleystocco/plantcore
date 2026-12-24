@@ -1,15 +1,25 @@
-import { Download, PackagePlus, Plus, Share2 } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowDownLeft, ArrowUpRight, Check, Download, FileUp, PackagePlus, Plus, Scale, Share2, TriangleAlert } from 'lucide-react'
+import { lazy, Suspense, useState } from 'react'
+import { Link } from 'react-router'
 import { CATEGORIAS, UNIDADES } from '../../../shared/esquemas.ts'
-import { diasEntre } from '../../../shared/regras.ts'
-import { csv, Faixa, Gaveta, Secao, Selo, Vazio } from '../comp/base.tsx'
+import { diasEntre, somarDias } from '../../../shared/regras.ts'
+import { Colunas, csv, Faixa, Gaveta, Secao, Selo, Silhueta, useAbrirPorLink, useDica, Vazio } from '../comp/base.tsx'
 import { Formulario } from '../comp/formulario.tsx'
-import { useDados, useIndice } from '../dados.tsx'
+import { Anel, FotoCartao, Medida } from '../comp/vidro.tsx'
+import { corArea, useDados, useIndice } from '../dados.tsx'
 import { data, dataAno, n0, n1, plural, qtd, quando, reais, reaisCurto } from '../formato.ts'
 import type { Lote, Produto } from '../tipos.ts'
 
-type Abrir = { que: 'produto' | 'entrada' | 'ver' | 'editar'; p?: Produto } | { que: 'ajuste'; p: Produto; lote: Lote | null } | null
+const LerNota = lazy(() => import('../comp/nota.tsx'))
+type Abrir = { que: 'produto' | 'entrada' | 'ver' | 'editar'; p?: Produto } | { que: 'ajuste'; p: Produto; lote: Lote | null } | { que: 'nota' } | null
 const MOTIVOS: Record<string, string> = { entrada: 'Entrada', aplicacao: 'Aplicação', ajuste: 'Ajuste' }
+/** Os cartões do topo juntam as categorias que o produtor pensa como uma coisa só. */
+const GRUPOS = [
+  { nome: 'Sementes', foto: 'insumo-sementes', cats: ['Sementes'] },
+  { nome: 'Fertilizantes', foto: 'insumo-fertilizantes', cats: ['Fertilizantes'] },
+  { nome: 'Defensivos', foto: 'insumo-defensivos', cats: ['Herbicidas', 'Fungicidas', 'Inseticidas', 'Adjuvantes'] },
+  { nome: 'Corretivos e outros', foto: 'insumo-corretivos', cats: ['Corretivos', 'Outros'] },
+]
 
 function Validade({ v }: { v: string | null }) {
   const ix = useIndice()
@@ -20,7 +30,9 @@ function Validade({ v }: { v: string | null }) {
 
 export default function Estoque() {
   const { r, pode, avisar } = useDados(), ix = useIndice()
-  const [abrir, setAbrir] = useState<Abrir>(null), [categoria, setCategoria] = useState(''), [busca, setBusca] = useState('')
+  const [abrir, setAbrir] = useState<Abrir>(null), [categoria, setCategoria] = useState(''), [busca, setBusca] = useState(''), [grupo, setGrupo] = useState('')
+  useAbrirPorLink('p', (id) => ix.produto.has(id) && setAbrir({ que: 'ver', p: ix.produto.get(id) }))
+  const doGrupo = GRUPOS.find((g) => g.nome === grupo)?.cats
   const mexe = pode('estoque'), necessidade = new Map(ix.necessidade.map((n) => [n.produtoId, n]))
   // Cobre o que está planejado e ainda deixa o mínimo na prateleira.
   const comprar = r.produtos
@@ -29,9 +41,32 @@ export default function Estoque() {
     .sort((a, b) => (a.n?.faltaEm ?? '9999').localeCompare(b.n?.faltaEm ?? '9999'))
   const vencendo = r.lotes.filter((l) => l.saldo > 0 && l.validade && diasEntre(ix.hoje, l.validade) <= 60)
   const valor = r.lotes.reduce((s, l) => s + l.saldo * (l.custoUnit ?? 0), 0), alvo = busca.trim().toLowerCase()
-  const lista = r.produtos.filter((p) => (!categoria || p.categoria === categoria) && (!alvo || `${p.nome} ${p.principioAtivo ?? ''}`.toLowerCase().includes(alvo)))
+  const lista = r.produtos.filter((p) => (!doGrupo || doGrupo.includes(p.categoria)) && (!categoria || p.categoria === categoria) && (!alvo || `${p.nome} ${p.principioAtivo ?? ''}`.toLowerCase().includes(alvo)))
   const validade = new Map<string, string>()
   for (const l of r.lotes) if (l.saldo > 0 && l.validade && l.validade < (validade.get(l.produtoId) ?? '9999')) validade.set(l.produtoId, l.validade)
+
+  // Os usos previstos consomem o estoque em ordem de data: quem vem primeiro leva.
+  const resta = new Map(r.produtos.map((p) => [p.id, p.saldo]))
+  const usos = ix.abertas
+    .filter((o) => o.insumos.length)
+    .sort((a, b) => a.dataPrevista.localeCompare(b.dataPrevista))
+    .map((o) => {
+      const faltas: { p: Produto; falta: number }[] = []
+      let valor = 0
+      for (const i of o.insumos) {
+        const usa = i.doseHa * o.areaPrevistaHa, tem = resta.get(i.produtoId) ?? 0, p = ix.produto.get(i.produtoId)
+        resta.set(i.produtoId, tem - usa)
+        valor += usa * (p?.custoMedio ?? 0)
+        if (p && tem < usa - 0.005) faltas.push({ p, falta: usa - Math.max(0, tem) })
+      }
+      return { o, faltas, valor }
+    })
+  // As cinco próximas e, se todas têm insumo, a primeira que vai ficar sem.
+  const cinco = usos.slice(0, 5), proximos = [...cinco, ...(cinco.some((u) => u.faltas.length) ? usos.slice(5, 6) : usos.filter((u) => u.faltas.length).slice(0, 1))]
+  const semanas = Array.from({ length: 8 }, (_, i) => {
+    const de = somarDias(ix.hoje, i * 7), ate = somarDias(de, 6), l = usos.filter(({ o }) => (i === 0 ? o.dataPrevista <= ate : o.dataPrevista >= de && o.dataPrevista <= ate))
+    return { de, ate, n: l.length, v: r.veValores ? l.reduce((s, x) => s + x.valor, 0) : l.reduce((s, x) => s + x.o.areaPrevistaHa, 0) }
+  })
 
   const compartilhar = async () => {
     const texto = [`Lista de compra, ${r.org.nome}`, ...comprar.map(({ p, n, falta }) => `${p.nome}: ${qtd(falta, p.unidade)}${n?.faltaEm ? `, até ${data(n.faltaEm)}` : ''}`)].join('\n')
@@ -72,6 +107,24 @@ export default function Estoque() {
         ]}
       />
       <div className="conteudo">
+        {r.produtos.length > 0 && (
+          <div className="culturas">
+            {GRUPOS.filter((g) => r.produtos.some((p) => g.cats.includes(p.categoria))).map((g) => (
+              <CartaoGrupo
+                key={g.nome}
+                g={g}
+                comprar={comprar.filter((x) => g.cats.includes(x.p.categoria)).length}
+                vencendo={vencendo.filter((l) => g.cats.includes(ix.produto.get(l.produtoId)?.categoria ?? '')).length}
+                ativo={grupo === g.nome}
+                apagado={!!grupo && grupo !== g.nome}
+                tocar={() => {
+                  setGrupo(grupo === g.nome ? '' : g.nome)
+                  setCategoria('')
+                }}
+              />
+            ))}
+          </div>
+        )}
         {comprar.length > 0 && (
           <Secao
             titulo="Precisa comprar"
@@ -141,8 +194,59 @@ export default function Estoque() {
           </Secao>
         )}
 
+        {usos.length > 0 && (
+          <div className="duas">
+            <Secao titulo="Dá para fazer?" sub="As próximas aplicações, na ordem em que vão usar o estoque.">
+              <ul className="lista">
+                {proximos.map(({ o, faltas }) => {
+                  const a = ix.area.get(o.areaId)
+                  return (
+                    <li key={o.id}>
+                      {a && <Silhueta area={a} cor={corArea(a, ix)} tam={30} />}
+                      <div className="cresce">
+                        <Link to={`/talhao/${o.areaId}`}>
+                          <b>{o.titulo}</b>
+                        </Link>
+                        <small>
+                          {a?.nome}, {quando(o.dataPrevista)}
+                        </small>
+                      </div>
+                      {faltas.length ? (
+                        <span className="confere falta">
+                          <TriangleAlert size={16} aria-hidden />
+                          <span>Falta {faltas.map((f) => `${qtd(f.falta, f.p.unidade)} de ${f.p.nome}`).join(' e ')}</span>
+                        </span>
+                      ) : (
+                        <span className="confere">
+                          <Check size={16} aria-hidden />
+                          Tem tudo
+                        </span>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            </Secao>
+            <Secao titulo="Consumo das próximas semanas" sub={r.veValores ? 'Valor dos insumos que as operações planejadas vão usar.' : 'Hectares com aplicação planejada.'}>
+              <div className="miolo encosta">
+                <Colunas
+                  altura={250}
+                  itens={semanas.map((s, i) => ({
+                    nome: i ? data(s.de) : 'agora',
+                    v: s.v,
+                    txt: s.v ? (r.veValores ? reaisCurto(s.v).replace('R$ ', '') : n0(s.v)) : '',
+                    cor: 'var(--canola)',
+                    dica: `De ${data(s.de)} a ${data(s.ate)}\n${plural(s.n, 'operação', 'operações')}${r.veValores ? `, ${reais(s.v)}` : `, ${n0(s.v)} ha`}`,
+                  }))}
+                />
+              </div>
+            </Secao>
+          </div>
+        )}
+
         <Secao
-          titulo="Produtos"
+          titulo={grupo || 'Produtos'}
+          sub="A marca na barra mostra quanto as operações planejadas vão usar."
           acao={
             <div className="linha quebra">
               {r.produtos.length > 0 && (
@@ -156,6 +260,10 @@ export default function Estoque() {
                   <button className="bt claro" onClick={() => setAbrir({ que: 'produto' })}>
                     <Plus size={16} />
                     Cadastrar produto
+                  </button>
+                  <button className="bt claro" onClick={() => setAbrir({ que: 'nota' })}>
+                    <FileUp size={16} />
+                    Ler nota (XML)
                   </button>
                   {r.produtos.length > 0 && (
                     <button className="bt" onClick={() => setAbrir({ que: 'entrada' })}>
@@ -174,7 +282,7 @@ export default function Estoque() {
                 <input className="filtro" type="search" placeholder="Buscar produto" aria-label="Buscar produto" value={busca} onChange={(e) => setBusca(e.target.value)} />
                 <select className="filtro" aria-label="Categoria" value={categoria} onChange={(e) => setCategoria(e.target.value)}>
                   <option value="">Todas as categorias</option>
-                  {CATEGORIAS.filter((c) => r.produtos.some((p) => p.categoria === c)).map((c) => (
+                  {CATEGORIAS.filter((c) => (!doGrupo || doGrupo.includes(c)) && r.produtos.some((p) => p.categoria === c)).map((c) => (
                     <option key={c}>{c}</option>
                   ))}
                 </select>
@@ -187,6 +295,7 @@ export default function Estoque() {
                         <th>Produto</th>
                         <th>Categoria</th>
                         <th className="n">Em estoque</th>
+                        <th className="so-largo">Nível</th>
                         <th className="n">Já planejado</th>
                         <th>Próximo vencimento</th>
                         <th className="n">Carência</th>
@@ -207,6 +316,9 @@ export default function Estoque() {
                             <td data-r="Categoria">{p.categoria}</td>
                             <td data-r="Em estoque" className={`n ${p.saldo < 0 ? 'neg' : ''}`}>
                               {qtd(p.saldo, p.unidade)}
+                            </td>
+                            <td className="so-largo">
+                              <Nivel p={p} usa={usa} />
                             </td>
                             <td data-r="Já planejado" className="n">
                               {usa ? <span className={usa > p.saldo ? 'neg' : ''}>{qtd(usa, p.unidade)}</span> : ''}
@@ -246,8 +358,55 @@ export default function Estoque() {
       {abrir?.que === 'editar' && <FormProduto p={abrir.p} fechar={() => setAbrir(null)} />}
       {abrir?.que === 'entrada' && <FormEntrada p={abrir.p} fechar={() => setAbrir(null)} />}
       {abrir?.que === 'ajuste' && <FormAjuste p={abrir.p} lote={abrir.lote} fechar={() => setAbrir(null)} />}
+      {abrir?.que === 'nota' && (
+        <Suspense fallback={null}>
+          <LerNota fechar={() => setAbrir(null)} />
+        </Suspense>
+      )}
       {abrir?.que === 'ver' && <VerProduto p={ix.produto.get(abrir.p!.id) ?? abrir.p!} abrir={setAbrir} />}
     </>
+  )
+}
+
+/** Grupo de insumos com foto. O anel mostra quanto do uso planejado o estoque já garante. */
+function CartaoGrupo({ g, comprar, vencendo, ativo, apagado, tocar }: { g: (typeof GRUPOS)[number]; comprar: number; vencendo: number; ativo: boolean; apagado: boolean; tocar(): void }) {
+  const { r } = useDados(), ix = useIndice(), ps = r.produtos.filter((p) => g.cats.includes(p.categoria)), ids = new Set(ps.map((p) => p.id))
+  const valor = r.lotes.filter((l) => ids.has(l.produtoId)).reduce((s, l) => s + l.saldo * (l.custoUnit ?? 0), 0)
+  const usos = ix.necessidade.filter((n) => ids.has(n.produtoId) && n.necessario > 0)
+  // Sem acesso aos preços, cada produto pesa igual.
+  const peso = (n: (typeof usos)[number]) => (r.veValores ? n.necessario * (ix.produto.get(n.produtoId)?.custoMedio ?? 1) : 1), total = usos.reduce((s, n) => s + peso(n), 0)
+  const p = total ? usos.reduce((s, n) => s + peso(n) * Math.max(0, Math.min(1, n.saldo / n.necessario)), 0) / total : 1
+  return (
+    <button className="cultura escuro" aria-pressed={ativo} data-apagado={apagado || undefined} onClick={tocar} aria-label={ativo ? 'Mostrar todos os produtos' : `Ver só ${g.nome.toLowerCase()}`}>
+      <FotoCartao nome={g.foto} sizes="(max-width: 700px) 82vw, 440px" />
+      <span className="cultura-topo">
+        <b>{g.nome}</b>
+        {usos.length > 0 && <Anel p={p} cor={p > 0.995 ? 'var(--folha)' : p > 0.6 ? 'var(--canola)' : 'var(--terra)'} tam={62} traco={6} />}
+      </span>
+      <span className="cultura-pe">
+        <span className="numero-grande">
+          {r.veValores ? reaisCurto(valor).replace('R$ ', '') : n0(ps.filter((x) => x.saldo > 0).length)}
+          <small>{r.veValores ? 'reais em estoque' : 'produtos com saldo'}</small>
+        </span>
+        <span className="linha quebra">
+          <Medida>{plural(ps.length, 'produto', 'produtos')}</Medida>
+          {comprar > 0 ? <Medida cor="#ff8d68">{`comprar ${comprar}`}</Medida> : usos.length > 0 ? <Medida cor="#7ddb7a">uso garantido</Medida> : <Medida>sem uso planejado</Medida>}
+          {vencendo > 0 && <Medida cor="#f2cf3a">{`${plural(vencendo, 'lote vence', 'lotes vencem')} em 60 dias`}</Medida>}
+        </span>
+      </span>
+    </button>
+  )
+}
+
+/** Barra do saldo, com a marca do que as operações planejadas vão usar. */
+function Nivel({ p, usa }: { p: Produto; usa: number }) {
+  const dica = useDica(), teto = Math.max(p.saldo, usa, p.estoqueMinimo) * 1.04
+  if (!(teto > 0)) return null
+  return (
+    <span className="nivel" {...dica(`${p.nome}\nEm estoque: ${qtd(p.saldo, p.unidade)}\nJá planejado: ${qtd(usa, p.unidade)}\nMínimo: ${qtd(p.estoqueMinimo, p.unidade)}`)}>
+      <i className={p.saldo < usa ? 'ruim' : p.saldo - usa < p.estoqueMinimo ? 'atencao' : 'bom'} style={{ width: `${(Math.max(0, p.saldo) / teto) * 100}%` }} />
+      {usa > 0 && <u style={{ left: `${(usa / teto) * 100}%` }} />}
+    </span>
   )
 }
 
@@ -259,6 +418,7 @@ function Movimentos({ l, semProduto }: { l: ReturnType<typeof useDados>['r']['mo
         const p = ix.produto.get(m.produtoId)
         return (
           <li key={m.id}>
+            {!semProduto && <span className="bolinha">{m.motivo === 'ajuste' ? <Scale size={17} /> : m.quantidade > 0 ? <ArrowDownLeft size={18} /> : <ArrowUpRight size={18} />}</span>}
             <div className="cresce">
               <b>{semProduto ? MOTIVOS[m.motivo] : p?.nome}</b>
               <div className="fraco">{[!semProduto && MOTIVOS[m.motivo], m.talhao && `talhão ${m.talhao}`, m.obs, m.usuario].filter(Boolean).join(', ')}</div>

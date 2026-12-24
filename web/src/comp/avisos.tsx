@@ -1,10 +1,13 @@
 // O que precisa de atenção hoje, cada aviso levando ao lugar onde se resolve.
-import { Bug, Check, ChevronRight, ClipboardCheck, type LucideIcon, PackageX, Satellite, Wallet, Wrench } from 'lucide-react'
+import { Bug, Check, ChevronRight, ClipboardCheck, Droplets, FileClock, type LucideIcon, PackageX, Satellite, Wallet, Wrench } from 'lucide-react'
 import { Link } from 'react-router'
+import { LIMITE_AGUA } from '../../../shared/agua.ts'
 import { diasEntre, revisao, somarDias } from '../../../shared/regras.ts'
 import { useDados, useIndice } from '../dados.tsx'
-import { plural, quando, reaisCurto } from '../formato.ts'
+import { n0, plural, quando, reaisCurto } from '../formato.ts'
+import { useAgua } from './agua.tsx'
 import { nomeOcorrencia } from './ocorrencia.tsx'
+import { Cartao } from './vidro.tsx'
 import { ndviTxt } from './vigor.ts'
 
 interface Aviso {
@@ -12,14 +15,16 @@ interface Aviso {
   texto: string
   para: string
 }
-function useAvisos(): Aviso[] {
-  const { r, pode } = useDados(), ix = useIndice(), l: Aviso[] = [], limite = somarDias(ix.hoje, 14)
+export function useAvisos(): Aviso[] {
+  const { r, pode } = useDados(), ix = useIndice(), agua = useAgua(), l: Aviso[] = [], limite = somarDias(ix.hoje, 14)
   const cabe = (Icone: LucideIcon, itens: { texto: string; para: string }[], juntos: (n: number) => { texto: string; para: string }) =>
     (itens.length > 2 ? [juntos(itens.length)] : itens).forEach((x) => l.push({ Icone, ...x }))
 
   const graves = r.ocorrencias.filter((o) => o.situacao === 'aberta' && o.severidade > 1)
   cabe(Bug, graves.map((o) => ({ texto: `${nomeOcorrencia(o)} ${o.severidade === 3 ? 'grave' : 'moderada'} em ${ix.area.get(o.areaId)?.nome}, vista ${quando(o.em)}`, para: `/?t=${o.areaId}` })), (n) => ({ texto: `${n} ocorrências moderadas ou graves abertas`, para: '/operacoes?ver=ocorrencias' }))
   cabe(Satellite, ix.vigorBaixo.map((v) => ({ texto: `${ix.area.get(v.areaId)?.nome} está com vigor ${ndviTxt(v.media)}, abaixo dos ${ndviTxt(v.esperado)} de talhões parecidos`, para: `/?t=${v.areaId}&ver=vigor` })), (n) => ({ texto: `${n} talhões com vigor abaixo dos parecidos`, para: '/?ver=vigor' }))
+  const seca = agua.filter((x) => x.a.hoje < LIMITE_AGUA)
+  cabe(Droplets, seca.map(({ t, a }) => ({ texto: `${t.nome} tem ${n0(a.hoje * 100)}% da reserva de água no solo`, para: `/talhao/${t.id}` })), (n) => ({ texto: `${n} talhões com pouca água no solo`, para: '/clima' }))
   if (pode('estoque') || pode('operar')) {
     const falta = ix.necessidade.filter((x) => x.faltaEm && x.faltaEm <= limite)
     cabe(PackageX, falta.map((x) => ({ texto: `${ix.produto.get(x.produtoId)?.nome} não chega para ${x.faltaEm! < ix.hoje ? 'as operações atrasadas' : quando(x.faltaEm!)}`, para: '/estoque' })), (n) => ({ texto: `${n} insumos acabam nas próximas duas semanas`, para: '/estoque' }))
@@ -34,35 +39,29 @@ function useAvisos(): Aviso[] {
     const contas = r.lancamentos.filter((x) => x.tipo === 'pagar' && !x.pagoEm && x.vencimento < ix.hoje)
     if (contas.length) l.push({ Icone: Wallet, texto: `${plural(contas.length, 'conta vencida', 'contas vencidas')}, ${reaisCurto(contas.reduce((s, x) => s + x.valor, 0))}`, para: '/resultado#contas' })
   }
+  const papeis = r.documentos.filter((d) => d.validade && diasEntre(ix.hoje, d.validade) <= 45)
+  cabe(FileClock, papeis.map((d) => ({ texto: `${d.nome} ${d.validade! < ix.hoje ? 'venceu' : 'vence'} ${quando(d.validade!)}`, para: `/documentos?d=${d.id}` })), (n) => ({ texto: `${n} documentos vencidos ou perto de vencer`, para: '/documentos' }))
   const validar = r.operacoes.filter((o) => o.situacao === 'concluida').length
   if (pode('operar') && validar) l.push({ Icone: ClipboardCheck, texto: `${plural(validar, 'operação concluída', 'operações concluídas')} para validar`, para: '/operacoes?ver=validar' })
   return l
 }
 
-export function Avisos() {
-  const l = useAvisos()
-  if (!l.length) return null
-  return (
-    <>
-      <hr />
-      <h3>Precisa de atenção</h3>
-      <ul className="avisos">
-        {l.map(({ Icone, texto, para }) => (
-          <li key={texto}>
-            <Link to={para}>
-              <Icone size={18} strokeWidth={1.7} />
-              <span>{texto}</span>
-              <ChevronRight size={16} />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </>
-  )
-}
+export const ListaAvisos = ({ l }: { l: Aviso[] }) => (
+  <ul className="avisos">
+    {l.map(({ Icone, texto, para }) => (
+      <li key={texto}>
+        <Link to={para}>
+          <Icone size={18} strokeWidth={1.7} />
+          <span>{texto}</span>
+          <ChevronRight size={16} />
+        </Link>
+      </li>
+    ))}
+  </ul>
+)
 
 /** Guia de uma conta nova até a primeira operação. Some quando tudo foi feito. */
-export function PrimeirosPassos({ desenhar }: { desenhar(): void }) {
+export function PrimeirosPassos({ desenhar, cartao }: { desenhar(): void; /** Em um cartão próprio, com título. */ cartao?: boolean }) {
   const { r, pode } = useDados(), ix = useIndice()
   const passos = [
     { feito: ix.talhoes.length > 0, texto: 'Desenhe os talhões no mapa', fazer: desenhar },
@@ -73,9 +72,7 @@ export function PrimeirosPassos({ desenhar }: { desenhar(): void }) {
   ]
   if (!pode('planejar') || !pode('estoque') || passos.every((p) => p.feito)) return null
   const vez = passos.findIndex((p) => !p.feito)
-  return (
-    <>
-      <h3>Primeiros passos</h3>
+  const lista = (
       <ol className="passos">
         {passos.map((p, i) => (
           <li key={p.texto} data-feito={p.feito || undefined} aria-current={i === vez ? 'step' : undefined}>
@@ -93,7 +90,12 @@ export function PrimeirosPassos({ desenhar }: { desenhar(): void }) {
           </li>
         ))}
       </ol>
-      <hr />
-    </>
+  )
+  return cartao ? (
+    <Cartao titulo="Primeiros passos" brilho="dourado">
+      {lista}
+    </Cartao>
+  ) : (
+    lista
   )
 }

@@ -1,4 +1,4 @@
-import { Camera, Crosshair, Plus, Trash2 } from 'lucide-react'
+import { Camera, Crosshair, FileUp, Plus, Trash2 } from 'lucide-react'
 import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { NomeAcao } from '../../../server/acoes.ts'
 import { corArea, useChave, useDados, useIndice } from '../dados.tsx'
@@ -7,7 +7,7 @@ import { BotaoSeguro, Gaveta, Silhueta } from './base.tsx'
 
 type V = Record<string, any>
 export interface Campo {
-  k: string; rotulo: string; tipo?: 'texto' | 'numero' | 'data' | 'escolha' | 'longo' | 'sim' | 'senha' | 'email' | 'talhoes' | 'insumos' | 'foto' | 'local' | 'cor'
+  k: string; rotulo: string; tipo?: 'texto' | 'numero' | 'data' | 'escolha' | 'longo' | 'sim' | 'senha' | 'email' | 'talhoes' | 'insumos' | 'foto' | 'arquivo' | 'local' | 'cor'
   opcoes?: [string, string][]; sufixo?: string; dica?: ReactNode; meia?: boolean; opcional?: boolean; quando?(v: V): boolean; multiplos?: boolean
 }
 interface Props { acao: NomeAcao; titulo: string; sub?: ReactNode; botao: string; campos: Campo[]; inicial?: V; feito?: string | ((r: any, v: V) => string); fechar(): void; montar?(v: V): V; previa?(v: V): ReactNode; apos?(r: any): void
@@ -71,6 +71,7 @@ function CampoForm({ c, v, mudar, todos }: { c: Campo; v: any; mudar(x: any): vo
       <button type="button" className="bt claro p" style={{ justifySelf: 'start' }} onClick={() => mudar([...v, { produtoId: '', doseHa: '' }])}><Plus size={16} />Adicionar insumo</button></fieldset>
   }
   if (c.tipo === 'foto') return <CampoFoto c={c} v={v} mudar={mudar} />
+  if (c.tipo === 'arquivo') return <CampoArquivo c={c} v={v} mudar={mudar} />
   if (c.tipo === 'local') return <CampoLocal c={c} v={v} mudar={mudar} />
   if (c.tipo === 'sim') return <div className={cls}><label className="linha" style={{ fontWeight: 400, alignItems: 'flex-start' }}><input type="checkbox" checked={!!v} onChange={e => mudar(e.target.checked)} style={{ width: 20, height: 20, accentColor: 'var(--folha)' }} /><span>{c.rotulo}{c.dica && <small style={{ display: 'block' }}>{c.dica}</small>}</span></label></div>
   if (c.tipo === 'escolha') return <div className={cls}>{rot}<select {...base}><option value="">{c.opcional ? 'Nenhum' : 'Escolha'}</option>{c.opcoes!.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>{dica}</div>
@@ -89,6 +90,20 @@ function CampoFoto({ c, v, mudar }: { c: Campo; v: any; mudar(x: any): void }) {
   return <div className="campo"><label htmlFor={id}>{c.rotulo}<small style={{ fontWeight: 400 }}> (opcional)</small></label>
     {v && <img src={v} alt="Foto escolhida" style={{ width: '100%', maxHeight: 240, objectFit: 'cover', borderRadius: 14 }} />}
     <label className="bt claro" style={{ justifySelf: 'start', cursor: 'pointer' }}><Camera size={18} />{v ? 'Trocar foto' : 'Tirar ou escolher foto'}<input id={id} className="so-leitor" type="file" accept="image/*" capture="environment" onChange={async e => { const f = e.target.files?.[0]; if (!f) return; try { const r = await reduzirFoto(f); mudar(r.url); setM(r.menor < 1000 ? 'Esta foto tem resolução baixa. Se puder, tire outra mais de perto.' : '') } catch { setM('Não foi possível abrir esta imagem.') } }} /></label>{m && <small className="neg">{m}</small>}</div>
+}
+const lerArquivo = (f: File) => new Promise<string>((ok, falha) => { const l = new FileReader(); l.onload = () => ok(l.result as string); l.onerror = () => falha(l.error); l.readAsDataURL(f) })
+/** PDF ou foto do papel. A foto do celular é reduzida para 2560 px, que continua legível. */
+function CampoArquivo({ c, v, mudar }: { c: Campo; v: { nome: string; dados: string } | null; mudar(x: any): void }) {
+  const id = useId(), [m, setM] = useState('')
+  const pegar = async (f?: File) => {
+    if (!f) return
+    setM('')
+    if (f.size > 10 * 1024 * 1024 && !f.type.startsWith('image/')) return setM('O arquivo passa de 10 MB. Salve o PDF em tamanho menor.')
+    try { mudar(f.type.startsWith('image/') ? { nome: f.name.replace(/\.\w+$/, '') + '.jpg', dados: (await reduzirFoto(f)).url } : { nome: f.name, dados: await lerArquivo(f) }) } catch { setM('Não foi possível abrir este arquivo.') }
+  }
+  return <div className="campo"><label htmlFor={id}>{c.rotulo}{c.opcional && <small style={{ fontWeight: 400 }}> (opcional)</small>}</label>
+    {v?.dados.startsWith('data:image/') && <img src={v.dados} alt="" style={{ width: '100%', maxHeight: 220, objectFit: 'cover', borderRadius: 14 }} />}
+    <label className="bt claro" style={{ justifySelf: 'start', cursor: 'pointer', maxWidth: '100%' }}><FileUp size={18} /><span className="corta">{v?.nome ?? 'Escolher PDF ou foto'}</span><input id={id} className="so-leitor" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={e => void pegar(e.target.files?.[0])} /></label>{m && <small className="neg" role="alert">{m}</small>}</div>
 }
 function CampoLocal({ c, v, mudar }: { c: Campo; v: any; mudar(x: any): void }) {
   const [m, setM] = useState('')

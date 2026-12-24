@@ -1,0 +1,673 @@
+/* O que só uma ou duas telas usam. */
+
+/* Safra: linha do tempo por talhão */
+.ritmo {
+  position: relative;
+  min-width: 860px;
+  padding: 4px 22px 36px;
+}
+.ritmo-linha {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  align-items: center;
+  min-height: 52px;
+}
+.ritmo-linha + .ritmo-linha {
+  border-top: 1px solid var(--risco);
+}
+.ritmo-topo {
+  min-height: 38px;
+}
+.ritmo-nome {
+  font-size: 14.5px;
+  line-height: 1.25;
+}
+.ritmo-nome small {
+  display: block;
+  color: var(--tinta-2);
+  font-size: 13px;
+}
+.ritmo-pista {
+  position: relative;
+  height: 36px;
+}
+.ritmo-pista > a {
+  position: absolute;
+  top: 0;
+  height: 36px;
+  border-radius: 11px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 500;
+  overflow: hidden;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28);
+}
+.ritmo-pista > a.plano {
+  background: repeating-linear-gradient(135deg, var(--c) 0 6px, color-mix(in srgb, var(--c) 80%, #fff) 6px 12px) !important;
+}
+.ritmo-pista > a.perdido {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+.ritmo-meses {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  font-size: 13px;
+  color: var(--tinta-2);
+  height: 38px;
+  align-items: center;
+}
+.ritmo-agora {
+  position: absolute;
+  inset: 42px 22px 34px 212px;
+  pointer-events: none;
+}
+.ritmo-agora i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--canola);
+  font-style: normal;
+}
+[data-tema='claro'] .ritmo-agora i {
+  background: var(--tinta);
+}
+.ritmo-agora span {
+  position: absolute;
+  bottom: -24px;
+  left: 50%;
+  translate: -50%;
+  font-size: 12.5px;
+  font-weight: 500;
+  background: var(--canola);
+  color: #12281b;
+  padding: 1px 9px;
+  border-radius: 999px;
+}
+
+/* Colheita: silos, espaço, umidade, contratos e balança */
+.silos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 8px 20px;
+  padding: 18px 22px 22px;
+}
+.silo {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(130px, 176px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+.silo-desenho {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 18px 20px rgb(2 10 5 / 0.35));
+}
+.silo b {
+  font-size: 17px;
+  font-weight: 450;
+}
+.silo p {
+  color: var(--tinta-2);
+}
+.silo .numero-grande {
+  color: var(--tinta);
+  margin-top: 6px;
+}
+.silo .legenda {
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px solid var(--risco);
+}
+.proxima {
+  min-height: 236px;
+  padding: 18px 20px 20px;
+  display: flex !important;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.proxima b {
+  display: block;
+  margin-bottom: 11px;
+  font-size: 31px;
+  font-weight: 300;
+  letter-spacing: -0.035em;
+}
+.proxima .entre {
+  align-items: flex-start;
+  font-size: 15px;
+}
+.espaco {
+  display: grid;
+  gap: 15px;
+}
+.espaco-barra {
+  display: flex;
+  gap: 2px;
+  height: 26px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--cartao-2);
+}
+.espaco-barra i {
+  flex-basis: 0 !important;
+}
+.tem {
+  background: var(--folha);
+}
+.vem {
+  background: repeating-linear-gradient(115deg, var(--canola) 0 3px, color-mix(in srgb, var(--canola) 45%, transparent) 3px 7px);
+}
+.fora {
+  background: var(--terra);
+}
+.espaco .recado {
+  display: flex;
+  gap: 9px;
+}
+.espaco .recado svg {
+  flex: none;
+  margin-top: 2px;
+}
+.legenda.deitada {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-top: 14px;
+}
+.umidades li {
+  display: grid;
+  gap: 10px;
+}
+.umidade {
+  position: relative;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--cartao-2);
+}
+.umidade i {
+  position: absolute;
+  inset-block: 0;
+  border-radius: 7px;
+}
+.umidade u {
+  position: absolute;
+  inset-block: -5px;
+  width: 2.5px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: var(--tinta);
+}
+.umidade em {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #0d2416;
+}
+.contratos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.contrato {
+  flex: 1 1 min(100%, 370px);
+  min-height: 268px;
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+}
+.contrato::after {
+  background: linear-gradient(180deg, rgb(7 20 12 / 0.7), rgb(7 20 12 / 0.3) 40%, rgb(7 20 12 / 0.88));
+}
+.contrato .entre {
+  align-items: flex-start;
+}
+.contrato .entre b {
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.contrato .anel {
+  border-radius: 50%;
+  background: rgb(9 26 16 / 0.6);
+}
+.contrato > div:last-child {
+  display: grid;
+  gap: 11px;
+}
+.contrato .linha {
+  gap: 6px;
+}
+.venda-nome {
+  width: 268px;
+  flex: none;
+}
+.venda-barra {
+  position: relative;
+  flex: 1;
+  min-width: 140px;
+  height: 34px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: repeating-linear-gradient(115deg, color-mix(in srgb, currentColor 40%, transparent) 0 3px, color-mix(in srgb, currentColor 17%, transparent) 3px 8px);
+}
+.venda-barra i {
+  display: block;
+  height: 100%;
+  background: currentColor;
+}
+.venda-barra em {
+  position: absolute;
+  inset: 0 auto 0 10px;
+  margin-block: 5px;
+  padding: 0 10px;
+  display: grid;
+  align-items: center;
+  border-radius: 7px;
+  font-size: 13px;
+  font-style: normal;
+  color: #fff;
+  background: rgb(6 20 12 / 0.72);
+}
+.venda-livre {
+  width: 210px;
+  flex: none;
+  text-align: right;
+}
+@media (max-width: 720px) {
+  .silos {
+    grid-template-columns: 1fr;
+    padding: 14px 16px 18px;
+  }
+  .silo {
+    grid-template-columns: 124px minmax(0, 1fr);
+    gap: 14px;
+  }
+  .saldo-venda li {
+    flex-wrap: wrap;
+  }
+  .venda-nome,
+  .venda-livre {
+    width: auto;
+    flex: 1;
+  }
+  .venda-barra {
+    order: 3;
+    flex: 1 0 100%;
+  }
+}
+.balanca small {
+  color: var(--tinta-2);
+}
+.balanca .pares {
+  margin-bottom: 10px;
+}
+
+/* Talhão: correção de solo */
+.calagem {
+  background: var(--cartao-2);
+  border-radius: 14px;
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+.calagem label {
+  font-size: 13.5px;
+  display: grid;
+  gap: 5px;
+  width: 140px;
+}
+.calagem .com-sufixo > input {
+  padding-right: 34px;
+}
+.calagem small {
+  color: var(--tinta-2);
+}
+
+/* Máquinas */
+.revisao {
+  margin-top: 7px;
+  width: 130px;
+  height: 5px;
+}
+
+/* Resultado: simulador */
+.regua {
+  display: grid;
+  gap: 8px;
+}
+.regua > span {
+  display: flex;
+  justify-content: space-between;
+}
+.regua b {
+  font-weight: 500;
+}
+.regua input {
+  width: 100%;
+  height: 28px;
+  accent-color: var(--canola);
+  cursor: pointer;
+}
+[data-tema='claro'] .regua input {
+  accent-color: var(--folha);
+}
+.simulado {
+  font-size: 56px;
+  font-weight: 250;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+.ancora {
+  scroll-margin-top: calc(var(--topo) + 14px);
+}
+
+/* Clima */
+.grade-horas {
+  min-width: 620px;
+}
+.grade-linha {
+  display: grid;
+  grid-template-columns: 62px 1fr 116px;
+  gap: 14px;
+  align-items: center;
+  margin-top: 5px;
+}
+.grade-celulas {
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  gap: 2px;
+}
+.grade-celulas > i {
+  height: 32px;
+  border-radius: 5px;
+}
+.grade-celulas > .passou {
+  opacity: 0.28;
+}
+.grade-celulas > .boa,
+.cond-boa {
+  background: #5fb572;
+}
+.grade-celulas > .atencao,
+.cond-atencao {
+  background: #e3bd36;
+}
+.grade-celulas > .ruim,
+.cond-ruim {
+  background: color-mix(in srgb, #cf6442 55%, var(--caixa));
+}
+.grade-topo {
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+.grade-topo > div {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+}
+
+/* Entrada, boas-vindas e avisos de tela cheia */
+.porta {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1fr;
+  position: relative;
+  isolation: isolate;
+  color: #fff;
+  background: var(--mata);
+}
+.porta > picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.porta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(100deg, rgb(7 20 12 / 0.82), rgb(7 20 12 / 0.22) 62%, rgb(7 20 12 / 0.34));
+}
+.porta-dentro {
+  padding: 30px var(--lado);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  grid-template-rows: auto 1fr;
+  gap: 30px 60px;
+  max-width: 1600px;
+  width: 100%;
+  margin: auto;
+  min-height: 100dvh;
+}
+.porta .marca {
+  grid-column: 1 / -1;
+}
+.porta h1 {
+  font-size: clamp(42px, 6.2vw, 96px);
+  font-weight: 200;
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+  max-width: 11ch;
+}
+.porta-texto {
+  align-self: end;
+  padding-bottom: 5vh;
+}
+.porta-texto p {
+  font-size: 18px;
+  max-width: 44ch;
+  margin-top: 24px;
+  color: rgb(255 255 255 / 0.92);
+  line-height: 1.55;
+}
+.porta form,
+.porta-caixa {
+  align-self: end;
+  padding: 28px;
+  margin-bottom: 5vh;
+}
+.porta-caixa h2 {
+  font-size: 25px;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  margin-bottom: 20px;
+}
+.porta-caixa .bt {
+  width: 100%;
+  min-height: 50px;
+}
+.porta-caixa .bt + .bt {
+  margin-top: 10px;
+}
+.porta-caixa .campos {
+  margin-bottom: 20px;
+}
+.porta-caixa .recado {
+  margin-bottom: 16px;
+}
+.porta-caixa .fraco {
+  font-size: 13.5px;
+  text-align: center;
+}
+.porta-troca {
+  margin: 16px 0 6px;
+  text-align: center;
+}
+.porta-aviso {
+  align-self: center;
+  padding: 100px var(--lado);
+  max-width: 760px;
+}
+.porta .porta-aviso h1 {
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 250;
+  max-width: 16ch;
+}
+.porta-aviso p {
+  margin: 20px 0 26px;
+  font-size: 17px;
+  max-width: 50ch;
+}
+.porta-espera {
+  place-items: center;
+}
+
+/* Caderno de campo: sempre em papel branco, pronto para imprimir */
+.caderno {
+  padding: 24px var(--lado) 60px;
+}
+.caderno-barra {
+  max-width: 1120px;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.caderno-folha {
+  --tinta: #15231a;
+  --tinta-2: #4b5c51;
+  --risco: #d9e1d8;
+  color-scheme: light;
+  color: var(--tinta);
+  max-width: 1120px;
+  margin: 18px auto;
+  background: #fff;
+  border-radius: var(--raio);
+  padding: 44px;
+  overflow-x: auto;
+}
+.caderno-folha > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.caderno-folha h1 {
+  font-size: 42px;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+}
+.caderno-folha h2 {
+  font-size: 21px;
+  margin: 32px 0 8px;
+}
+.caderno-folha dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px 28px;
+  margin-top: 26px;
+}
+.caderno-folha dt {
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+.caderno-folha dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.caderno-folha th,
+.caderno-folha td {
+  font-size: 13.5px;
+  padding: 9px 12px 9px 0;
+  vertical-align: top;
+}
+.caderno-folha th:first-child,
+.caderno-folha td:first-child {
+  padding-left: 0;
+}
+.caderno-folha .continua td {
+  border-top: 0;
+  padding-left: 0;
+}
+.caderno-folha footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 48px;
+  margin-top: 84px;
+  font-size: 13.5px;
+}
+.caderno-folha footer div {
+  border-top: 1px solid var(--tinta);
+  padding-top: 8px;
+}
+.caderno-folha footer p {
+  grid-column: 1 / -1;
+  color: var(--tinta-2);
+}
+
+@media (max-width: 700px) {
+  .ritmo {
+    padding: 4px 16px 36px;
+  }
+  .ritmo-agora {
+    inset: 42px 16px 34px 206px;
+  }
+  .caderno-folha {
+    padding: 22px;
+  }
+  .caderno-folha dl {
+    grid-template-columns: 1fr 1fr;
+  }
+  .porta-dentro {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    gap: 26px;
+  }
+  .porta-texto {
+    padding: 12vh 0 0;
+  }
+  .porta-texto p {
+    font-size: 16px;
+    margin-top: 14px;
+  }
+}
+@page {
+  margin: 12mm;
+}
+@media print {
+  html,
+  body {
+    background: #fff;
+    padding: 0;
+  }
+  .caderno {
+    padding: 0;
+  }
+  .caderno-folha {
+    margin: 0;
+    padding: 0;
+    max-width: none;
+    border-radius: 0;
+    overflow: visible;
+  }
+  .caderno-folha th,
+  .caderno-folha td {
+    font-size: 11px;
+  }
+  .caderno-folha tr {
+    break-inside: avoid;
+  }
+  .caderno-barra,
+  .topo,
+  .abas,
+  .bt,
+  .cenario {
+    display: none !important;
+  }
+}

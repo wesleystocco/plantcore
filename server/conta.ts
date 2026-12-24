@@ -5,7 +5,7 @@ import type { Banco, Db, Linha } from './db/banco.ts'
 const TABELAS = [
   'usuarios', 'fazendas', 'areas', 'areas_historico', 'analises_solo', 'chuvas', 'ndvi', 'culturas', 'safras', 'cultivos',
   'produtos', 'lotes', 'maquinas', 'manutencoes', 'abastecimentos', 'operacoes', 'operacao_insumos', 'movimentos',
-  'fotos', 'ocorrencias', 'silos', 'contratos', 'cargas', 'lancamentos', 'entregas', 'auditoria', 'envios',
+  'fotos', 'ocorrencias', 'silos', 'contratos', 'cargas', 'lancamentos', 'entregas', 'notas', 'arquivos', 'documentos', 'auditoria', 'envios',
 ]
 const FORA = new Set(['envios'])
 
@@ -14,8 +14,8 @@ export async function exportarConta(b: Banco, orgId: string) {
   const dados: Record<string, Linha[]> = {}
   for (const t of TABELAS) {
     if (FORA.has(t)) continue
-    const linhas = await b.q(t === 'fotos' ? "select id,tipo,encode(dados,'base64') dados from fotos where org_id=$1" : `select * from ${t} where org_id=$1`, [orgId])
-    dados[t] = linhas.map(({ org_id: _, senha_hash: __, ...l }) => l)
+    const linhas = await b.q(`select *${t === 'fotos' || t === 'arquivos' ? ", encode(dados,'base64') conteudo" : ''} from ${t} where org_id=$1`, [orgId])
+    dados[t] = linhas.map(({ org_id: _, senha_hash: __, ...l }) => ('conteudo' in l ? { ...l, dados: l.conteudo, conteudo: undefined } : l))
   }
   return { exportadoEm: new Date().toISOString(), empresa: org, ...dados }
 }

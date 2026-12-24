@@ -26,7 +26,7 @@ function useExecutar(o: Operacao) {
   return pode('executar') && (r.usuario.papel !== 'operador' || !o.operadorId || o.operadorId === r.usuario.id)
 }
 
-function Acoes({ o }: { o: Operacao }) {
+export function AcoesOperacao({ o }: { o: Operacao }) {
   const ix = useIndice(), { pode } = useDados(), { agir, ocupado } = useAgir(), executa = useExecutar(o), [concluir, setConcluir] = useState(false)
   const resumo = `${o.titulo}, ${ix.area.get(o.areaId)?.nome}`
   return (
@@ -102,13 +102,13 @@ export function LinhaOperacao({ o, semTalhao }: { o: Operacao; semTalhao?: boole
         )}
       </div>
       {o.pendente && <WifiOff size={17} aria-label="Aguardando internet para enviar" />}
-      <Acoes o={o} />
+      <AcoesOperacao o={o} />
       {ver && <VerOperacao o={o} fechar={() => setVer(false)} />}
     </li>
   )
 }
 
-function VerOperacao({ o, fechar }: { o: Operacao; fechar(): void }) {
+export function VerOperacao({ o, fechar }: { o: Operacao; fechar(): void }) {
   const ix = useIndice(), { r, pode } = useDados(), { agir } = useAgir(), [editar, setEditar] = useState(false)
   if (editar) return <EditarOperacao o={o} fechar={fechar} />
   const a = ix.area.get(o.areaId), feita = foiFeita(o)
@@ -205,7 +205,7 @@ function VerOperacao({ o, fechar }: { o: Operacao; fechar(): void }) {
             Editar operação
           </button>
         ) : (
-          <Acoes o={o} />
+          <AcoesOperacao o={o} />
         )}
         <button className="bt claro" onClick={fechar}>
           Fechar

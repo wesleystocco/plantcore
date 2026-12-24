@@ -112,7 +112,7 @@ export function vigorAbaixo(leituras: LeituraVigor[], diferenca = 0.1): (Leitura
 }
 
 // ───────────── Clima ─────────────
-export interface HoraClima { hora: string; temp: number; umidade: number; vento: number; chuva: number; probChuva: number }
+export interface HoraClima { hora: string; temp: number; umidade: number; vento: number; chuva: number; probChuva: number; /** De onde o vento vem, em graus. */ rumo?: number; /** Código do tempo da OMM. */ codigo?: number }
 export type Condicao = 'boa' | 'atencao' | 'ruim'
 /** Condição para pulverizar: vento 3–10 km/h, até 30 °C, umidade acima de 55 % e sem chuva. */
 export function condicaoPulverizar(h: HoraClima): { condicao: Condicao; motivo: string } {
@@ -145,14 +145,14 @@ export const diasEntre = (a: string, b: string) => Math.round((Date.parse(b) - D
 // ───────────── Permissões ─────────────
 export const PAPEIS = ['proprietario', 'gerente', 'agronomo', 'almoxarife', 'operador', 'financeiro'] as const
 export type Papel = (typeof PAPEIS)[number]
-export type Acao = 'areas' | 'planejar' | 'operar' | 'executar' | 'monitorar' | 'estoque' | 'maquinas' | 'colheita' | 'financeiro' | 'equipe'
+export type Acao = 'areas' | 'planejar' | 'operar' | 'executar' | 'monitorar' | 'estoque' | 'maquinas' | 'colheita' | 'financeiro' | 'documentos' | 'equipe'
 const REGRAS: Record<Papel, readonly Acao[]> = {
-  proprietario: ['areas', 'planejar', 'operar', 'executar', 'monitorar', 'estoque', 'maquinas', 'colheita', 'financeiro', 'equipe'],
-  gerente: ['areas', 'planejar', 'operar', 'executar', 'monitorar', 'estoque', 'maquinas', 'colheita', 'financeiro'],
-  agronomo: ['areas', 'planejar', 'operar', 'monitorar'],
+  proprietario: ['areas', 'planejar', 'operar', 'executar', 'monitorar', 'estoque', 'maquinas', 'colheita', 'financeiro', 'documentos', 'equipe'],
+  gerente: ['areas', 'planejar', 'operar', 'executar', 'monitorar', 'estoque', 'maquinas', 'colheita', 'financeiro', 'documentos'],
+  agronomo: ['areas', 'planejar', 'operar', 'monitorar', 'documentos'],
   almoxarife: ['estoque', 'monitorar'],
   operador: ['executar', 'monitorar'],
-  financeiro: ['financeiro'],
+  financeiro: ['financeiro', 'documentos'],
 }
 export const pode = (papel: Papel, acao: Acao) => REGRAS[papel].includes(acao)
 export const veValores = (papel: Papel) => pode(papel, 'financeiro')

@@ -1,17 +1,20 @@
 import turfIntersect from '@turf/intersect'
-import { ArrowUpRight, Bug, Download, FileUp, PencilLine, RefreshCw, Undo2, X } from 'lucide-react'
+import { AlertTriangle, Box, Bug, ChevronRight, ClipboardList, Crosshair, Download, FileUp, Grid3x3, LocateFixed, Minus, PencilLine, Plus, RefreshCw, Settings2, Spline, Sprout, Undo2, Warehouse, Wind, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { POSSES, TIPOS_AREA } from '../../../shared/esquemas.ts'
-import { areaHa, somarDias } from '../../../shared/regras.ts'
-import { Avisos, PrimeirosPassos } from '../comp/avisos.tsx'
+import { areaHa, condicaoPulverizar, diasEntre, somarDias } from '../../../shared/regras.ts'
+import { ListaAvisos, PrimeirosPassos, useAvisos } from '../comp/avisos.tsx'
 import { Foto, Gaveta, Opcoes, Pilha, Silhueta } from '../comp/base.tsx'
 import { CAMPOS_AREA, FormArea, FormFazenda } from '../comp/cadastro.tsx'
-import { Dias, Horas, melhorJanela, proximas, useClima } from '../comp/clima.tsx'
+import { IconeTempo, melhorJanela, proximas, useClima } from '../comp/clima.tsx'
 import { Formulario } from '../comp/formulario.tsx'
 import { exportarMapa, lerArquivo } from '../comp/importar.ts'
-import Mapa, { type Desenho, type Rotulo } from '../comp/Mapa.tsx'
-import { NovaOcorrencia, VerOcorrencia } from '../comp/ocorrencia.tsx'
+import Mapa, { type Controle, type Desenho, type Rotulo } from '../comp/Mapa.tsx'
+import { nomeOcorrencia, NovaOcorrencia, VerOcorrencia } from '../comp/ocorrencia.tsx'
+import { useSituacao } from '../comp/situacao.ts'
+import type { Silo3D } from '../comp/tres.ts'
+import { BarrasVivas, Cartao, CartaoFoto, Matriz, Medida } from '../comp/vidro.tsx'
 import { corNdvi, ndviTxt, tendencia } from '../comp/vigor.ts'
 import { api, COR_NEUTRA, corArea, useDados, useIndice } from '../dados.tsx'
 import { data, n0, n1, plural, quando, reais } from '../formato.ts'
@@ -20,9 +23,9 @@ import type { Area, Ocorrencia } from '../tipos.ts'
 type Camada = 'cultura' | 'vigor' | 'tarefas' | 'margem'
 type Poli = GeoJSON.Polygon | GeoJSON.MultiPolygon
 const COR_USO = { propria: '#8fc46a', arrendada: '#f2cf3a', parceria: '#d98a4e', preservacao: '#3c9a63', agua: '#6db3d9', instalacao: '#c9c2b2' }
-const COR_TAREFA = { atrasada: '#e0603a', agora: '#8fc46a', semana: '#f2cf3a', depois: '#8b9a90' }
+const COR_TAREFA = { atrasada: '#e8653f', agora: '#8fe07a', semana: '#f2cf3a', depois: '#8b9a90' }
 const COR_MARGEM = ['#dcebb0', '#abd37a', '#63b058', '#1f8443']
-const PREJUIZO = '#d9482f'
+const PREJUIZO = '#e8553a'
 
 /** Áreas já cadastradas que o novo contorno invade, com os hectares repetidos. */
 function invade(g: Poli, areas: Area[], exceto?: string) {
@@ -39,13 +42,19 @@ function invade(g: Poli, areas: Area[], exceto?: string) {
 }
 const RecadoInvade = ({ l }: { l: string[] }) => (l.length ? <p className="recado atencao">Este contorno passa por cima de {l.join(', ')}. Confira antes de salvar para não contar a mesma terra duas vezes.</p> : null)
 
+/** O 3D pede placa de vídeo. Aparelho modesto começa no mapa plano, e a escolha da pessoa fica guardada. */
+const comecaEm3d = () => {
+  const g = localStorage.getItem('mapa')
+  return g ? g === '3d' : (navigator.hardwareConcurrency ?? 4) >= 6 && ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) >= 4
+}
+
 export default function Fazenda() {
   const { r, fazenda, pode, enviar, avisar, recarregar } = useDados(), ix = useIndice(), [busca, setBusca] = useSearchParams()
-  const [camada, setCamada] = useState<Camada>((busca.get('ver') as Camada) ?? 'cultura')
+  const [camada, setCamada] = useState<Camada>((busca.get('ver') as Camada) ?? 'cultura'), [tres, setTres] = useState(comecaEm3d)
   const [desenho, setDesenho] = useState<Desenho>(null), [traco, setTraco] = useState<{ g: GeoJSON.Polygon; ha: number } | null>(null), [sobre, setSobre] = useState<string[]>([])
   const [salvando, setSalvando] = useState(false), [salvas, setSalvas] = useState(0), [ocupado, setOcupado] = useState(false)
   const [oc, setOc] = useState<Ocorrencia | null>(null), [gaveta, setGaveta] = useState<'ocorrencia' | 'exportar' | null>(null), [importados, setImportados] = useState<Awaited<ReturnType<typeof lerArquivo>> | null>(null)
-  const arquivo = useRef<HTMLInputElement>(null), desfazer = useRef(() => {})
+  const arquivo = useRef<HTMLInputElement>(null), controle = useRef<Controle>({ aproximar() {}, centralizar() {}, desfazer() {} })
 
   const pedida = busca.get('t'), area = pedida ? ix.area.get(pedida) : undefined, ver = busca.get('ver')
   const selecionar = useCallback((id: string | null) => setBusca(id ? { t: id } : {}, { replace: true }), [setBusca])
@@ -68,20 +77,23 @@ export default function Fazenda() {
     [r.veValores, ix],
   )
   const passo = Math.max(...margens.values(), 1) / COR_MARGEM.length
+  const silos = useMemo(() => r.silos.map((s): Silo3D => {
+    const kg = s.graos.reduce((t, g) => t + Math.max(0, g.kg), 0), maior = [...s.graos].sort((a, b) => b.kg - a.kg)[0]
+    return { id: s.id, cheio: Math.min(1, kg / 1000 / s.capacidadeT), cor: ix.cultura.get(maior?.culturaId ?? '')?.cor ?? COR_NEUTRA }
+  }), [r.silos, ix])
   const rotulos = useMemo(() => {
     const semana = somarDias(ix.hoje, 7), porArea = new Map<string, typeof ix.abertas>()
     for (const o of ix.abertas) porArea.set(o.areaId, [...(porArea.get(o.areaId) ?? []), o])
-    const vigor = new Map(r.ndvi.filter((n) => n.data === diaSat).map((n) => [n.areaId, n.media]))
+    const vigor = new Map(r.ndvi.filter((n) => n.data === diaSat).map((n) => [n.areaId, n.media])), sede = r.areas.find((a) => a.tipo === 'instalacao'), guardado = r.silos.reduce((s, x) => s + x.graos.reduce((t, g) => t + Math.max(0, g.kg), 0), 0) / 1000
     return Object.fromEntries(r.areas.map((a): [string, Rotulo] => {
-      const base = { nome: a.nome, cor: corArea(a, ix) }
-      if (a.tipo !== 'talhao') return [a.id, base]
+      const ops = porArea.get(a.id) ?? [], agora = ops.find((o) => o.situacao === 'em_andamento'), base = { nome: a.nome, cor: corArea(a, ix), agora: !!agora }
+      if (a.tipo !== 'talhao') return [a.id, a.id === sede?.id && guardado >= 1 ? { ...base, cor: COR_USO.instalacao, extra: `${n0(guardado)} t nos silos` } : base]
       if (camada === 'vigor') {
         const v = vigor.get(a.id)
         return [a.id, { ...base, cor: v == null ? COR_NEUTRA : corNdvi(v), extra: v == null ? undefined : ndviTxt(v) }]
       }
       if (camada === 'tarefas') {
-        const ops = porArea.get(a.id) ?? [], agora = ops.find((o) => o.situacao === 'em_andamento'), p = agora ?? ops[0]
-        const estado = !p ? 'depois' : agora ? 'agora' : p.dataPrevista < ix.hoje ? 'atrasada' : p.dataPrevista <= semana ? 'semana' : 'depois'
+        const p = agora ?? ops[0], estado = !p ? 'depois' : agora ? 'agora' : p.dataPrevista < ix.hoje ? 'atrasada' : p.dataPrevista <= semana ? 'semana' : 'depois'
         return [a.id, { ...base, cor: COR_TAREFA[estado], extra: p && (agora ? 'agora' : quando(p.dataPrevista)) }]
       }
       if (camada === 'margem') {
@@ -90,18 +102,15 @@ export default function Fazenda() {
       }
       return [a.id, base]
     }))
-  }, [r.areas, r.ndvi, ix, camada, diaSat, margens, passo])
+  }, [r.areas, r.ndvi, r.silos, ix, camada, diaSat, margens, passo])
   const abertas = useMemo(() => r.ocorrencias.filter((o) => o.situacao === 'aberta'), [r.ocorrencias])
-  const margem = useMemo(() => (innerWidth > 1080 ? { left: 400, right: 430, top: 110, bottom: 90 } : { left: 24, right: 24, top: 84, bottom: 74 }), [])
-  const uso = useMemo(() => {
-    const soma = (f: (a: Area) => boolean) => r.areas.filter(f).reduce((s, a) => s + a.areaHa, 0)
-    return [
-      ...(['propria', 'arrendada', 'parceria'] as const).map((p) => ({ nome: `Lavoura ${POSSES[p].toLowerCase()}`, v: soma((a) => a.tipo === 'talhao' && a.posse === p), cor: COR_USO[p] })),
-      ...(['preservacao', 'agua', 'instalacao'] as const).map((t) => ({ nome: TIPOS_AREA[t], v: soma((a) => a.tipo === t), cor: COR_USO[t] })),
-    ]
-  }, [r.areas])
+  const margem = useMemo(() => (innerWidth > 1080 ? { left: 370, right: 400, top: 105, bottom: 120 } : { left: 30, right: 30, top: 170, bottom: 70 }), [])
 
   if (!r.fazendas.length) return <Boasvindas />
+
+  // O painel da esquerda nunca fica vazio: sem escolha, mostra onde há trabalho agora, o pior alerta ou o maior talhão.
+  const agora = ix.abertas.find((o) => o.situacao === 'em_andamento'), pior = [...abertas].sort((a, b) => b.severidade - a.severidade)[0]
+  const foco = area ?? ix.area.get(agora?.areaId ?? '') ?? ix.area.get(pior?.areaId ?? '') ?? [...ix.talhoes].sort((a, b) => b.areaHa - a.areaHa)[0]
 
   // ── Desenho ──
   const desenhar = () => { selecionar(null); setTraco(null); setSalvas(0); setDesenho({ modo: 'novo' }) }
@@ -151,34 +160,54 @@ export default function Fazenda() {
   const campoFazenda = fazenda ? [] : [{ k: 'fazendaId', rotulo: 'Fazenda', tipo: 'escolha' as const, opcoes: r.fazendas.map((f): [string, string] => [f.id, f.nome]) }]
 
   return (
-    <div className={`tela-mapa ${desenho ? 'desenhando' : ''}`}>
-      <Mapa areas={r.areas} rotulos={rotulos} selecionada={area?.id ?? null} selecionar={selecionar} cena={cena} ocorrencias={abertas} aoOcorrencia={setOc} desenho={desenho} aoDesenhar={aoDesenhar} desfazer={desfazer} margem={margem} />
+    <div className={`tela-mapa escuro ${desenho ? 'desenhando' : ''}`}>
+      <Mapa areas={r.areas} rotulos={rotulos} selecionada={(area ?? foco)?.id ?? null} selecionar={selecionar} cena={cena} ocorrencias={abertas} aoOcorrencia={setOc} desenho={desenho} aoDesenhar={aoDesenhar} controle={controle} margem={margem} tres={tres} silos={silos} />
+      <div className="mapa-sombra" />
 
       {!desenho && (
-        <section className="painel esq vidro escuro" aria-label="Resumo da fazenda">
-          <h1>{nome}</h1>
-          <p className="fraco">{onde}</p>
-          <p className="grande">
-            {n0(ix.haLavoura)}
-            <small>ha de lavoura</small>
-          </p>
-          {!vazia && (
-            <>
-              <div className="uso">
-                <Pilha partes={uso} fmt={(v) => `${n1(v)} ha`} />
+        <>
+          <div className="mapa-titulo">
+            <h1>{nome}</h1>
+            <p>
+              {onde}
+              {!vazia && `, ${n0(ix.haLavoura)} ha de lavoura em ${plural(ix.talhoes.length, 'talhão', 'talhões')}`}
+            </p>
+            {!vazia && <TempoAgora />}
+            {!vazia && (
+              <div className="mapa-ferramentas">
+                {pode('areas') && (
+                  <button className="medida" onClick={desenhar}>
+                    <PencilLine size={16} strokeWidth={1.7} />
+                    Desenhar área
+                  </button>
+                )}
+                {pode('monitorar') && (
+                  <button className="medida" onClick={() => setGaveta('ocorrencia')}>
+                    <Bug size={16} strokeWidth={1.7} />
+                    Ocorrência
+                  </button>
+                )}
+                {pode('areas') && (
+                  <button className="medida so-icone" onClick={() => arquivo.current?.click()} aria-label="Importar mapa" title="Importar mapa: KML, KMZ, GeoJSON ou Shapefile">
+                    <FileUp size={17} strokeWidth={1.7} />
+                  </button>
+                )}
+                <button className="medida so-icone" aria-label="Exportar mapa" title="Exportar mapa" onClick={() => setGaveta('exportar')}>
+                  <Download size={17} strokeWidth={1.7} />
+                </button>
               </div>
-              <hr />
-              {ix.talhoes.length > 12 && <BuscarTalhao selecionar={selecionar} />}
-              <h3>Mostrar no mapa</h3>
-              <Opcoes<Camada> rotulo="Camada do mapa" valor={camada} mudar={setCamada} itens={[['cultura', 'Cultura'], ['vigor', 'Vigor'], ['tarefas', 'Tarefas'], ...(r.veValores ? ([['margem', 'Margem']] as [Camada, string][]) : [])]} />
-              <div className="explica">
-                {camada === 'cultura' && <LegendaCultura />}
+            )}
+          </div>
+
+          {!vazia && (
+            <div className="mapa-base">
+              <LegendaCamada camada={camada} passo={passo} prejuizo={[...margens.values()].some((m) => m < 0)}>
                 {camada === 'vigor' && (
                   <>
                     {diaSat ? (
                       <>
-                        <label className="linha entre">
-                          Passagem do satélite
+                        <label className="linha">
+                          Passagem de
                           <select className="mini" value={diaSat} onChange={(e) => setDia(e.target.value)}>
                             {passagens.map(([d]) => (
                               <option key={d} value={d}>
@@ -187,111 +216,72 @@ export default function Fazenda() {
                             ))}
                           </select>
                         </label>
-                        <div className="degrade" />
-                        <div className="linha entre fraco">
-                          <span>0,20 solo exposto</span>
-                          <span>0,95 muito verde</span>
-                        </div>
-                        <p className="fraco">Índice NDVI do satélite Sentinel-2. Mostra onde olhar primeiro, não a causa do problema.</p>
+                        <span className="escala-vigor">
+                          0,20 <i className="degrade" /> 0,95
+                        </span>
                       </>
                     ) : (
-                      <p className="fraco">Ainda não há medições. Busque as passagens dos últimos quatro meses, sem drone nem sensor.</p>
+                      <span>Sem medições ainda. O satélite não precisa de drone nem sensor.</span>
                     )}
                     <button className="bt vidrado p" onClick={buscarSatelite} disabled={ocupado || !ix.talhoes.length}>
                       <RefreshCw size={15} className={ocupado ? 'girando' : ''} />
-                      {ocupado ? 'Buscando imagens' : 'Buscar imagens novas'}
+                      {ocupado ? 'Buscando' : 'Buscar imagens'}
                     </button>
                   </>
                 )}
-                {camada === 'tarefas' && (
-                  <ul className="legenda simples">
-                    {([['atrasada', 'Atrasada'], ['agora', 'Em andamento'], ['semana', 'Próximos 7 dias'], ['depois', 'Mais adiante ou nada previsto']] as const).map(([k, n]) => (
-                      <li key={k}>
-                        <i className="ponto" style={{ background: COR_TAREFA[k] }} />
-                        <span>{n}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {camada === 'margem' && (
-                  <>
-                    <ul className="legenda simples">
-                      {[...margens.values()].some((m) => m < 0) && (
-                        <li>
-                          <i className="ponto" style={{ background: PREJUIZO }} />
-                          <span>Prejuízo</span>
-                        </li>
-                      )}
-                      {COR_MARGEM.map((c, i) => (
-                        <li key={c}>
-                          <i className="ponto" style={{ background: c }} />
-                          <span>{i === COR_MARGEM.length - 1 ? `Mais de ${reais(passo * i)}/ha` : `Até ${reais(passo * (i + 1))}/ha`}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <p className="fraco">Soma os cultivos da safra. O que ainda está em campo usa a meta e o orçamento.</p>
-                  </>
-                )}
+              </LegendaCamada>
+              <div className="linha">
+                <button className="redondo vidro" aria-pressed={tres} aria-label={tres ? 'Ver o mapa plano' : 'Ver o mapa em 3D'} title={tres ? 'Ver o mapa plano' : 'Ver em 3D, com relevo'} onClick={() => { localStorage.setItem('mapa', tres ? '2d' : '3d'); setTres(!tres) }}>
+                  <Box size={19} strokeWidth={1.6} />
+                </button>
+                <div className="vidro mapa-camadas">
+                  <Opcoes<Camada> rotulo="Camada do mapa" valor={camada} mudar={setCamada} itens={[['cultura', 'Cultura'], ['vigor', 'Vigor'], ['tarefas', 'Tarefas'], ...(r.veValores ? ([['margem', 'Margem']] as [Camada, string][]) : [])]} />
+                </div>
+                <div className="vidro mapa-zoom">
+                  <button aria-label="Afastar" onClick={() => controle.current.aproximar(-1)}>
+                    <Minus size={18} strokeWidth={1.7} />
+                  </button>
+                  <button aria-label="Ver a fazenda inteira" title="Ver a fazenda inteira" onClick={() => controle.current.centralizar()}>
+                    <LocateFixed size={18} strokeWidth={1.7} />
+                  </button>
+                  <button aria-label="Aproximar" onClick={() => controle.current.aproximar(1)}>
+                    <Plus size={18} strokeWidth={1.7} />
+                  </button>
+                </div>
               </div>
-            </>
+            </div>
           )}
-        </section>
-      )}
 
-      {!desenho &&
-        (area ? (
-          <PainelArea key={area.id} a={area} fechar={() => selecionar(null)} ajustar={() => { setTraco(null); setSobre([]); setDesenho({ modo: 'editar', area }) }} ocorrencia={() => setGaveta('ocorrencia')} />
-        ) : vazia ? (
-          <section className="painel dir vidro escuro">
-            <h2>Coloque a fazenda no mapa</h2>
-            <p className="fraco texto-painel">Aproxime até a propriedade e desenhe os talhões, ou importe o arquivo do CAR, do Google Earth ou do seu agrônomo.</p>
-            {pode('areas') && (
-              <div className="linha quebra">
-                <button className="bt canola" onClick={desenhar}>
-                  Desenhar talhão
-                </button>
-                <button className="bt vidrado" onClick={() => arquivo.current?.click()}>
-                  Importar arquivo
-                </button>
-              </div>
+          {foco && (
+            <PainelFoco key={foco.id} a={foco} escolhida={!!area} fechar={() => selecionar(null)} ajustar={() => { setTraco(null); setSobre([]); setDesenho({ modo: 'editar', area: foco }) }} ocorrencia={() => { selecionar(foco.id); setGaveta('ocorrencia') }} />
+          )}
+
+          <aside className="mapa-dir" aria-label="Situação da fazenda">
+            {vazia ? (
+              <Cartao titulo="Coloque a fazenda no mapa" brilho="dourado">
+                <p className="fraco">Aproxime até a propriedade e desenhe os talhões, ou importe o arquivo do CAR, do Google Earth ou do seu agrônomo.</p>
+                {pode('areas') && (
+                  <div className="linha quebra separa separa-baixo">
+                    <button className="bt canola" onClick={desenhar}>
+                      Desenhar talhão
+                    </button>
+                    <button className="bt vidrado" onClick={() => arquivo.current?.click()}>
+                      Importar arquivo
+                    </button>
+                  </div>
+                )}
+                <PrimeirosPassos desenhar={desenhar} />
+              </Cartao>
+            ) : (
+              <Lateral desenhar={desenhar} selecionar={selecionar} escolhida={area?.id} aoOcorrencia={setOc} />
             )}
-            <hr />
-            <PrimeirosPassos desenhar={desenhar} />
-          </section>
-        ) : (
-          <PainelHoje desenhar={desenhar} />
-        ))}
-
-      {!desenho && !vazia && (
-        <div className="ferramentas vidro">
-          {pode('areas') && (
-            <>
-              <button className="bt vidrado" onClick={desenhar} aria-label="Desenhar área">
-                <PencilLine size={17} />
-                <span>Desenhar área</span>
-              </button>
-              <button className="bt vidrado" onClick={() => arquivo.current?.click()} aria-label="Importar mapa">
-                <FileUp size={17} />
-                <span>Importar</span>
-              </button>
-            </>
-          )}
-          {pode('monitorar') && (
-            <button className="bt vidrado" onClick={() => setGaveta('ocorrencia')} aria-label="Registrar ocorrência">
-              <Bug size={17} />
-              <span>Ocorrência</span>
-            </button>
-          )}
-          <button className="bt vidrado" onClick={() => setGaveta('exportar')} aria-label="Exportar mapa">
-            <Download size={17} />
-            <span>Exportar</span>
-          </button>
-        </div>
+          </aside>
+        </>
       )}
       <input ref={arquivo} type="file" hidden accept=".kml,.kmz,.geojson,.json,.zip" onChange={(e) => void importar(e.target.files?.[0])} />
 
       {desenho && (
-        <div className="aviso-mapa vidro escuro" role="status">
+        <div className="aviso-mapa vidro" role="status">
           <div className="cresce">
             <b>{desenho.modo === 'novo' ? 'Toque no mapa em cada canto da área' : `Arraste os pontos para ajustar ${desenho.area.nome}`}</b>
             <div className="fraco">
@@ -299,7 +289,7 @@ export default function Fazenda() {
               {desenho.modo === 'editar' && sobre.length > 0 && `, passa por cima de ${sobre.join(', ')}`}
             </div>
           </div>
-          <button className="bt vidrado p" onClick={() => desfazer.current()} aria-label="Desfazer último ponto">
+          <button className="bt vidrado p" onClick={() => controle.current.desfazer()} aria-label="Desfazer último ponto">
             <Undo2 size={16} />
           </button>
           {desenho.modo === 'editar' && (
@@ -346,208 +336,240 @@ export default function Fazenda() {
   )
 }
 
-function LegendaCultura() {
-  const { r } = useDados(), ix = useIndice()
-  const linhas = r.culturas.map((c) => ({ c, ha: ix.talhoes.filter((t) => ix.atual.get(t.id)?.culturaId === c.id).reduce((s, t) => s + t.areaHa, 0) })).filter((x) => x.ha)
-  const sem = ix.talhoes.filter((t) => !ix.atual.has(t.id)).reduce((s, t) => s + t.areaHa, 0)
+/** O tempo neste momento e se dá para pulverizar, logo abaixo do nome da fazenda. */
+function TempoAgora() {
+  const { data: c } = useClima(), h = c && proximas(c, 48), a = h?.[0]
+  if (!c || !a) return null
+  const p = condicaoPulverizar(a), j = melhorJanela(h)
   return (
-    <ul className="legenda">
-      {linhas.map(({ c, ha }) => (
-        <li key={c.id}>
-          <i className="ponto" style={{ background: c.cor }} />
-          {c.nome}
-          <span>{n1(ha)} ha</span>
-        </li>
-      ))}
-      {sem > 0 && (
-        <li>
-          <i className="ponto" style={{ background: COR_NEUTRA }} />
-          Sem cultivo na safra
-          <span>{n1(sem)} ha</span>
-        </li>
-      )}
-    </ul>
+    <Link to="/clima" className="linha quebra tempo-agora">
+      <Medida>
+        <IconeTempo codigo={c.dias[0].codigo} tam={17} /> {n0(a.temp)} °C
+      </Medida>
+      <Medida Icone={Wind}>{n0(a.vento)} km/h</Medida>
+      <Medida cor={p.condicao === 'boa' ? '#7ddb7a' : j ? '#f2cf3a' : '#e8653f'}>{p.condicao === 'boa' ? 'Bom para pulverizar agora' : j ? `Pulverizar ${j}` : 'Sem horário bom para pulverizar'}</Medida>
+    </Link>
   )
 }
 
-function BuscarTalhao({ selecionar }: { selecionar(id: string): void }) {
-  const ix = useIndice(), [t, setT] = useState('')
-  const escolher = (v: string) => {
-    setT(v)
-    const a = ix.talhoes.find((x) => x.nome.toLowerCase() === v.trim().toLowerCase())
-    if (a) { selecionar(a.id); setT('') }
-  }
+function LegendaCamada({ camada, passo, prejuizo, children }: { camada: Camada; passo: number; prejuizo: boolean; children?: React.ReactNode }) {
+  const { r } = useDados(), ix = useIndice()
+  const itens: [string, string][] =
+    camada === 'cultura'
+      ? [
+          ...r.culturas.map((c): [string, string, number] => [c.cor, c.nome, ix.talhoes.filter((t) => ix.atual.get(t.id)?.culturaId === c.id).reduce((s, t) => s + t.areaHa, 0)]).filter((x) => x[2]).map(([cor, n, ha]): [string, string] => [cor, `${n}, ${n0(ha)} ha`]),
+          ...(ix.talhoes.some((t) => !ix.atual.has(t.id)) ? [[COR_NEUTRA, 'Sem cultivo'] as [string, string]] : []),
+        ]
+      : camada === 'tarefas'
+        ? [[COR_TAREFA.atrasada, 'Atrasada'], [COR_TAREFA.agora, 'Em andamento'], [COR_TAREFA.semana, 'Próximos 7 dias'], [COR_TAREFA.depois, 'Depois ou nada previsto']]
+        : camada === 'margem'
+          ? [...(prejuizo ? [[PREJUIZO, 'Prejuízo'] as [string, string]] : []), ...COR_MARGEM.map((c, i): [string, string] => [c, i === COR_MARGEM.length - 1 ? `Mais de ${reais(passo * i)}/ha` : `Até ${reais(passo * (i + 1))}`])]
+          : []
   return (
-    <div className="busca-talhao">
-      <input className="mini" list="talhoes" placeholder="Buscar talhão" aria-label="Buscar talhão" value={t} onChange={(e) => escolher(e.target.value)} />
-      <datalist id="talhoes">
-        {ix.talhoes.map((a) => (
-          <option key={a.id} value={a.nome} />
-        ))}
-      </datalist>
+    <div className="mapa-legenda">
+      {itens.map(([cor, n]) => (
+        <span key={n}>
+          <i style={{ background: cor }} />
+          {n}
+        </span>
+      ))}
+      {children}
     </div>
   )
 }
 
-function PainelHoje({ desenhar }: { desenhar(): void }) {
-  const ix = useIndice(), { data: c, error } = useClima(), fila = [...ix.abertas.filter((o) => o.situacao === 'em_andamento'), ...ix.abertas.filter((o) => o.situacao === 'planejada')]
-  const horas = c && proximas(c, 48), janela = horas && melhorJanela(horas)
+/** Coluna da direita: safra, alerta com foto, situação de cada talhão e o que vem pela frente. */
+function Lateral({ desenhar, selecionar, escolhida, aoOcorrencia }: { desenhar(): void; selecionar(id: string): void; escolhida?: string; aoOcorrencia(o: Ocorrencia): void }) {
+  const { r, safra } = useDados(), ix = useIndice(), avisos = useAvisos(), { colunas, linhas } = useSituacao()
+  const vivos = [...ix.atual.values()].filter((k) => k.situacao === 'em_campo'), haCampo = vivos.reduce((s, k) => s + k.areaHa, 0), colhido = r.cultivos.filter((k) => k.situacao === 'colhido').reduce((s, k) => s + k.areaHa, 0)
+  const tarefas = [...ix.abertas.filter((o) => o.situacao === 'em_andamento'), ...ix.abertas.filter((o) => o.situacao === 'planejada')]
+  const barras = r.culturas.flatMap((c) => {
+    const ks = vivos.filter((k) => k.culturaId === c.id), ha = ks.reduce((s, k) => s + k.areaHa, 0)
+    if (!ha) return []
+    const p = ks.reduce((s, k) => s + ix.progresso(k).p * k.areaHa, 0) / ha, dias = Math.min(...ks.map((k) => diasEntre(ix.hoje, k.colheitaPrevista)))
+    return [{ nome: c.nome, cor: c.cor, p, sub: `${n0(ha)} ha`, dica: `${c.nome}: ${n0(p * 100)} % do ciclo em ${n0(ha)} ha\n${dias > 0 ? `Primeira colheita em ${plural(dias, 'dia', 'dias')}` : 'Já pode colher'}` }]
+  })
+  const abertas = r.ocorrencias.filter((o) => o.situacao === 'aberta').sort((a, b) => b.severidade - a.severidade || b.em.localeCompare(a.em)), com = abertas.find((o) => o.fotoId || o.fotoLocal)
   return (
-    <aside className="painel dir vidro escuro" aria-label="Hoje na fazenda">
-      <PrimeirosPassos desenhar={desenhar} />
-      <h2>Hoje na fazenda</h2>
-      <ul className="legenda tarefas">
-        {fila.slice(0, 4).map((o) => {
-          const a = ix.area.get(o.areaId)
-          return (
-            <li key={o.id}>
-              <Silhueta area={a} cor={corArea(a, ix)} tam={30} contorno="rgb(255 255 255 / .55)" />
-              <Link to={`/?t=${o.areaId}`}>
-                {o.titulo}
-                <span className="fraco">{a?.nome}</span>
-              </Link>
-              <span className={ix.atrasadas.includes(o) ? 'atraso' : ''}>{o.situacao === 'em_andamento' ? 'agora' : quando(o.dataPrevista)}</span>
-            </li>
-          )
-        })}
-        {!fila.length && <li>Nenhuma operação prevista.</li>}
-      </ul>
-      {fila.length > 0 && (
-        <Link to="/operacoes" className="bt vidrado p">
-          {fila.length > 4 ? `Ver as ${n0(fila.length)} operações em aberto` : 'Ver operações'}
-        </Link>
+    <>
+      <PrimeirosPassos desenhar={desenhar} cartao />
+      {safra && (
+        <Cartao titulo={`Safra ${safra.nome}`} Icone={Sprout} para="/safra" brilho="verde">
+          <div className="tres-numeros">
+            <p>
+              <b>
+                {n0(haCampo)}
+                <small>ha</small>
+              </b>
+              em campo
+            </p>
+            <p>
+              <b>
+                {n0(colhido)}
+                <small>ha</small>
+              </b>
+              colhidos
+            </p>
+            <p>
+              <b>{n0(ix.abertas.length)}</b>
+              {ix.abertas.length === 1 ? 'tarefa' : 'tarefas'}
+            </p>
+          </div>
+          {barras.length > 0 ? <BarrasVivas itens={barras} altura={118} /> : <p className="fraco">Nenhuma lavoura em campo nesta safra.</p>}
+          {barras.length > 0 && <p className="legenda-num separa">Quanto do ciclo cada lavoura já percorreu.</p>}
+        </Cartao>
       )}
-      <Avisos />
-      <hr />
-      <div className="linha entre titulo-painel">
-        <h3>Tempo</h3>
-        <Link to="/clima" className="link fraco">
-          Ver clima
-        </Link>
-      </div>
-      {c && horas ? (
-        <>
-          <Dias c={c} />
-          <h3 className="separa">Pulverizar nas próximas 48 horas</h3>
-          <Horas hs={horas} />
-          <p className="fraco nota">{janela ? `Melhor horário: ${janela}.` : 'Nenhuma janela boa de duas horas ou mais.'}</p>
-        </>
-      ) : (
-        <p className="fraco">{error ? 'A previsão não respondeu. Tentaremos de novo.' : 'Carregando previsão'}</p>
+      {com && (
+        <CartaoFoto className="alerta-foto" src={com.fotoLocal ?? `/api/fotos/${com.fotoId}`} tocar={() => aoOcorrencia(com)}>
+          <span className="alerta-marca" aria-hidden>
+            <AlertTriangle size={19} />
+          </span>
+          <span className="alerta-texto">
+            <span className="selo ruim cheio">{com.severidade === 3 ? 'Grave' : com.severidade === 2 ? 'Moderada' : 'Leve'}</span>
+            <b>
+              {nomeOcorrencia(com)} em {ix.area.get(com.areaId)?.nome}
+            </b>
+            <small>{com.descricao}</small>
+          </span>
+        </CartaoFoto>
       )}
-    </aside>
+      {linhas.length > 0 && (
+        <Cartao titulo="Situação dos talhões" Icone={Grid3x3}>
+          <Matriz colunas={colunas} linhas={linhas.slice(0, 14).map((l) => ({ ...l, ativa: l.id === escolhida }))} tocar={selecionar} />
+        </Cartao>
+      )}
+      {avisos.length > 0 && (
+        <Cartao titulo="Precisa de atenção" Icone={AlertTriangle}>
+          <ListaAvisos l={avisos} />
+        </Cartao>
+      )}
+      <Cartao titulo="Próximas tarefas" Icone={ClipboardList} para="/operacoes">
+        <ul className="legenda tarefas">
+          {tarefas.slice(0, 5).map((o) => {
+            const a = ix.area.get(o.areaId)
+            return (
+              <li key={o.id}>
+                <Silhueta area={a} cor={corArea(a, ix)} tam={30} contorno="rgb(255 255 255 / .55)" />
+                <Link to={`/?t=${o.areaId}`}>
+                  {o.titulo}
+                  <span className="fraco">{a?.nome}</span>
+                </Link>
+                <span className={ix.atrasadas.includes(o) ? 'neg' : ''}>{o.situacao === 'em_andamento' ? 'agora' : quando(o.dataPrevista)}</span>
+              </li>
+            )
+          })}
+          {!tarefas.length && <li>Nenhuma operação prevista.</li>}
+        </ul>
+      </Cartao>
+    </>
   )
 }
 
-function PainelArea({ a, fechar, ajustar, ocorrencia }: { a: Area; fechar(): void; ajustar(): void; ocorrencia(): void }) {
+/** O talhão em foco, como a "zona ativa": o que está acontecendo nele, em pares de dado, e as ações. */
+function PainelFoco({ a, escolhida, fechar, ajustar, ocorrencia }: { a: Area; escolhida: boolean; fechar(): void; ajustar(): void; ocorrencia(): void }) {
   const { r, pode } = useDados(), ix = useIndice(), [editar, setEditar] = useState(false)
-  const k = ix.atual.get(a.id), c = k && ix.cultura.get(k.culturaId), p = k && ix.progresso(k), res = k && r.veValores ? ix.resultado(k) : null
-  const leituras = ix.ndvi.get(a.id), vigor = leituras?.at(-1), muda = tendencia(leituras), carencia = ix.carencia.get(a.id), talhao = a.tipo === 'talhao'
-  const proximasOps = ix.abertas.filter((o) => o.areaId === a.id).slice(0, 3)
+  const k = ix.atual.get(a.id), c = k && ix.cultura.get(k.culturaId), p = k && ix.progresso(k), res = k && r.veValores ? ix.resultado(k) : null, talhao = a.tipo === 'talhao'
+  const leituras = ix.ndvi.get(a.id), vigor = leituras?.at(-1), muda = tendencia(leituras), carencia = ix.carencia.get(a.id), alertas = r.ocorrencias.filter((o) => o.areaId === a.id && o.situacao === 'aberta')
+  const op = ix.abertas.find((o) => o.areaId === a.id && o.situacao === 'em_andamento') ?? ix.abertas.find((o) => o.areaId === a.id), agora = op?.situacao === 'em_andamento'
   // O ajuste no mapa trabalha com um contorno só, sem buracos.
   const simples = a.geometria.type === 'Polygon' ? a.geometria.coordinates.length === 1 : a.geometria.coordinates.length === 1 && a.geometria.coordinates[0].length === 1
+  const pares: [string, React.ReactNode][] = []
+  if (talhao && k && c && p) {
+    pares.push(['Ciclo', k.situacao === 'colhido' ? `colhido em ${data(k.colheitaFinal!)}` : k.situacao === 'perdido' ? 'lavoura perdida' : k.situacao === 'planejado' ? `plantio ${quando(k.plantioPrevisto)}` : `dia ${p.dia} de ${p.total}`])
+    if (vigor) pares.push(['Vigor', <span className="linha" key="v"><i className="ponto" style={{ background: corNdvi(vigor.media) }} />{ndviTxt(vigor.media)}{muda && <small>{muda}</small>}</span>])
+    pares.push([k.situacao === 'colhido' ? 'Produziu' : 'Meta', `${n1(k.situacao === 'colhido' ? k.producaoKg / c.kgSaca / k.areaHa : k.metaScHa)} sc/ha`])
+    if (k.situacao === 'em_campo') pares.push(['Colheita', carencia && carencia.ate > k.colheitaPrevista ? `${data(carencia.ate)}, por carência` : data(k.colheitaPrevista)])
+    if (res) pares.push([res.projetado ? 'Margem prevista' : 'Margem', `${reais(res.margemHa)}/ha`])
+  }
   return (
-    <aside className="painel dir vidro escuro" aria-label={a.nome}>
-      <div className="linha entre topo-area">
-        <Silhueta area={a} cor={corArea(a, ix)} tam={62} contorno="#fff" />
-        <div className="cresce">
+    <section className="mapa-foco cartao vidro" data-brilho="dourado" aria-label={a.nome}>
+      <header>
+        {talhao ? <Crosshair size={17} strokeWidth={1.7} aria-hidden /> : <Warehouse size={17} strokeWidth={1.7} aria-hidden />}
+        <h3>{agora ? 'Trabalho agora' : talhao ? 'Talhão em foco' : TIPOS_AREA[a.tipo]}</h3>
+        {escolhida && (
+          <button className="redondo neutro mini-redondo" onClick={fechar} aria-label="Fechar">
+            <X size={16} />
+          </button>
+        )}
+      </header>
+      <div className="linha entre foco-nome">
+        <div>
           <h2>{a.nome}</h2>
           <p className="fraco">
-            {n1(a.areaHa)} ha, {(talhao ? POSSES[a.posse] : TIPOS_AREA[a.tipo]).toLowerCase()}
+            {n1(a.areaHa)} ha, {c && k ? `${c.nome.toLowerCase()}` : (talhao ? POSSES[a.posse] : TIPOS_AREA[a.tipo]).toLowerCase()}
           </p>
         </div>
-        <button className="redondo claro" onClick={fechar} aria-label="Fechar">
-          <X size={18} />
-        </button>
+        <Silhueta area={a} cor={corArea(a, ix)} tam={54} contorno="#fff" />
       </div>
-      {talhao && <hr />}
-      {talhao && !k && <p>Nenhum cultivo nesta safra.</p>}
-      {talhao && k && c && p && (
-        <>
-          <div className="linha entre ciclo">
-            <b>{c.nome}</b>
-            <span className="fraco">
-              {k.situacao === 'colhido' ? `colhida em ${data(k.colheitaFinal!)}` : k.situacao === 'perdido' ? 'lavoura perdida' : k.situacao === 'planejado' ? `plantio ${quando(k.plantioPrevisto)}` : `dia ${p.dia} de ${p.total}`}
-            </span>
-          </div>
-          <div className="trilho">
-            <i style={{ width: `${p.p * 100}%` }} />
-          </div>
-          <dl className="pares">
-            <div>
-              <dt>{k.situacao === 'colhido' ? 'Produtividade' : 'Meta'}</dt>
-              <dd>{n1(k.situacao === 'colhido' ? k.producaoKg / c.kgSaca / k.areaHa : k.metaScHa)} sc/ha</dd>
+      {op && (
+        <Link to="/operacoes" className="foco-op" data-agora={agora || undefined}>
+          <span>
+            {op.titulo}
+            <small>{[agora ? 'em andamento' : quando(op.dataPrevista), ix.maquina.get(op.maquinaId ?? '')?.nome, ix.pessoa.get(op.operadorId ?? '')?.nome].filter(Boolean).join(', ')}</small>
+          </span>
+          <ChevronRight size={16} />
+        </Link>
+      )}
+      {pares.length > 0 && (
+        <dl className="foco-pares">
+          {pares.map(([t, d]) => (
+            <div key={t}>
+              <dt>{t}</dt>
+              <dd>{d}</dd>
             </div>
-            <div>
-              <dt>{k.colheitaFinal ? 'Colheita' : 'Colheita prevista'}</dt>
-              <dd>{data(k.colheitaFinal ?? k.colheitaPrevista)}</dd>
-            </div>
-            {vigor && (
-              <div>
-                <dt>Vigor em {data(vigor.data)}</dt>
-                <dd className="linha">
-                  <i className="ponto" style={{ background: corNdvi(vigor.media) }} />
-                  {ndviTxt(vigor.media)}
-                  {muda && <small>{muda}</small>}
+          ))}
+          <div>
+            <dt>Alertas</dt>
+            <dd>{alertas.length ? <span className="selo ruim cheio">{plural(alertas.length, 'alerta aberto', 'alertas abertos')}</span> : 'nenhum'}</dd>
+          </div>
+        </dl>
+      )}
+      {talhao && !k && <p className="fraco">Nenhum cultivo nesta safra.</p>}
+      {a.tipo === 'instalacao' && r.silos.length > 0 && (
+        <dl className="foco-pares">
+          {r.silos.map((s) => {
+            const t = s.graos.reduce((x, g) => x + Math.max(0, g.kg), 0) / 1000
+            return (
+              <div key={s.id}>
+                <dt>{s.nome}</dt>
+                <dd>
+                  {n0(t)} de {n0(s.capacidadeT)} t
                 </dd>
               </div>
-            )}
-            {res && (
-              <div>
-                <dt>{res.projetado ? 'Margem projetada' : 'Margem'}</dt>
-                <dd>{reais(res.margemHa)}/ha</dd>
-              </div>
-            )}
-          </dl>
-          {carencia && (
-            <p className="nota">
-              Colheita liberada a partir de {data(carencia.ate)}, pela carência de {carencia.produto}.
-            </p>
-          )}
-        </>
+            )
+          })}
+        </dl>
       )}
-      {proximasOps.length > 0 && (
-        <>
-          <hr />
-          <h3>Próximas operações</h3>
-          <ul className="legenda">
-            {proximasOps.map((o) => (
-              <li key={o.id}>
-                <span>{o.titulo}</span>
-                <span className={o.situacao === 'planejada' && o.dataPrevista < ix.hoje ? 'atraso' : 'fraco'}>{o.situacao === 'em_andamento' ? 'agora' : quando(o.dataPrevista)}</span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      <hr />
-      <div className="linha quebra">
+      <div className="linha foco-acoes">
         {talhao && (
           <Link to={`/talhao/${a.id}`} className="bt canola p">
             Abrir talhão
-            <ArrowUpRight size={16} />
           </Link>
         )}
+        {a.tipo === 'instalacao' && (
+          <Link to="/colheita" className="bt canola p">
+            Abrir silos
+          </Link>
+        )}
+        <span className="cresce" />
         {talhao && pode('monitorar') && (
-          <button className="bt vidrado p" onClick={ocorrencia}>
-            Registrar ocorrência
+          <button className="redondo neutro" onClick={ocorrencia} aria-label="Registrar ocorrência" title="Registrar ocorrência">
+            <Bug size={17} strokeWidth={1.7} />
+          </button>
+        )}
+        {pode('areas') && simples && (
+          <button className="redondo neutro" onClick={ajustar} aria-label="Ajustar contorno" title="Ajustar contorno">
+            <Spline size={17} strokeWidth={1.7} />
           </button>
         )}
         {pode('areas') && (
-          <>
-            {simples && (
-              <button className="bt vidrado p" onClick={ajustar}>
-                Ajustar contorno
-              </button>
-            )}
-            <button className="bt vidrado p" onClick={() => setEditar(true)}>
-              Editar dados
-            </button>
-          </>
+          <button className="redondo neutro" onClick={() => setEditar(true)} aria-label="Editar dados" title="Editar dados">
+            <Settings2 size={17} strokeWidth={1.7} />
+          </button>
         )}
       </div>
       {editar && <FormArea a={a} fechar={() => setEditar(false)} />}
-    </aside>
+    </section>
   )
 }
 
@@ -572,8 +594,9 @@ function Importar({ itens, fechar }: { itens: Awaited<ReturnType<typeof lerArqui
       setOcupado(false)
     }
   }
+  const total = { nome: 'Áreas escolhidas', v: usar.reduce((s, l) => s + l.ha, 0) }
   return (
-    <Gaveta titulo="Importar áreas" sub={`${plural(usar.length, 'área escolhida', 'áreas escolhidas')}, ${n1(usar.reduce((s, l) => s + l.ha, 0))} ha`} fechar={fechar} travada>
+    <Gaveta titulo="Importar áreas" sub={`${plural(usar.length, 'área escolhida', 'áreas escolhidas')}, ${n1(total.v)} ha`} fechar={fechar} travada>
       <div className="meio">
         {!fazenda && (
           <div className="campo separa-baixo">
@@ -605,7 +628,10 @@ function Importar({ itens, fechar }: { itens: Awaited<ReturnType<typeof lerArqui
             </li>
           ))}
         </ul>
-        <div role="alert">{erro && <p className="recado erro">{erro}</p>}</div>
+        <div className="separa">
+          <Pilha legenda={false} partes={usar.map((l, i) => ({ nome: l.nome, v: l.ha, cor: { talhao: COR_USO.propria, preservacao: COR_USO.preservacao, agua: COR_USO.agua, instalacao: COR_USO.instalacao }[l.tipo] ?? ['#8fc46a', '#f2cf3a'][i % 2] }))} fmt={(v) => `${n1(v)} ha`} />
+        </div>
+        <div role="alert">{erro && <p className="recado erro separa">{erro}</p>}</div>
       </div>
       <footer>
         <button className="bt" disabled={!usar.length || ocupado} onClick={salvar}>

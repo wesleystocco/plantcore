@@ -11,6 +11,7 @@ export interface Ocorrencia { id: string; areaId: string; tipo: string; descrica
 export interface Carga { id: string; numero: number; cultivoId: string; siloId: string; data: string; placa: string; motorista: string; pesoBruto: number; tara: number; umidade: number; impureza: number; pesoLiquido: number; pesoFinal: number; pendente?: boolean }
 export interface Contrato { id: string; culturaId: string; comprador: string; sacas: number; precoSc: number; entregaAte: string; entregue: number; entregas: { id: string; data: string; sacas: number; siloId: string }[] }
 export interface Lancamento { id: string; tipo: 'pagar' | 'receber'; categoria: string; descricao: string; valor: number; vencimento: string; pagoEm: string | null; safraId: string | null; cultivoId: string | null; noCusto: boolean }
+export interface Documento { id: string; fazendaId: string | null; areaId: string | null; tipo: string; nome: string; numero: string | null; validade: string | null; obs: string; em: string; arquivoId: string | null; arquivoNome: string | null; arquivoTipo: string | null; arquivoTamanho: Num; usuario: string | null }
 export interface Solo { id: string; areaId: string; data: string; ph: Num; fosforo: Num; potassio: Num; materiaOrganica: Num; argila: Num; ctc: Num; vBases: Num }
 export interface Historico { id: string; areaId: string; culturaId: string; safra: string; variedade: string; areaHa: number; inicio: string; fim: string; situacao: Cultivo['situacao']; producaoKg: number; operacoes: number }
 export interface Retrato {
@@ -22,5 +23,6 @@ export interface Retrato {
   abastecimentos: { id: string; maquinaId: string; data: string; litros: number; custoTotal: Num; horimetro: number }[]
   operacoes: Operacao[]; ocorrencias: Ocorrencia[]; silos: { id: string; nome: string; capacidadeT: number; graos: { culturaId: string; kg: number }[] }[]
   cargas: Carga[]; contratos: Contrato[]; lancamentos: Lancamento[]; chuvas: { fazendaId: string; data: string; mm: number }[]
+  documentos: Documento[]; notas: { id: string; numero: string; fornecedor: string; emitida: string; valor: number; em: string }[]
   ndvi: { areaId: string; data: string; media: number; p10: Num; p90: Num; cena: string }[]; equipe: { id: string; nome: string; papel: Papel; email?: string; custoHora: Num; ativo: boolean }[]
 }

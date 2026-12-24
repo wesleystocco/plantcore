@@ -18,6 +18,7 @@ export default defineConfig({
       runtimeCaching: [
         { urlPattern: ({ url }) => url.pathname.startsWith('/fotos/'), handler: 'CacheFirst', options: { cacheName: 'fotos', expiration: { maxEntries: 40 } } },
         { urlPattern: ({ url }) => url.hostname === 'server.arcgisonline.com', handler: 'CacheFirst', options: { cacheName: 'satelite', expiration: { maxEntries: 1500, maxAgeSeconds: 30 * 86400 }, cacheableResponse: { statuses: [200] } } },
+        { urlPattern: ({ url }) => url.pathname.includes('/elevation-tiles-prod/'), handler: 'CacheFirst', options: { cacheName: 'relevo', expiration: { maxEntries: 300, maxAgeSeconds: 180 * 86400 }, cacheableResponse: { statuses: [200] } } },
         { urlPattern: ({ url }) => /^\/api\/(clima|fotos|ndvi)/.test(url.pathname), method: 'GET', handler: 'NetworkFirst', options: { cacheName: 'dados-externos', networkTimeoutSeconds: 8, expiration: { maxEntries: 400 }, cacheableResponse: { statuses: [200] } } },
       ],
     },

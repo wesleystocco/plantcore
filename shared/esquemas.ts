@@ -40,6 +40,22 @@ export const TIPOS_OCORRENCIA = {
   clima: 'Dano por clima',
   outro: 'Outro',
 } as const
+export const TIPOS_DOCUMENTO = {
+  car: 'CAR',
+  matricula: 'Matrícula do imóvel',
+  ccir: 'CCIR',
+  itr: 'ITR',
+  georreferenciamento: 'Georreferenciamento',
+  arrendamento: 'Arrendamento ou parceria',
+  licenca: 'Licença ambiental',
+  outorga: 'Outorga de água',
+  receituario: 'Receituário agronômico',
+  laudo: 'Laudo ou análise',
+  seguro: 'Seguro agrícola',
+  contrato: 'Contrato',
+  nota: 'Nota fiscal',
+  outro: 'Outro documento',
+} as const
 export const NOMES_PAPEL: Record<(typeof PAPEIS)[number], string> = {
   proprietario: 'Proprietário',
   gerente: 'Gerente agrícola',
@@ -91,6 +107,7 @@ const maquina = z.object({
 })
 const silo = z.object({ nome, capacidadeT: pos })
 const contrato = z.object({ comprador: nome, sacas: pos, precoSc: pos, entregaAte: data })
+const documento = z.object({ tipo: chaves(TIPOS_DOCUMENTO), nome, numero: opc(z.string().trim().max(120)), validade: opc(data), fazendaId: opc(id), areaId: opc(id), obs: txt, /** Vazio mantém o arquivo atual. */ arquivo: opc(z.object({ nome: z.string().trim().min(1).max(200), dados: z.string().max(14_000_000, 'O arquivo passa de 10 MB.') })) })
 const lancamento = z.object({
   tipo: z.enum(['pagar', 'receber']),
   categoria: nome,
@@ -200,6 +217,24 @@ export const E = {
     nota: opc(z.string().max(60)),
     pagarEm: opc(data),
   }),
+  nota: z.object({
+    chave: opc(z.string().regex(/^\d{44}$/, 'A chave de acesso da nota precisa ter 44 números.')),
+    numero: nome,
+    fornecedor: nome,
+    documento: opc(z.string().max(20)),
+    emitida: data,
+    valor: nn,
+    local: txt,
+    itens: z
+      .array(
+        z
+          .object({ produtoId: opc(id), novo: opc(z.object({ nome, categoria: z.enum(CATEGORIAS), unidade: z.enum(UNIDADES) })), quantidade: pos, custoUnit: nn, codigo: nome, validade: opc(data) })
+          .refine((i) => i.produtoId || i.novo, 'Escolha o produto de cada item.'),
+      )
+      .min(1, 'Escolha pelo menos um item da nota.')
+      .max(300),
+    parcelas: z.array(z.object({ vencimento: data, valor: pos })).max(60),
+  }),
   ajuste: z.object({ produtoId: id, loteId: opc(id), contado: nn, obs: z.string().trim().min(3, 'Explique o motivo do ajuste.').max(500) }),
   maquina,
   maquinaEditar: maquina.extend({ id }),
@@ -228,6 +263,10 @@ export const E = {
   lancamento,
   lancamentoEditar: lancamento.extend({ id }),
   pagar: z.object({ id, em: opc(data) }),
+
+  // Documentos
+  documento,
+  documentoEditar: documento.extend({ id }),
 
   // Equipe
   pessoa: z.object({ nome, email: z.email('E-mail inválido.').max(200), papel: z.enum(PAPEIS), custoHora: nn, senha }),
@@ -265,6 +304,7 @@ export const NOMES_ACAO: Record<string, string> = {
   produtoEditar: 'alterou um produto',
   produtoExcluir: 'excluiu um produto',
   entrada: 'deu entrada no estoque',
+  nota: 'lançou uma nota de compra',
   ajuste: 'ajustou o estoque',
   maquina: 'cadastrou uma máquina',
   maquinaEditar: 'alterou uma máquina',
@@ -289,6 +329,9 @@ export const NOMES_ACAO: Record<string, string> = {
   pagarLancamento: 'deu baixa em uma conta',
   ocorrencia: 'registrou uma ocorrência',
   resolverOcorrencia: 'resolveu uma ocorrência',
+  documento: 'guardou um documento',
+  documentoEditar: 'alterou um documento',
+  documentoExcluir: 'excluiu um documento',
   pessoa: 'adicionou uma pessoa à equipe',
   pessoaEditar: 'alterou uma pessoa da equipe',
 }

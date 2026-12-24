@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Nota fictícia, só para testes. Não tem valor fiscal. -->
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe>
+    <infNFe Id="NFe00000000000000000000550010000045210000000001" versao="4.00">
+      <ide><cUF>43</cUF><natOp>Venda de mercadoria</natOp><mod>55</mod><serie>1</serie><nNF>4521</nNF><dhEmi>2026-12-18T10:24:00-03:00</dhEmi><tpNF>1</tpNF><tpAmb>2</tpAmb></ide>
+      <emit><CNPJ>00000000000000</CNPJ><xNome>REVENDA EXEMPLO INSUMOS AGRICOLAS LTDA</xNome><xFant>Revenda Exemplo</xFant></emit>
+      <dest><CPF>00000000000</CPF><xNome>PRODUTOR EXEMPLO</xNome></dest>
+      <det nItem="1">
+        <prod><cProd>101</cProd><xProd>GLIFOSATO 480 SL BB 20L</xProd><NCM>38089324</NCM><CFOP>5102</CFOP><uCom>BB</uCom><qCom>50.0000</qCom><vUnCom>430.00</vUnCom><vProd>21500.00</vProd><uTrib>BB</uTrib><qTrib>50.0000</qTrib><vUnTrib>430.00</vUnTrib><vDesc>500.00</vDesc>
+          <rastro><nLote>GL2611</nLote><qLote>30.000</qLote><dFab>2026-06-01</dFab><dVal>2029-06-01</dVal></rastro>
+          <rastro><nLote>GL2612</nLote><qLote>20.000</qLote><dFab>2026-07-01</dFab><dVal>2029-07-01</dVal></rastro>
+        </prod>
+        <imposto><ICMS><ICMS40><orig>0</orig><CST>40</CST></ICMS40></ICMS></imposto>
+      </det>
+      <det nItem="2">
+        <prod><cProd>202</cProd><xProd>UREIA 46% BIG BAG 1000KG</xProd><NCM>31021010</NCM><CFOP>5102</CFOP><uCom>TON</uCom><qCom>12.0000</qCom><vUnCom>2850.00</vUnCom><vProd>34200.00</vProd><uTrib>TON</uTrib><qTrib>12.0000</qTrib><vUnTrib>2850.00</vUnTrib><vFrete>1200.00</vFrete></prod>
+        <imposto><ICMS><ICMS40><orig>0</orig><CST>40</CST></ICMS40></ICMS></imposto>
+      </det>
+      <det nItem="3">
+        <prod><cProd>303</cProd><xProd>PICOXISTROBINA &amp; CIPROCONAZOL 280 G/L 5 L</xProd><NCM>38089299</NCM><CFOP>5102</CFOP><uCom>GL</uCom><qCom>8.0000</qCom><vUnCom>910.00</vUnCom><vProd>7280.00</vProd><uTrib>GL</uTrib><qTrib>8.0000</qTrib><vUnTrib>910.00</vUnTrib><rastro><nLote>PC0930</nLote><qLote>8.000</qLote><dFab>2026-09-30</dFab><dVal>2028-09-30</dVal></rastro></prod>
+        <imposto><ICMS><ICMS40><orig>0</orig><CST>40</CST></ICMS40></ICMS></imposto>
+      </det>
+      <total><ICMSTot><vProd>62980.00</vProd><vFrete>1200.00</vFrete><vDesc>500.00</vDesc><vNF>63680.00</vNF></ICMSTot></total>
+      <cobr>
+        <fat><nFat>4521</nFat><vOrig>63680.00</vOrig><vLiq>63680.00</vLiq></fat>
+        <dup><nDup>001</nDup><dVenc>2027-01-18</dVenc><vDup>31840.00</vDup></dup>
+        <dup><nDup>002</nDup><dVenc>2027-04-30</dVenc><vDup>31840.00</vDup></dup>
+      </cobr>
+    </infNFe>
+  </NFe>
+</nfeProc>

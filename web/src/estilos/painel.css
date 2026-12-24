@@ -1,0 +1,734 @@
+/* Painel: a safra inteira em cartões de vidro sobre a foto da lavoura vista de cima. */
+.painel-topo {
+  position: relative;
+  padding: calc(var(--topo) + 18px) var(--lado) 20px;
+  text-align: center;
+}
+[data-tema='claro'] .painel-topo {
+  isolation: isolate;
+  overflow: hidden;
+  padding-bottom: 44px;
+  background: var(--mata);
+}
+.painel-topo h1 {
+  font-size: clamp(30px, 3vw, 44px);
+  font-weight: 300;
+  letter-spacing: -0.04em;
+}
+.painel-topo p {
+  margin-top: 6px;
+  color: rgb(255 255 255 / 0.86);
+}
+.quadro,
+.quadro-campo,
+.quadro-tres {
+  display: grid;
+  gap: 14px;
+}
+.quadro {
+  grid-template-columns: minmax(270px, 1fr) minmax(0, 2.15fr) minmax(270px, 1fr);
+}
+.quadro-campo {
+  grid-template-columns: minmax(0, 2.3fr) minmax(320px, 1fr);
+}
+.quadro-tres {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.quadro-col,
+.quadro-lado {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.cresce-cartao {
+  flex: 1;
+}
+/* Título com um fio embaixo, de ponta a ponta */
+.cartao.com-linha > header {
+  margin: -18px -20px 16px;
+  padding: 14px 20px 13px;
+  border-bottom: 1px solid var(--risco);
+}
+.cartao.central > header h3 {
+  text-align: center;
+  padding-left: 30px;
+}
+.numero-grande .antes {
+  margin: 0 7px 0 0;
+}
+.numero-enorme {
+  font-size: clamp(58px, 5.6vw, 84px);
+  font-weight: 225;
+  letter-spacing: -0.055em;
+  line-height: 0.96;
+  white-space: nowrap;
+}
+.numero-enorme small {
+  font-size: 0.5em;
+  font-weight: 300;
+  margin-left: 6px;
+}
+.degraus > div {
+  padding: 15px 0;
+}
+.degraus > div:first-child {
+  padding-top: 0;
+}
+.degraus > div:last-child {
+  padding-bottom: 0;
+}
+.degraus > div + div {
+  border-top: 1px solid var(--risco);
+}
+.degraus,
+.seis {
+  display: grid;
+}
+.degraus > div,
+.seis > div {
+  display: flex;
+  flex-direction: column;
+}
+.degraus dd,
+.seis dd {
+  margin: 0;
+}
+.degraus dt,
+.seis dt {
+  margin-top: 3px;
+}
+.foto-canto {
+  min-height: 186px;
+}
+.canto {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 16px 18px;
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  line-height: 1.35;
+}
+.canto b {
+  font-weight: 500;
+  font-size: 17px;
+}
+.canto small {
+  font-size: 14px;
+  color: rgb(255 255 255 / 0.9);
+}
+.canto .medida {
+  margin-bottom: 7px;
+}
+.viva i {
+  animation: respira 2.4s ease-in-out infinite;
+}
+@keyframes respira {
+  50% {
+    box-shadow: 0 0 0 6px rgb(143 224 122 / 0.32);
+  }
+}
+
+/* A rosca com a espiga atravessada */
+.roda {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 6px 0 2px;
+}
+.roda .rosca {
+  width: min(58%, 356px);
+  margin: 12px 0 18px 9%;
+}
+.roda-texto {
+  position: absolute;
+  left: 4px;
+  top: 0;
+  width: 190px;
+  z-index: 1;
+}
+.roda-texto p:last-child {
+  margin-top: 8px;
+  max-width: 17ch;
+  line-height: 1.4;
+}
+.espiga,
+.espiga img {
+  position: absolute;
+  pointer-events: none;
+}
+.espiga {
+  inset: 0;
+}
+.espiga img {
+  width: 134%;
+  max-width: none;
+  left: -19%;
+  top: 50%;
+  translate: 0 -51%;
+  filter: drop-shadow(0 18px 22px rgb(0 0 0 / 0.42));
+}
+.seis {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px 18px;
+  padding-top: 8px;
+}
+.seis .numero-grande {
+  font-size: 38px;
+}
+.seis .numero-grande small {
+  font-size: 15px;
+}
+.seis .numero-grande i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 10px;
+  vertical-align: 0.34em;
+}
+.vazio-dentro {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  text-align: center;
+  padding: 22px 0;
+  color: var(--tinta-2);
+}
+
+.rostos {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  margin-top: 14px;
+}
+.rostos li {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 500;
+  background: #3a5a47;
+  color: #fff;
+  box-shadow: 0 0 0 2.5px var(--caixa);
+}
+.rostos li:nth-child(3n + 2) {
+  background: #77602a;
+}
+.rostos li:nth-child(3n) {
+  background: #2f5f6e;
+}
+.rostos li + li {
+  margin-left: -5px;
+}
+.rostos li[data-agora]::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #8fe07a;
+  box-shadow: 0 0 0 2px var(--caixa);
+}
+.campeao svg {
+  color: rgb(255 255 255 / 0.85);
+}
+[data-tema='claro'] .campeao svg {
+  color: transparent;
+}
+
+/* Lavoura de perto: foto grande, mira e medidas reais do talhão */
+.perto {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 620px;
+  border-radius: var(--raio);
+  border: 1px solid var(--vidro-borda);
+  background: #1b3b28;
+  display: flex;
+  flex-direction: column;
+  padding: 26px;
+}
+.perto-foto {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.perto-foto::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(7 20 12 / 0.68), rgb(7 20 12 / 0.05) 34%, rgb(7 20 12 / 0.05) 56%, rgb(7 20 12 / 0.74));
+}
+.perto > header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.perto h2 {
+  font-size: clamp(30px, 3.1vw, 46px);
+  font-weight: 300;
+  letter-spacing: -0.04em;
+}
+.perto header p {
+  margin-top: 8px;
+  color: rgb(255 255 255 / 0.92);
+}
+.perto .bt.vidrado {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.mira {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 216px;
+  height: 216px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 1.5px solid rgb(255 255 255 / 0.75);
+  background: radial-gradient(circle, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.02) 70%);
+  box-shadow: 0 0 0 999px rgb(7 20 12 / 0.16);
+}
+.mira::before,
+.mira::after,
+.mira i::before,
+.mira i::after {
+  content: '';
+  position: absolute;
+  background: rgb(255 255 255 / 0.8);
+}
+.mira::before,
+.mira::after {
+  top: 50%;
+  width: 46px;
+  height: 1.5px;
+}
+.mira::before {
+  left: -62px;
+}
+.mira::after {
+  right: -62px;
+}
+.mira i::before,
+.mira i::after {
+  left: 50%;
+  width: 1.5px;
+  height: 22px;
+}
+.mira i::before {
+  top: -34px;
+}
+.mira i::after {
+  bottom: -34px;
+}
+.mira-medidas {
+  list-style: none;
+  padding: 0;
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 0;
+  height: 0;
+}
+.mira-medidas li {
+  position: absolute;
+  width: max-content;
+}
+.mira-medidas li:nth-child(1) {
+  left: 104px;
+  top: -92px;
+}
+.mira-medidas li:nth-child(2) {
+  left: 104px;
+  top: 58px;
+}
+.mira-medidas li:nth-child(3) {
+  right: 104px;
+  top: 58px;
+}
+.mira-medidas li:nth-child(4) {
+  right: 104px;
+  top: -92px;
+}
+.mira-medidas .medida {
+  min-height: 38px;
+  font-size: 14px;
+}
+.perto-lista {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.perto-lista button {
+  display: grid;
+  gap: 9px;
+  align-content: space-between;
+  min-height: 118px;
+  padding: 13px 14px;
+  border-radius: 17px;
+  background: linear-gradient(165deg, rgb(46 76 58 / 0.6), rgb(14 34 23 / 0.72));
+  border: 1px solid rgb(255 255 255 / 0.18);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.perto-lista button:hover {
+  background: rgb(62 94 74 / 0.75);
+}
+.perto-lista button[aria-pressed='true'] {
+  background: #fff;
+  color: #12281b;
+}
+.perto-lista b {
+  display: block;
+  font-weight: 500;
+}
+.perto-lista small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+}
+.perto-lista small i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.22);
+}
+
+/* Tempo */
+.tempo-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.tempo-topo .linha {
+  gap: 8px;
+  margin-top: 8px;
+}
+.tempo-topo .linha + .linha {
+  margin-top: 2px;
+}
+.tempo-topo figure {
+  margin: -6px -4px 0 0;
+}
+.bolhas {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+  margin: 14px 0 16px;
+}
+.bolhas li {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 11px 2px;
+  border-radius: 999px;
+  background: var(--cartao-2);
+  border: 1px solid var(--borda);
+  font-size: 13px;
+}
+.bolhas b {
+  font-size: 16px;
+  font-weight: 450;
+}
+.bolhas small {
+  color: var(--tinta-2);
+  font-size: 12.5px;
+}
+.tempo-pulveriza b {
+  font-weight: 500;
+}
+.tempo-pulveriza small {
+  display: block;
+  font-size: 13.5px;
+  color: var(--tinta-2);
+  margin-bottom: 10px;
+}
+.tempo-pulveriza .entre {
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+/* Trabalho no campo */
+.afazeres {
+  list-style: none;
+  padding: 0;
+}
+.afazeres li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  font-size: 14px;
+}
+.afazeres li + li {
+  border-top: 1px solid var(--risco);
+}
+.afazeres li > i {
+  width: 21px;
+  height: 21px;
+  flex: none;
+  border-radius: 7px;
+  border: 1.6px solid var(--tinta-3);
+  display: grid;
+  place-items: center;
+}
+.afazeres a {
+  flex: 1;
+  min-width: 0;
+}
+.afazeres b {
+  display: block;
+  font-weight: 450;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.afazeres small {
+  display: block;
+  color: var(--tinta-2);
+  font-size: 13px;
+}
+.afazeres li > span:last-child {
+  color: var(--tinta-2);
+  white-space: nowrap;
+}
+.afazeres [data-estado='feita'] > i {
+  background: var(--canola);
+  border-color: var(--canola);
+  color: #12281b;
+}
+.afazeres [data-estado='feita'] b {
+  color: var(--tinta-2);
+}
+.afazeres [data-estado='agora'] > i {
+  border-color: #8fe07a;
+  box-shadow: inset 0 0 0 4px var(--caixa);
+  background: #8fe07a;
+}
+.afazeres [data-estado='agora'] > span:last-child {
+  color: var(--bom);
+}
+.afazeres [data-estado='atrasada'] > i {
+  border-color: var(--terra);
+}
+.afazeres [data-estado='atrasada'] > span:last-child {
+  color: var(--ruim);
+}
+
+/* Vendas */
+.vendas {
+  list-style: none;
+  padding: 0;
+}
+.vendas li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 0;
+}
+.vendas li + li {
+  border-top: 1px solid var(--risco);
+}
+.vendas li > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.vendas b {
+  font-weight: 500;
+}
+.vendas small {
+  display: block;
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+.vendas-preco {
+  text-align: right;
+  font-size: 18px;
+  font-weight: 300;
+  white-space: nowrap;
+}
+.painel-celular {
+  display: none;
+}
+
+@media (max-width: 1240px) {
+  .quadro {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .quadro > .central {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+  .quadro-campo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .quadro-lado {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  }
+  .quadro-tres {
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .painel-topo {
+    text-align: left;
+    padding-bottom: 14px;
+  }
+  .painel-topo h1 {
+    font-size: 30px;
+  }
+  .quadro,
+  .quadro-lado,
+  .quadro-tres {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .quadro > .central {
+    order: 0;
+  }
+  .roda .rosca {
+    width: 74%;
+    margin: 86px 0 12px 8%;
+  }
+  .roda-texto {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+  }
+  .roda-texto p:last-child {
+    margin: 0;
+  }
+  .seis {
+    grid-template-columns: 1fr 1fr;
+  }
+  .seis .numero-grande {
+    font-size: 32px;
+  }
+  .perto {
+    padding: 18px;
+    min-height: 660px;
+  }
+  .perto > header .bt {
+    display: none;
+  }
+  .mira,
+  .mira-medidas {
+    top: 38%;
+  }
+  .mira {
+    width: 168px;
+    height: 168px;
+  }
+  .mira-medidas li:nth-child(1) {
+    left: -6px;
+    top: -112px;
+  }
+  .mira-medidas li:nth-child(2) {
+    left: 14px;
+    top: 50px;
+  }
+  .mira-medidas li:nth-child(3) {
+    right: auto;
+    left: -160px;
+    top: 96px;
+  }
+  .mira-medidas li:nth-child(4) {
+    right: 40px;
+    top: -66px;
+  }
+  .perto-lista {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: 142px;
+    overflow-x: auto;
+    margin-inline: -18px;
+    padding-inline: 18px;
+    scrollbar-width: none;
+  }
+  /* Abertura no celular: a área da fazenda em destaque sobre a paisagem */
+  .painel-celular {
+    display: grid;
+    gap: 12px;
+  }
+  .celular-abre {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+    gap: 12px;
+    padding-top: 96px;
+  }
+  [data-tema='claro'] .celular-abre {
+    margin: -24px calc(-1 * var(--lado)) 0;
+    padding: 20px var(--lado);
+    background: var(--mata);
+  }
+  .celular-num {
+    font-size: 84px;
+    font-weight: 225;
+    letter-spacing: -0.06em;
+    line-height: 0.95;
+  }
+  .celular-num small {
+    font-size: 30px;
+    letter-spacing: -0.02em;
+    margin-left: 7px;
+  }
+  .celular-equipe {
+    display: grid;
+    gap: 7px;
+    padding: 14px;
+  }
+  .celular-equipe .medida {
+    font-size: 13px;
+    min-height: 30px;
+  }
+  .celular-culturas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .celular-culturas .cartao {
+    display: grid;
+    gap: 14px;
+    padding: 16px;
+  }
+  .celular-culturas h3 {
+    font-size: 21px;
+    font-weight: 400;
+  }
+  .celular-culturas h3 small {
+    display: block;
+    margin-top: 5px;
+    font-size: 13.5px;
+    letter-spacing: 0;
+    color: var(--tinta-2);
+  }
+  .celular-culturas .linha > i {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--cartao-3);
+  }
+  .celular-tempo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+}
