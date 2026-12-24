@@ -552,7 +552,7 @@ function TempoAgora() {
   return (
     <Link to="/clima" className="linha quebra tempo-agora">
       <Medida>
-        <IconeTempo codigo={c.dias[0].codigo} tam={17} /> {n0(a.temp)} °C
+        <IconeTempo codigo={a.codigo ?? c.dias[0].codigo} noite={a.noite} tam={17} /> {n0(a.temp)} °C
       </Medida>
       <Medida Icone={Wind}>{n0(a.vento)} km/h</Medida>
       <Medida cor={p.condicao === 'boa' ? '#7ddb7a' : j ? '#f2cf3a' : '#e8653f'}>

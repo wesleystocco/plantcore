@@ -118,10 +118,10 @@ function Agora({ c }: { c: DadosClima }) {
       <Cartao className="agora" brilho={p.condicao === 'boa' ? 'verde' : 'dourado'}>
         <div className="linha entre">
           <p className="numero-enorme">{n0(a.temp)}°</p>
-          <IconeTempo codigo={a.codigo ?? c.dias[0].codigo} tam={74} />
+          <IconeTempo codigo={a.codigo ?? c.dias[0].codigo} noite={a.noite} tam={74} />
         </div>
         <p className="agora-texto">
-          {textoTempo(a.codigo ?? c.dias[0].codigo)}, de {n0(c.dias[0].min)}° a {n0(c.dias[0].max)}° hoje
+          {textoTempo(a.codigo ?? c.dias[0].codigo, a.noite)}, de {n0(c.dias[0].min)}° a {n0(c.dias[0].max)}° hoje
         </p>
         <dl className="tres-numeros">
           {numeros.map(([v, t, s]) => (

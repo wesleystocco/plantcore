@@ -360,6 +360,11 @@ button.cartao-foto:hover > .foto-cartao img {
   border-radius: 50%;
   flex: none;
 }
+/* Ícone no meio do texto, na altura das letras */
+.medida span svg {
+  vertical-align: -3px;
+  margin-right: 3px;
+}
 
 /* Barras simples */
 .trilho {

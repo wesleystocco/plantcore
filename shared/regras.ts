@@ -192,6 +192,7 @@ export interface HoraClima {
   probChuva: number
   /** De onde o vento vem, em graus. */ rumo?: number
   /** Código do tempo da OMM. */ codigo?: number
+  /** O sol já se pôs nesta hora. */ noite?: boolean
 }
 export type Condicao = 'boa' | 'atencao' | 'ruim'
 /** Condição para pulverizar: vento 3–10 km/h, até 30 °C, umidade acima de 55 % e sem chuva. */

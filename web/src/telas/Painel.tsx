@@ -951,7 +951,8 @@ function Celular() {
       {c && (
         <Link to="/clima" className="celular-tempo">
           <Medida>
-            <IconeTempo codigo={c.dias[0].codigo} tam={17} /> {n0(proximas(c, 1)[0]?.temp ?? c.dias[0].max)} °C
+            <IconeTempo codigo={proximas(c, 1)[0]?.codigo ?? c.dias[0].codigo} noite={proximas(c, 1)[0]?.noite} tam={17} />{' '}
+            {n0(proximas(c, 1)[0]?.temp ?? c.dias[0].max)} °C
           </Medida>
           <Medida Icone={Wind}>{n0(proximas(c, 1)[0]?.vento ?? 0)} km/h</Medida>
           <Medida Icone={CloudRain}>

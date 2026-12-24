@@ -28,7 +28,7 @@ export async function clima(lat: number, lng: number) {
     const base = `${chave ? 'https://customer-api.open-meteo.com' : 'https://api.open-meteo.com'}/v1/forecast?latitude=${la}&longitude=${ln}&timezone=auto&forecast_days=7${chave ? `&apikey=${chave}` : ''}`
     const [j, a] = await Promise.all([
       pedir(
-        `${base}&hourly=temperature_2m,relative_humidity_2m,precipitation,precipitation_probability,wind_speed_10m,wind_direction_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,weather_code,wind_speed_10m_max`,
+        `${base}&hourly=temperature_2m,relative_humidity_2m,precipitation,precipitation_probability,wind_speed_10m,wind_direction_10m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,weather_code,wind_speed_10m_max`,
       ).then(r => r.json() as any),
       // Chuva e evapotranspiração dos últimos três meses, para o balanço de água. Se falhar, a previsão segue sem ele.
       pedir(`${base}&past_days=92&daily=precipitation_sum,et0_fao_evapotranspiration`)
@@ -53,6 +53,7 @@ export async function clima(lat: number, lng: number) {
         chuva: h.precipitation[i],
         probChuva: h.precipitation_probability[i] ?? 0,
         codigo: h.weather_code[i] ?? 3,
+        noite: h.is_day?.[i] === 0,
       })),
       dias: d.time.map((data: string, i: number) => ({
         data,

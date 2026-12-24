@@ -1,6 +1,6 @@
 import turfCentroid from '@turf/centroid'
 import { useQuery } from '@tanstack/react-query'
-import { Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, Sun } from 'lucide-react'
+import { Cloud, CloudFog, CloudLightning, CloudMoon, CloudRain, CloudSun, Moon, Sun } from 'lucide-react'
 import type { DiaAgua } from '../../../shared/agua.ts'
 import { condicaoPulverizar, type HoraClima } from '../../../shared/regras.ts'
 import { api, useDados } from '../dados.tsx'
@@ -24,9 +24,10 @@ export function useClima() {
     queryFn: () => api(`/clima?lat=${p![1]}&lng=${p![0]}`),
   })
 }
-export function IconeTempo({ codigo, tam = 24 }: { codigo: number; tam?: number }) {
+export function IconeTempo({ codigo, noite, tam = 24 }: { codigo: number; noite?: boolean; tam?: number }) {
+  const [ceu, nuvens] = noite ? [Moon, CloudMoon] : [Sun, CloudSun]
   const I =
-    codigo === 0 ? Sun : codigo <= 2 ? CloudSun : codigo === 3 ? Cloud : codigo <= 48 ? CloudFog : codigo >= 95 ? CloudLightning : CloudRain
+    codigo === 0 ? ceu : codigo <= 2 ? nuvens : codigo === 3 ? Cloud : codigo <= 48 ? CloudFog : codigo >= 95 ? CloudLightning : CloudRain
   return <I size={tam} strokeWidth={1.5} aria-hidden />
 }
 const TEMPO: [number, string][] = [
@@ -42,7 +43,8 @@ const TEMPO: [number, string][] = [
   [86, 'Neve'],
   [99, 'Trovoada'],
 ]
-export const textoTempo = (codigo: number) => TEMPO.find(([ate]) => codigo <= ate)?.[1] ?? 'Nublado'
+export const textoTempo = (codigo: number, noite?: boolean) =>
+  noite && codigo === 2 ? 'Algumas nuvens' : (TEMPO.find(([ate]) => codigo <= ate)?.[1] ?? 'Nublado')
 const agoraISO = () => {
   const d = new Date()
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 13)
