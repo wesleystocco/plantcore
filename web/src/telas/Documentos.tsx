@@ -2,7 +2,7 @@
 import { BadgeCheck, Download, Droplets, ExternalLink, FileText, FilePlus2, FlaskConical, Handshake, Landmark, Leaf, type LucideIcon, MapPinned, Plus, Receipt, ScrollText, ShieldCheck, Sprout } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { TIPOS_DOCUMENTO } from '../../../shared/esquemas.ts'
+import { TIPOS_DOCUMENTO } from '../../../shared/nomes.ts'
 import { diasEntre } from '../../../shared/regras.ts'
 import { Faixa, Gaveta, Opcoes, Secao, Selo, useAbrirPorLink, Vazio } from '../comp/base.tsx'
 import { Formulario } from '../comp/formulario.tsx'

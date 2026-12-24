@@ -2,7 +2,7 @@
 import { Check, Play, ShieldCheck, WifiOff } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { Link } from 'react-router'
-import { TIPOS_OPERACAO } from '../../../shared/esquemas.ts'
+import { TIPOS_OPERACAO } from '../../../shared/nomes.ts'
 import { diasEntre, somarDias } from '../../../shared/regras.ts'
 import { corArea, useAgir, useChave, useDados, useIndice } from '../dados.tsx'
 import { data, dataAno, lerNumero, n1, plural, qtd, quando, reais } from '../formato.ts'

@@ -1,6 +1,6 @@
 // Roteiro de caminhada: o que costuma aparecer em cada fase da cultura no Brasil e onde procurar.
 // É um lembrete geral para não esquecer nada; quem confirma e recomenda é o agrônomo.
-import type { TIPOS_OCORRENCIA } from './esquemas.ts'
+import type { TIPOS_OCORRENCIA } from './nomes.ts'
 
 export interface Olhar {
   /** Tipo da ocorrência, para abrir o registro já preenchido. */

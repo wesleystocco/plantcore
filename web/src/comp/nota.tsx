@@ -1,7 +1,7 @@
 // Entrada no estoque pela nota do fornecedor: lê o XML no aparelho, casa os itens e lança tudo de uma vez.
 import { CalendarClock, FileUp, PackageCheck, ReceiptText, Wallet } from 'lucide-react'
 import { type FormEvent, useRef, useState } from 'react'
-import { CATEGORIAS, UNIDADES } from '../../../shared/esquemas.ts'
+import { CATEGORIAS, UNIDADES } from '../../../shared/nomes.ts'
 import { type Categoria, casarProduto, converter, type ItemNota, lerNfe, type Nota, type Unidade } from '../../../shared/nfe.ts'
 import { useChave, useDados, useIndice } from '../dados.tsx'
 import { dataAno, lerNumero, plural, qtd, reais } from '../formato.ts'

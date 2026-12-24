@@ -13,10 +13,24 @@ beforeAll(async () => {
 
 describe('acesso', () => {
   it('exige sessão', async () => expect((await pessoa('x').pedir('GET', '/retrato')).status).toBe(401))
+  it('a hospedagem consulta a saúde do servidor sem precisar entrar', async () => expect(await pessoa('x').pedir('GET', '/saude')).toEqual({ status: 200, d: { ok: true } }))
   it('recusa senha errada sem revelar se o e-mail existe', async () => {
     const x = pessoa('x'), a = await x.pedir('POST', '/entrar', { email: ana.email, senha: 'errada' }), c = await x.pedir('POST', '/entrar', { email: 'nao@existe.test', senha: 'errada' })
     expect([a.status, c.status]).toEqual([401, 401]); expect(a.d).toEqual(c.d)
   })
+  it('segura quem tenta adivinhar a senha, mesmo trocando o endereço que diz ter', async () => {
+    process.env.CABECALHO_IP = 'x-forwarded-for'
+    // O visitante escreve o que quiser no começo da lista; quem acrescenta o último item é a hospedagem.
+    const tentar = (i: number, ip: string, email = 'alvo@teste.test') => pessoa('x').pedir('POST', '/entrar', { email, senha: 'errada' }, { 'x-forwarded-for': `10.0.0.${i}, ${ip}` })
+    for (let i = 0; i < 8; i++) expect((await tentar(i, '203.0.113.7')).status).toBe(401)
+    expect((await tentar(9, '203.0.113.7')).status).toBe(429)
+    expect((await tentar(9, '203.0.113.8')).status).toBe(401)
+    // De muitos lugares ao mesmo tempo, o próprio e-mail tem limite, sem travar os outros.
+    for (let i = 10; i < 51; i++) await tentar(i, `198.51.100.${i}`)
+    expect((await tentar(1, '192.0.2.1')).status).toBe(429)
+    expect((await tentar(1, '192.0.2.1', 'outro@teste.test')).status).toBe(401)
+    delete process.env.CABECALHO_IP
+  }, 30_000)
   it('um cliente não alcança dados de outro', async () => {
     expect((await bia.retrato()).areas).toEqual([])
     expect((await bia.acao('areaEditar', { id: areaId, nome: 'X', tipo: 'talhao', posse: 'propria' })).status).toBe(404)

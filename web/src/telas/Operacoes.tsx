@@ -1,7 +1,7 @@
 import { Clock, Download, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { TIPOS_OPERACAO } from '../../../shared/esquemas.ts'
+import { TIPOS_OPERACAO } from '../../../shared/nomes.ts'
 import { somarDias } from '../../../shared/regras.ts'
 import { csv, Faixa, Opcoes, Secao, Silhueta, useAbrirPorLink, Vazio } from '../comp/base.tsx'
 import { Comeco } from '../comp/comeco.tsx'

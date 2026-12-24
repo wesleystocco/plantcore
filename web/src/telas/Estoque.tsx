@@ -1,7 +1,7 @@
 import { ArrowDownLeft, ArrowUpRight, Check, Download, FileUp, PackagePlus, Plus, Scale, Share2, TriangleAlert } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { Link } from 'react-router'
-import { CATEGORIAS, UNIDADES } from '../../../shared/esquemas.ts'
+import { CATEGORIAS, UNIDADES } from '../../../shared/nomes.ts'
 import { diasEntre, somarDias } from '../../../shared/regras.ts'
 import { Colunas, csv, Faixa, Gaveta, Secao, Selo, Silhueta, useAbrirPorLink, useDica, Vazio } from '../comp/base.tsx'
 import { Comeco } from '../comp/comeco.tsx'

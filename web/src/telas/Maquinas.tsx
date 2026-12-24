@@ -1,6 +1,6 @@
 import { ChevronRight, Download, Fuel, Plus, Wrench } from 'lucide-react'
 import { useState } from 'react'
-import { TIPOS_OPERACAO } from '../../../shared/esquemas.ts'
+import { TIPOS_OPERACAO } from '../../../shared/nomes.ts'
 import { revisao } from '../../../shared/regras.ts'
 import { BotaoSeguro, Colunas, csv, Faixa, Gaveta, Opcoes, Secao, Selo, useAbrirPorLink, useDica } from '../comp/base.tsx'
 import { Comeco, Convite } from '../comp/comeco.tsx'

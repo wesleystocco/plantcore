@@ -28,12 +28,14 @@ export function useAbrirPorLink(chave: string, abrir: (id: string) => void) {
   }, [id])
 }
 
+/** Sem internet, uma foto que ainda não foi baixada deixa só o tom dela no lugar, nunca um ícone quebrado. */
+export const semFoto = (e: { currentTarget: HTMLImageElement }) => { e.currentTarget.style.visibility = 'hidden' }
 /** Foto de fundo em alta resolução: o navegador escolhe até 3840 px conforme a tela. */
 export function Foto({ nome, foco = 'center', sizes = '100vw', alt = '' }: { nome: string; foco?: string; sizes?: string; alt?: string }) {
   return (
     <picture style={tomDaFoto(nome)}>
       <source type="image/avif" srcSet={[1280, 2560, 3840].map((w) => `/fotos/${nome}-${w}.avif ${w}w`).join(', ')} sizes={sizes} />
-      <img src={`/fotos/${nome}-2560.webp`} alt={alt} decoding="async" fetchPriority="high" style={{ objectPosition: foco }} />
+      <img src={`/fotos/${nome}-2560.webp`} alt={alt} decoding="async" fetchPriority="high" style={{ objectPosition: foco }} onError={semFoto} />
     </picture>
   )
 }
@@ -87,7 +89,7 @@ export const FotoCartao = ({ nome, sizes = '420px', alt = '' }: { nome: string; 
   return (
     <picture className="foto-cartao" style={tomDaFoto(nome)}>
       <source type="image/avif" srcSet={`/fotos/${nome}-${a}.avif ${a}w, /fotos/${nome}-${b}.avif ${b}w`} sizes={sizes} />
-      <img src={`/fotos/${nome}-${b}.webp`} alt={alt} loading="lazy" decoding="async" style={{ objectPosition: focoDaFoto(nome) }} />
+      <img src={`/fotos/${nome}-${b}.webp`} alt={alt} loading="lazy" decoding="async" style={{ objectPosition: focoDaFoto(nome) }} onError={semFoto} />
     </picture>
   )
 }

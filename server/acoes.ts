@@ -117,7 +117,7 @@ export const acoes = {
     return { ids }
   },
   async cultivoEditar(db: Db, c: Ctx, d: D<'cultivoEditar'>) {
-    const k = await achar(db, 'cultivos', c, d.id, true), a = await achar(db, 'areas', c, k.area_id)
+    const k = await achar(db, 'cultivos', c, d.id, true), a = await achar(db, 'areas', c, k.area_id, true)
     if (!['planejado', 'em_campo'].includes(k.situacao)) throw new Recusa('Este cultivo já foi encerrado.', 409)
     if (k.situacao !== 'planejado' && d.culturaId !== k.cultura_id) throw new Recusa('A cultura não pode mudar depois do plantio.', 409)
     await conferirPeriodo(db, c, k.area_id, a.nome, k.plantio_real ?? d.plantioPrevisto, d.colheitaPrevista, d.id)

@@ -50,8 +50,10 @@ export function criarApp(b: Banco, opc: { demo?: (b: Banco, papel?: Papel) => Pr
   })
 
   // ── Entrada ──
-  const falhas = limitador(8, 10), falhasIp = limitador(60, 10), criacoes = limitador(20, 60)
-  const ip = (c: Context) => (process.env.ATRAS_DE_PROXY === '1' ? c.req.header('x-forwarded-for')?.split(',')[0].trim() : undefined) ?? (c.env as any)?.incoming?.socket?.remoteAddress ?? 'local'
+  // Três limites juntos: a mesma pessoa no mesmo lugar, o mesmo lugar com vários e-mails e o mesmo e-mail atacado de vários lugares.
+  const falhas = limitador(8, 10), falhasIp = limitador(60, 10), falhasEmail = limitador(50, 10), criacoes = limitador(20, 60)
+  // Só confia no cabeçalho que a própria hospedagem preenche. Em uma lista, o último item é o que ela acrescentou; o resto quem escreve é o visitante.
+  const ip = (c: Context) => (process.env.CABECALHO_IP && c.req.header(process.env.CABECALHO_IP)?.split(',').at(-1)?.trim()) || (c.env as any)?.incoming?.socket?.remoteAddress || 'local'
   const abrir = async (c: Context, usuarioId: string) => {
     const t = novoToken()
     await b.q('delete from sessoes where expira_em < now()')
@@ -60,11 +62,13 @@ export function criarApp(b: Banco, opc: { demo?: (b: Banco, papel?: Papel) => Pr
     return c.json({ ok: true })
   }
   app.get('/config', c => c.json({ demo: !!opc.demo }))
+  // A hospedagem consulta este endereço para saber se o servidor e o banco estão de pé.
+  app.get('/saude', async c => { await b.q('select 1'); return c.json({ ok: true }) })
   app.post('/entrar', async c => {
     const d = E.entrar.parse(await c.req.json()), email = d.email.toLowerCase(), k = `${email}|${ip(c)}`
-    if (falhas.cheio(k) || falhasIp.cheio(ip(c))) return c.json({ erro: 'Muitas tentativas. Aguarde 10 minutos.' }, 429)
+    if (falhas.cheio(k) || falhasIp.cheio(ip(c)) || falhasEmail.cheio(email)) return c.json({ erro: 'Muitas tentativas. Aguarde 10 minutos.' }, 429)
     const [u] = await b.q('select id,senha_hash from usuarios where lower(email)=$1 and ativo', [email])
-    if (!(await conferir(d.senha, u?.senha_hash))) { falhas.somar(k); falhasIp.somar(ip(c)); return c.json({ erro: 'E-mail ou senha não conferem.' }, 401) }
+    if (!(await conferir(d.senha, u?.senha_hash))) { falhas.somar(k); falhasIp.somar(ip(c)); falhasEmail.somar(email); return c.json({ erro: 'E-mail ou senha não conferem.' }, 401) }
     falhas.zerar(k); return abrir(c, u.id)
   })
   app.post('/conta', async c => {

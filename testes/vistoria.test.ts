@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { TIPOS_OCORRENCIA } from '../shared/esquemas.ts'
+import { TIPOS_OCORRENCIA } from '../shared/nomes.ts'
 import { perimetroM } from '../shared/regras.ts'
 import { fasesDe, oQueOlhar } from '../shared/vistoria.ts'
 

@@ -1,0 +1,33 @@
+# Publica o Plantcore na Render, com o próprio PostgreSQL: em New > Blueprint, escolha este repositório.
+#
+# Os planos gratuitos bastam para mostrar o sistema, mas não para guardar dados de cliente: o servidor dorme depois
+# de 15 minutos parado e o banco gratuito vence em 30 dias. Para vender, troque os dois "plan" por planos pagos
+# (a partir de 0.5c-512mb no servidor e 0.1c-256mb no banco) e DEMO por "0".
+databases:
+  - name: plantcore-banco
+    databaseName: plantcore
+    plan: free
+    region: virginia
+    postgresMajorVersion: "17"
+    ipAllowList: [] # ninguém de fora alcança o banco, só o servidor
+
+services:
+  - type: web
+    name: plantcore
+    runtime: node
+    plan: free
+    region: virginia
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/saude
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: plantcore-banco
+          property: connectionString
+      - key: NODE_ENV
+        value: production
+      - key: DEMO
+        value: "1"
+      - key: CABECALHO_IP
+        value: cf-connecting-ip

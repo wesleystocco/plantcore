@@ -1,5 +1,5 @@
 // Leitura da nota fiscal eletrônica (modelo 55) que o fornecedor manda em XML junto com o DANFE.
-import type { CATEGORIAS, UNIDADES } from './esquemas.ts'
+import type { CATEGORIAS, UNIDADES } from './nomes.ts'
 
 export type Categoria = (typeof CATEGORIAS)[number]
 export type Unidade = (typeof UNIDADES)[number]

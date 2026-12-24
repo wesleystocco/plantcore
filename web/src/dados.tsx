@@ -190,7 +190,8 @@ export function Dados({ children, carregando, semSessao, semConexao }: { childre
     staleTime: 30_000,
     // Ao abrir o aplicativo, sempre confere com o servidor: a sessão pode ter vencido e o que está guardado, mudado.
     refetchOnMount: 'always',
-    refetchInterval: 120_000,
+    // Na demonstração recém-criada o vigor chega do satélite nos primeiros segundos; confere mais vezes no primeiro minuto.
+    refetchInterval: (q) => (q.state.data?.org.demo && q.state.dataUpdateCount < 12 ? 5_000 : 120_000),
     placeholderData: (p) => p,
     retry: (n, e) => semResposta(e) && n < 2,
   })

@@ -1,4 +1,4 @@
-import { TIPOS_OCORRENCIA } from '../../../shared/esquemas.ts'
+import { TIPOS_OCORRENCIA } from '../../../shared/nomes.ts'
 import { useDados, useIndice } from '../dados.tsx'
 import { quando } from '../formato.ts'
 import type { Ocorrencia } from '../tipos.ts'

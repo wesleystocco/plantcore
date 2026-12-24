@@ -2,7 +2,7 @@
 import { ArrowUpRight, type LucideIcon } from 'lucide-react'
 import { type CSSProperties, type PointerEvent, type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { FotoCartao, useDica } from './base.tsx'
+import { FotoCartao, semFoto, useDica } from './base.tsx'
 
 // ───────────── Fotos ─────────────
 const semAcento = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
@@ -59,7 +59,7 @@ export function CartaoFoto({ foto, src, para, tocar, className = '', children, s
     <>
       {src ? (
         <picture className="foto-cartao">
-          <img src={src} alt="" loading="lazy" decoding="async" />
+          <img src={src} alt="" loading="lazy" decoding="async" onError={semFoto} />
         </picture>
       ) : (
         <FotoCartao nome={foto!} sizes={sizes} />

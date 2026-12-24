@@ -1,15 +1,15 @@
 {
   "name": "plantcore",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "scripts": {
-    "dev": "concurrently -k -n servidor,tela -c green,yellow \"node --watch server/index.ts 8787\" \"vite\"",
-    "build": "vite build",
-    "start": "node --disable-warning=ExperimentalWarning server/index.ts",
+    "dev": "concurrently -k -n servidor,tela -c green,yellow \"node --watch --env-file-if-exists=.env server/index.ts 8787\" \"vite\"",
+    "build": "vite build && node scripts/compactar.mjs",
+    "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env server/index.ts",
     "teste": "vitest run",
     "tipos": "tsc -p .",
     "formatar": "prettier --write ."
@@ -49,11 +49,17 @@
     "@types/shpjs": "^3.4.7",
     "@vitejs/plugin-react": "^6.4.0",
     "concurrently": "^10.1.0",
+    "prettier": "^3.10.3",
     "sharp": "^0.35.6",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "workbox-build": {
+      "glob": "^15.0.10"
+    }
   }
 }

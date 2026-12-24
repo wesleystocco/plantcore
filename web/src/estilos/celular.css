@@ -273,6 +273,12 @@
     padding-inline: 16px;
   }
 
+  /* Aviso de sinal vira só o ícone, e a marca só o símbolo, para o cabeçalho caber */
+  .sinal > span,
+  .topo:has(.sinal) .marca span {
+    display: none;
+  }
+
   /* No celular as telas moram em "Mais"; o menu da conta fica só com o que é da pessoa */
   .menu > .menu-caixa > a {
     display: none;

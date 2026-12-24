@@ -1,9 +1,11 @@
 // A demonstração usa as mesmas ações do sistema: se ela fecha, as contas do sistema fecham.
-import { beforeAll, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, expect, it, vi } from 'vitest'
 vi.mock('../server/externo.ts', async (o) => ({ ...(await o<typeof import('../server/externo.ts')>()), atualizarNdvi: async () => ({ novas: 0, falhas: 0 }) }))
-import { abrirBanco, type Banco } from '../server/db/banco.ts'
+import type { Banco } from '../server/db/banco.ts'
 import { entrarNaDemo } from '../server/db/demo.ts'
 import { retrato } from '../server/retrato.ts'
+import { PAPEIS } from '../shared/regras.ts'
+import { bancoDeTeste } from './apoio.ts'
 
 let b: Banco, r: any, usuarioId: string
 const ler = async (id: string) => {
@@ -11,10 +13,12 @@ const ler = async (id: string) => {
   return retrato(b, { orgId: u.org_id, usuarioId: id, papel: 'proprietario' }) as any
 }
 beforeAll(async () => {
-  b = await abrirBanco(undefined, 'memoria')
+  b = await bancoDeTeste()
   usuarioId = await entrarNaDemo(b)
   r = await ler(usuarioId)
 }, 90_000)
+
+afterAll(() => b.fechar())
 
 it('estoque e silos nunca ficam negativos', () => {
   for (const p of r.produtos) expect(p.saldo, p.nome).toBeGreaterThanOrEqual(-0.001)
@@ -26,6 +30,12 @@ it('estoque e silos nunca ficam negativos', () => {
 })
 it('cada talhão tem histórico de três safras', () => {
   for (const a of r.areas.filter((a: any) => a.tipo === 'talhao')) expect(new Set(r.historico.filter((h: any) => h.areaId === a.id).map((h: any) => h.safra)).size).toBe(3)
+})
+it('mostra a fazenda pelos olhos de cada função, sempre com alguém da mesma equipe', async () => {
+  for (const papel of PAPEIS) {
+    const [u] = await b.q('select org_id,papel,ativo from usuarios where id=$1', [await entrarNaDemo(b, 14, papel)])
+    expect(u, papel).toEqual({ org_id: r.org.id, papel, ativo: true })
+  }
 })
 it('entrar de novo não recria a fazenda; vencida, ela é refeita e guarda o vigor do satélite', async () => {
   expect(await entrarNaDemo(b)).toBe(usuarioId)

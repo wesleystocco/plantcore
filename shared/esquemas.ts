@@ -1,5 +1,6 @@
-// Contrato de entrada do sistema. O servidor valida tudo com estes esquemas; o aplicativo só usa os tipos e os nomes.
+// Contrato de entrada do sistema. O servidor valida tudo com estes esquemas; o aplicativo só usa os tipos.
 import { z } from 'zod'
+import { CATEGORIAS, POSSES, TIPOS_AREA, TIPOS_DOCUMENTO, TIPOS_OCORRENCIA, TIPOS_OPERACAO, UNIDADES } from './nomes.ts'
 import { PAPEIS } from './regras.ts'
 
 const id = z.uuid()
@@ -17,53 +18,6 @@ export const geometria = z.union([
   z.object({ type: z.literal('Polygon'), coordinates: z.array(anel).min(1).max(50) }),
   z.object({ type: z.literal('MultiPolygon'), coordinates: z.array(z.array(anel).min(1).max(50)).min(1).max(50) }),
 ])
-
-export const TIPOS_AREA = { talhao: 'Talhão', preservacao: 'Preservação', agua: 'Água', instalacao: 'Instalações' } as const
-export const POSSES = { propria: 'Própria', arrendada: 'Arrendada', parceria: 'Parceria' } as const
-export const TIPOS_OPERACAO = {
-  preparo: 'Preparo de solo',
-  plantio: 'Plantio',
-  adubacao: 'Adubação',
-  pulverizacao: 'Pulverização',
-  irrigacao: 'Irrigação',
-  colheita: 'Colheita',
-  outro: 'Outro serviço',
-} as const
-export const CATEGORIAS = ['Sementes', 'Fertilizantes', 'Herbicidas', 'Fungicidas', 'Inseticidas', 'Adjuvantes', 'Corretivos', 'Outros'] as const
-export const UNIDADES = ['kg', 'L', 'un', 'sc', 't'] as const
-export const TIPOS_OCORRENCIA = {
-  praga: 'Praga',
-  doenca: 'Doença',
-  daninha: 'Planta daninha',
-  falha: 'Falha de estande',
-  agua: 'Falta ou excesso de água',
-  clima: 'Dano por clima',
-  outro: 'Outro',
-} as const
-export const TIPOS_DOCUMENTO = {
-  car: 'CAR',
-  matricula: 'Matrícula do imóvel',
-  ccir: 'CCIR',
-  itr: 'ITR',
-  georreferenciamento: 'Georreferenciamento',
-  arrendamento: 'Arrendamento ou parceria',
-  licenca: 'Licença ambiental',
-  outorga: 'Outorga de água',
-  receituario: 'Receituário agronômico',
-  laudo: 'Laudo ou análise',
-  seguro: 'Seguro agrícola',
-  contrato: 'Contrato',
-  nota: 'Nota fiscal',
-  outro: 'Outro documento',
-} as const
-export const NOMES_PAPEL: Record<(typeof PAPEIS)[number], string> = {
-  proprietario: 'Proprietário',
-  gerente: 'Gerente agrícola',
-  agronomo: 'Agrônomo',
-  almoxarife: 'Almoxarife',
-  operador: 'Operador',
-  financeiro: 'Financeiro',
-}
 
 const chaves = <T extends Record<string, string>>(o: T) => z.enum(Object.keys(o) as [keyof T & string, ...(keyof T & string)[]])
 const insumos = z
@@ -274,65 +228,3 @@ export const E = {
   pessoaEditar: z.object({ id, nome, papel: z.enum(PAPEIS), custoHora: nn, ativo: z.boolean(), senha: opc(senha) }),
 }
 export type Entrada<K extends keyof typeof E> = z.input<(typeof E)[K]>
-
-/** Como cada ação aparece na lista de atividades. */
-export const NOMES_ACAO: Record<string, string> = {
-  fazenda: 'cadastrou uma fazenda',
-  fazendaEditar: 'alterou os dados da fazenda',
-  areas: 'adicionou áreas ao mapa',
-  areaEditar: 'alterou uma área',
-  areaArquivar: 'arquivou uma área',
-  solo: 'lançou uma análise de solo',
-  soloExcluir: 'excluiu uma análise de solo',
-  chuva: 'registrou chuva',
-  safra: 'criou uma safra',
-  safraEditar: 'alterou uma safra',
-  safraExcluir: 'excluiu uma safra',
-  cultura: 'cadastrou uma cultura',
-  culturaEditar: 'alterou uma cultura',
-  cultivos: 'planejou cultivos',
-  cultivoEditar: 'alterou um cultivo',
-  cultivoExcluir: 'excluiu um cultivo planejado',
-  encerrarCultivo: 'encerrou um cultivo',
-  operacao: 'planejou operações',
-  operacaoEditar: 'alterou uma operação',
-  iniciarOperacao: 'iniciou uma operação',
-  concluirOperacao: 'concluiu uma operação',
-  validarOperacao: 'validou uma operação',
-  reabrirOperacao: 'reabriu uma operação',
-  cancelarOperacao: 'cancelou uma operação',
-  produto: 'cadastrou um produto',
-  produtoEditar: 'alterou um produto',
-  produtoExcluir: 'excluiu um produto',
-  entrada: 'deu entrada no estoque',
-  nota: 'lançou uma nota de compra',
-  ajuste: 'ajustou o estoque',
-  maquina: 'cadastrou uma máquina',
-  maquinaEditar: 'alterou uma máquina',
-  maquinaExcluir: 'excluiu uma máquina',
-  manutencao: 'registrou manutenção',
-  manutencaoExcluir: 'excluiu uma manutenção',
-  abastecimento: 'registrou abastecimento',
-  abastecimentoExcluir: 'excluiu um abastecimento',
-  silo: 'cadastrou um silo',
-  siloEditar: 'alterou um silo',
-  siloExcluir: 'excluiu um silo',
-  carga: 'pesou uma carga',
-  cargaExcluir: 'excluiu uma carga',
-  contrato: 'registrou um contrato',
-  contratoEditar: 'alterou um contrato',
-  contratoExcluir: 'excluiu um contrato',
-  entrega: 'registrou uma entrega',
-  entregaExcluir: 'excluiu uma entrega',
-  lancamento: 'lançou uma conta',
-  lancamentoEditar: 'alterou uma conta',
-  lancamentoExcluir: 'excluiu uma conta',
-  pagarLancamento: 'deu baixa em uma conta',
-  ocorrencia: 'registrou uma ocorrência',
-  resolverOcorrencia: 'resolveu uma ocorrência',
-  documento: 'guardou um documento',
-  documentoEditar: 'alterou um documento',
-  documentoExcluir: 'excluiu um documento',
-  pessoa: 'adicionou uma pessoa à equipe',
-  pessoaEditar: 'alterou uma pessoa da equipe',
-}

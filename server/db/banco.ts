@@ -15,17 +15,25 @@ export async function abrirBanco(url = process.env.DATABASE_URL, pasta = process
     const { default: pg } = await import('pg')
     for (const [oid, f] of Object.entries(TIPOS)) pg.types.setTypeParser(Number(oid), f as any)
     const pool = new pg.Pool({ connectionString: url, max: 20 })
+    // O banco pode reiniciar com conexões paradas abertas; sem isto, o aviso derrubaria o servidor inteiro.
+    pool.on('error', e => console.error('Conexão com o banco perdida:', e.message))
     banco = {
       q: async (s, p) => (await pool.query(s, p as any[])).rows as any,
       roteiro: async s => { await pool.query(s) },
       fechar: () => pool.end(),
       async tx(f) {
-        const c = await pool.connect()
-        try {
-          await c.query('begin')
-          const r = await f({ q: async (s, p) => (await c.query(s, p as any[])).rows as any })
-          await c.query('commit'); return r
-        } catch (e) { await c.query('rollback'); throw e } finally { c.release() }
+        for (let vez = 1; ; vez++) {
+          const c = await pool.connect()
+          try {
+            await c.query('begin')
+            const r = await f({ q: async (s, p) => (await c.query(s, p as any[])).rows as any })
+            await c.query('commit'); return r
+          } catch (e) {
+            await c.query('rollback').catch(() => {})
+            // Duas gravações esperando uma pela outra: o banco desfaz uma delas por inteiro, e ela pode ser refeita sem ninguém perceber.
+            if (vez === 3 || !['40P01', '40001'].includes((e as any).code)) throw e
+          } finally { c.release() }
+        }
       },
     }
   } else {

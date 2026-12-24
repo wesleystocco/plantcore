@@ -2,7 +2,7 @@
 import { ClipboardList, FileText, type LucideIcon, Package, Search, Tractor, UserRound } from 'lucide-react'
 import { type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { NOMES_PAPEL, TIPOS_DOCUMENTO } from '../../../shared/esquemas.ts'
+import { NOMES_PAPEL, TIPOS_DOCUMENTO } from '../../../shared/nomes.ts'
 import { corArea, useDados, useIndice } from '../dados.tsx'
 import { n1, qtd, quando } from '../formato.ts'
 import { Silhueta } from './base.tsx'

@@ -5,6 +5,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { type RefObject, useEffect, useRef, useState } from 'react'
 import { TerraDraw, TerraDrawModeUndoRedo, TerraDrawPolygonMode, TerraDrawSelectMode, TerraDrawSessionUndoRedo, ValidateNotSelfIntersecting } from 'terra-draw'
 import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter'
+import { RELEVO_PADRAO, SATELITE_PADRAO } from '../../../shared/mapas.ts'
 import { areaHa } from '../../../shared/regras.ts'
 import type { Area, Ocorrencia } from '../tipos.ts'
 import { encaixar } from './camera.ts'
@@ -19,8 +20,8 @@ export type Desenho = { modo: 'novo' } | { modo: 'editar'; area: Area } | null
 export interface Controle { aproximar(n: number): void; centralizar(): void; desfazer(): void; ir(lng: number, lat: number, zoom: number): void; /** Mostra onde a pessoa está e acompanha. */ gps(): void }
 
 // `blankTile=false`: onde não há imagem nítida no zoom pedido, o mapa segue com a anterior.
-const SATELITE = import.meta.env.VITE_SATELITE_URL ?? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false'
-const RELEVO = import.meta.env.VITE_RELEVO_URL ?? 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'
+const SATELITE = import.meta.env.VITE_SATELITE_URL || SATELITE_PADRAO
+const RELEVO = import.meta.env.VITE_RELEVO_URL || RELEVO_PADRAO
 const VERDE_LUZ = '#9dff86'
 /** Quanto a terra dos vizinhos escurece. */
 const SOMBRA = 0.56

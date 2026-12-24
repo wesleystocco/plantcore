@@ -1,5 +1,5 @@
 // Formulários de cadastro usados em mais de uma tela.
-import { POSSES, TIPOS_AREA } from '../../../shared/esquemas.ts'
+import { POSSES, TIPOS_AREA } from '../../../shared/nomes.ts'
 import { useDados, useIndice } from '../dados.tsx'
 import { mes, plural } from '../formato.ts'
 import type { Area, Retrato } from '../tipos.ts'

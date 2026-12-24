@@ -13,7 +13,7 @@ import { BarChart3, CalendarRange, ClipboardList, CloudSun, FolderOpen, LayoutDa
 import { Component, lazy, type ReactNode, StrictMode, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, NavLink, Route, Routes, useLocation } from 'react-router'
-import { NOMES_PAPEL } from '../../shared/esquemas.ts'
+import { NOMES_PAPEL } from '../../shared/nomes.ts'
 import { PAPEIS } from '../../shared/regras.ts'
 import { ComDica, Foto, Marca, useTema } from './comp/base.tsx'
 import { api, Dados, limparAparelho, useDados } from './dados.tsx'
@@ -158,9 +158,10 @@ function Moldura() {
             <Search size={18} strokeWidth={1.8} />
           </button>
           {(!online || aEnviar > 0) && (
-            <button className="pilula vidro" onClick={() => void sincronizar()} title="Tentar enviar agora">
+            <button className="pilula vidro sinal" onClick={() => void sincronizar()} title="Tentar enviar agora" aria-label={aEnviar ? `${aEnviar} a enviar` : 'Sem sinal'}>
               {online ? <RefreshCw size={16} /> : <WifiOff size={16} />}
-              {aEnviar ? `${aEnviar} a enviar` : 'Sem sinal'}
+              {aEnviar > 0 && <b>{aEnviar}</b>}
+              <span>{aEnviar ? 'a enviar' : 'Sem sinal'}</span>
             </button>
           )}
           <span className="so-largo">{escolherFazenda}</span>

@@ -2,7 +2,7 @@
 import { ArrowLeft, Printer } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { TIPOS_OPERACAO } from '../../../shared/esquemas.ts'
+import { TIPOS_OPERACAO } from '../../../shared/nomes.ts'
 import { diasEntre } from '../../../shared/regras.ts'
 import { lerSolo } from '../../../shared/solo.ts'
 import { Foto, Vazio } from '../comp/base.tsx'

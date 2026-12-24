@@ -1,13 +1,24 @@
 import { describe, expect, it } from 'vitest'
 import { aguaNoSolo, deltaT, diasDeReserva, kc, reservaDoSolo } from '../shared/agua.ts'
 import { vigorAbaixo } from '../shared/regras.ts'
-import { areaHa, baixarLotes, calagem, classificarCarga, condicaoPulverizar, necessidadeInsumos, pode, resultadoCultivo, revisao, veValores } from '../shared/regras.ts'
+import { alqueires, areaHa, baixarLotes, calagem, classificarCarga, condicaoPulverizar, necessidadeInsumos, pode, resultadoCultivo, revisao, veValores } from '../shared/regras.ts'
 
 describe('área', () => {
   it('mede ~100 ha em um quadrado de 1 km', () => {
     const d = 1 / 111.32
     const ha = areaHa({ type: 'Polygon', coordinates: [[[0, 0], [d, 0], [d, d], [0, d], [0, 0]]] })
     expect(ha).toBeGreaterThan(99); expect(ha).toBeLessThan(101)
+  })
+})
+describe('alqueire', () => {
+  it('muda de tamanho conforme o estado', () => {
+    expect(alqueires(242, 'SP')).toEqual({ nome: 'paulista', ha: 2.42, v: 100 })
+    expect(alqueires(242, 'PR')!.v).toBe(100)
+    expect(alqueires(242, 'MG')).toMatchObject({ nome: 'mineiro', v: 50 })
+    expect(alqueires(242, 'GO')).toMatchObject({ nome: 'goiano', v: 50 })
+  })
+  it('não inventa medida onde ela não é bem definida', () => {
+    for (const uf of ['RS', 'BA', '', null, undefined]) expect(alqueires(100, uf)).toBeNull()
   })
 })
 describe('classificação da carga', () => {
