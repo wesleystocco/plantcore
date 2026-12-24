@@ -1,18 +1,21 @@
 // A safra inteira em uma tela: dinheiro, área por cultura, equipe, lavouras de perto, tempo, tarefas e vendas.
-import { ArrowRight, Check, CloudRain, Droplets, Sprout, Tractor, Wind } from 'lucide-react'
+import { ArrowRight, Check, CloudRain, Droplets, Plus, Sprout, Tractor, Wind } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { condicaoPulverizar, diasEntre } from '../../../shared/regras.ts'
-import { ListaAvisos, PrimeirosPassos, useAvisos } from '../comp/avisos.tsx'
+import { condicaoPulverizar } from '../../../shared/regras.ts'
+import { oQueOlhar } from '../../../shared/vistoria.ts'
+import { useChuva } from '../comp/agua.tsx'
+import { ListaAvisos, PrimeirosPassos, useAvisos, useEmDia } from '../comp/avisos.tsx'
 import { Foto, Silhueta } from '../comp/base.tsx'
 import { Horas, IconeTempo, melhorJanela, proximas, useClima } from '../comp/clima.tsx'
 import { Comeco } from '../comp/comeco.tsx'
 import { DesenhoFazenda } from '../comp/desenho.tsx'
+import { focoDaFoto } from '../comp/foco.ts'
 import { V_ALVO } from '../comp/situacao.ts'
 import { Anel, Bussola, Cartao, CartaoFoto, Curvas, fotoCultura, fotoMaquina, Medida, Rosca, rumo, type Serie } from '../comp/vidro.tsx'
 import { corNdvi, ndviTxt } from '../comp/vigor.ts'
 import { COR_TIPO, corArea, custoDireto, useDados, useIndice } from '../dados.tsx'
-import { data, n0, n1, plural, quando, reaisCurto, semana } from '../formato.ts'
+import { data, ha as txtHa, n0, n1, plural, quando, reaisCurto, semana } from '../formato.ts'
 import type { Area, Cultivo } from '../tipos.ts'
 
 const DIA = 86_400_000
@@ -205,8 +208,8 @@ function AreaPorCultura() {
   // Seis números sempre: as culturas da safra e, se sobrar lugar, o restante da propriedade.
   const mata = r.areas.filter((a) => a.tipo === 'preservacao').reduce((s, a) => s + a.areaHa, 0), sacas = l.reduce((s, x) => s + x.sacas, 0)
   const numeros: [string | null, string, string, string][] = [
-    ...l.slice(0, 6).map((x): [string, string, string, string] => [x.c.cor, n0(x.ha), pct(x.ha / total), x.c.nome]),
-    ...([[null, n0(ix.haLavoura), '', 'Lavoura total'], ...(sacas ? [[null, `${n0(sacas / 1000)} mil`, '', 'Sacas previstas']] : []), ...(mata ? [[null, n0(mata), '', 'Mata preservada']] : []), [null, n0(ix.talhoes.length), '', 'Talhões']] as [null, string, string, string][]),
+    ...l.slice(0, 6).map((x): [string, string, string, string] => [x.c.cor, txtHa(x.ha), pct(x.ha / total), x.c.nome]),
+    ...([['', txtHa(ix.haLavoura), '', 'Lavoura total'], ...(sacas ? [[null, sacas < 10_000 ? n0(sacas) : `${n0(sacas / 1000)} mil`, '', 'Sacas previstas']] : []), ...(mata ? [['', txtHa(mata), '', 'Mata preservada']] : []), [null, n0(ix.talhoes.length), '', 'Talhões']] as [string | null, string, string, string][]),
   ].slice(0, 6)
   return (
     <Cartao titulo="Área plantada por cultura" className="com-linha central" para="/safra">
@@ -231,7 +234,7 @@ function AreaPorCultura() {
             <dd className="numero-grande">
               {cor && <i style={{ background: cor }} />}
               {v}
-              {cor && <small>ha</small>}
+              {cor !== null && <small>ha</small>}
               {sup && <sup>{sup}</sup>}
             </dd>
             <dt className="legenda-num">{t}</dt>
@@ -243,7 +246,7 @@ function AreaPorCultura() {
 }
 
 function Gente() {
-  const { r } = useDados(), ix = useIndice(), time = r.equipe.filter((p) => p.ativo), agora = ix.abertas.filter((o) => o.situacao === 'em_andamento'), o = agora[0] ?? ix.abertas.find((x) => x.maquinaId)
+  const { r, pode } = useDados(), ix = useIndice(), time = r.equipe.filter((p) => p.ativo), agora = ix.abertas.filter((o) => o.situacao === 'em_andamento'), o = agora[0] ?? ix.abertas.find((x) => x.maquinaId)
   const maquina = ix.maquina.get(o?.maquinaId ?? '') ?? r.maquinas[0]
   // Produtividade em relação à meta: compara soja com soja e milho com milho.
   const colhidos = r.cultivos.filter((k) => k.situacao === 'colhido' && k.producaoKg > 0 && k.metaScHa > 0).map((k) => ({ k, sc: k.producaoKg / ix.cultura.get(k.culturaId)!.kgSaca / k.areaHa })).sort((a, b) => b.sc / b.k.metaScHa - a.sc / a.k.metaScHa)
@@ -263,7 +266,15 @@ function Gente() {
               {p.nome.split(' ').map((x) => x[0]).slice(0, 2).join('')}
             </li>
           ))}
+          {pode('equipe') && time.length < 8 && (
+            <li className="convida">
+              <Link to="/cadastros" title="Convidar pessoa" aria-label="Convidar pessoa">
+                <Plus size={17} strokeWidth={2} />
+              </Link>
+            </li>
+          )}
         </ul>
+        {time.length === 1 && pode('equipe') && <p className="legenda-num separa">Convide quem trabalha com você. Cada um vê só a sua parte.</p>}
       </Cartao>
       {maquina && (
         <CartaoFoto foto={fotoMaquina(maquina)} para={o ? '/operacoes' : '/maquinas'} className="foto-canto cresce-cartao" sizes="340px">
@@ -275,6 +286,14 @@ function Gente() {
             )}
             <b>{maquina.nome}</b>
             <small>{o ? `${o.titulo}, ${ix.area.get(o.areaId)?.nome}${agora.length ? '' : `, ${quando(o.dataPrevista)}`}` : `${n0(maquina.horimetro)} horas trabalhadas`}</small>
+          </span>
+        </CartaoFoto>
+      )}
+      {!maquina && pode('maquinas') && (
+        <CartaoFoto foto="maquina-trator" para="/maquinas" className="foto-canto cresce-cartao" sizes="340px">
+          <span className="canto">
+            <b>Cadastre a primeira máquina</b>
+            <small>Cada serviço passa a somar horas, diesel e custo.</small>
           </span>
         </CartaoFoto>
       )}
@@ -304,7 +323,7 @@ function DePerto() {
   }
   const l = [...ix.talhoes].sort((a, b) => peso(b) - peso(a) || b.areaHa - a.areaHa).slice(0, 5), [id, setId] = useState(''), t = l.find((x) => x.id === id) ?? l[0]
   const k = ix.atual.get(t.id), c = k && ix.cultura.get(k.culturaId), n = ix.ndvi.get(t.id)?.at(-1), baixo = ix.vigorBaixo.find((v) => v.areaId === t.id), solo = r.solo.filter((s) => s.areaId === t.id).sort((a, b) => b.data.localeCompare(a.data))[0]
-  const chuva = r.chuvas.filter((x) => x.fazendaId === t.fazendaId && diasEntre(x.data, ix.hoje) < 15).reduce((s, x) => s + x.mm, 0), oc = r.ocorrencias.filter((o) => o.areaId === t.id && o.situacao === 'aberta'), p = k && ix.progresso(k)
+  const chuva = useChuva(t.fazendaId, 15), oc = r.ocorrencias.filter((o) => o.areaId === t.id && o.situacao === 'aberta'), p = k && ix.progresso(k)
   const estado = (x: Area) => {
     if (ix.abertas.some((o) => o.areaId === x.id && o.situacao === 'em_andamento')) return ['trabalho agora', '#8fe07a']
     if (r.ocorrencias.some((o) => o.areaId === x.id && o.situacao === 'aberta')) return ['com alerta', '#ff8a66']
@@ -316,7 +335,7 @@ function DePerto() {
       <div className="perto-foto" key={c?.nome}>
         <picture className="foto-cartao">
           <source type="image/avif" srcSet={`/fotos/${fotoCultura(c?.nome)}-1280.avif 1280w, /fotos/${fotoCultura(c?.nome)}-2560.avif 2560w`} sizes="(max-width: 1080px) 100vw, 70vw" />
-          <img src={`/fotos/${fotoCultura(c?.nome)}-1280.webp`} alt="" decoding="async" />
+          <img src={`/fotos/${fotoCultura(c?.nome)}-1280.webp`} alt="" decoding="async" style={{ objectPosition: focoDaFoto(fotoCultura(c?.nome)) }} />
         </picture>
       </div>
       <header>
@@ -342,7 +361,7 @@ function DePerto() {
           <Medida cor={solo?.ph != null ? (solo.vBases != null && solo.vBases < V_ALVO - 3 ? '#f2cf3a' : '#7ddb7a') : '#9aa79c'}>{solo?.ph != null ? `pH do solo ${n1(solo.ph)}` : 'Solo sem análise'}</Medida>
         </li>
         <li>
-          <Medida cor={chuva >= 20 ? '#7cc0f0' : '#f2cf3a'}>{`${n0(chuva)} mm de chuva em 15 dias`}</Medida>
+          <Medida cor={!chuva ? '#d9e1d8' : chuva.mm >= 20 ? '#7cc0f0' : '#f2cf3a'}>{chuva ? `${chuva.medida ? '' : 'cerca de '}${n0(chuva.mm)} mm de chuva em 15 dias` : 'Chuva ainda sem leitura'}</Medida>
         </li>
         <li>
           <Medida cor={oc.length ? '#ff8a66' : '#7ddb7a'}>{oc.length ? plural(oc.length, 'alerta aberto', 'alertas abertos') : 'Sem alertas'}</Medida>
@@ -398,10 +417,20 @@ function Vigor() {
   )
 }
 function Atencao() {
-  const l = useAvisos()
+  const l = useAvisos(), certo = useEmDia().slice(0, Math.max(0, 6 - l.length))
   return (
     <Cartao titulo="Precisa de atenção" className="cresce-cartao" brilho={l.length ? 'dourado' : 'verde'}>
-      {l.length ? <ListaAvisos l={l.slice(0, 5)} /> : <p className="fraco">Tudo em ordem: sem alertas graves, sem insumo faltando e sem conta vencida.</p>}
+      {l.length > 0 ? <ListaAvisos l={l.slice(0, 5)} /> : <p className="numero-grande tudo-certo">Tudo em ordem</p>}
+      {certo.length > 0 && l.length < 5 && (
+        <ul className="em-dia">
+          {certo.map((t) => (
+            <li key={t}>
+              <Check size={16} strokeWidth={2.2} aria-hidden />
+              {t}
+            </li>
+          ))}
+        </ul>
+      )}
     </Cartao>
   )
 }
@@ -478,7 +507,35 @@ function Tarefas() {
         ))}
         {!total && <li className="fraco">Nenhuma operação nesta safra.</li>}
       </ul>
+      {abertas.length + feitas.length < 5 && <OlharAgora max={6 - abertas.length - feitas.length} />}
     </Cartao>
+  )
+}
+
+/** Com pouco serviço marcado, o que vale conferir a pé na lavoura, conforme a fase. */
+function OlharAgora({ max }: { max: number }) {
+  const { r } = useDados(), ix = useIndice()
+  const guia = r.cultivos.filter((k) => k.situacao === 'em_campo').sort((a, b) => b.areaHa - a.areaHa).flatMap((k) => {
+    const c = ix.cultura.get(k.culturaId), g = c && oQueOlhar(c.nome, ix.progresso(k).p)
+    return g ? [{ k, c, g }] : []
+  })[0]
+  if (!guia) return null
+  return (
+    <div className="entregas">
+      <h4>
+        Vale olhar em {ix.area.get(guia.k.areaId)?.nome}, {guia.c.nome.toLowerCase()} em {guia.g.fase.toLowerCase()}
+      </h4>
+      <ul className="olhar-agora">
+        {guia.g.itens.slice(0, max).map((i) => (
+          <li key={i.nome}>
+            <Link to={`/talhao/${guia.k.areaId}`}>
+              <b>{i.nome}</b>
+              <small>{i.onde}</small>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
@@ -486,7 +543,7 @@ function Tarefas() {
 function Vendas() {
   const { r } = useDados(), l = useCulturas(), ix = useIndice()
   if (!r.veValores) return <Cargas />
-  const linhas = l.map((x) => { const v = r.contratos.filter((c) => c.culturaId === x.c.id); return { ...x, vendidas: v.reduce((s, c) => s + c.sacas, 0), preco: ix.preco(x.c.id), base: Math.max(x.sacas, v.reduce((s, c) => s + c.sacas, 0), 1) } }).filter((x) => x.sacas >= 1).slice(0, 5)
+  const linhas = l.map((x) => { const v = r.contratos.filter((c) => c.culturaId === x.c.id); return { ...x, vendidas: v.reduce((s, c) => s + c.sacas, 0), preco: ix.preco(x.c.id), custoSc: x.ks.reduce((s, k) => s + ix.resultado(k).custo, 0) / (ix.preco(x.c.id) || Infinity), base: Math.max(x.sacas, v.reduce((s, c) => s + c.sacas, 0), 1) } }).filter((x) => x.sacas >= 1).slice(0, 5)
   const entregas = r.contratos.filter((c) => c.sacas - c.entregue >= 1).sort((a, b) => a.entregaAte.localeCompare(b.entregaAte)).slice(0, 3)
   return (
     <Cartao titulo="Vendas da safra" para="/colheita">
@@ -508,6 +565,32 @@ function Vendas() {
         ))}
         {!linhas.length && <li className="fraco">As vendas aparecem quando houver cultivos planejados.</li>}
       </ul>
+      {linhas.length + entregas.length < 4 && linhas.some((x) => x.custoSc > 0) && (
+        <div className="entregas">
+          <h4>Quantas sacas pagam a lavoura</h4>
+          <ul className="paga-lavoura">
+            {linhas.filter((x) => x.custoSc > 0).map((x) => (
+              <li key={x.c.id}>
+                <div className="linha entre">
+                  <span>{x.c.nome}</span>
+                  <b>
+                    {n0(x.custoSc)} de {n0(x.sacas)} sc
+                  </b>
+                </div>
+                <div className="trilho grosso" role="img" aria-label={`${n0(x.custoSc)} de ${n0(x.sacas)} sacas de ${x.c.nome.toLowerCase()} pagam o custo`}>
+                  <i style={{ width: `${Math.min(100, (x.custoSc / x.sacas) * 100)}%`, background: '#cc5c33' }} />
+                </div>
+                <small>{x.custoSc < x.sacas ? `As outras ${n0(x.sacas - x.custoSc)} sacas são sobra, ao preço de hoje.` : 'Ao preço de hoje, a colheita prevista não cobre o custo.'}</small>
+              </li>
+            ))}
+          </ul>
+          {!r.contratos.length && (
+            <Link className="bt claro p" to="/colheita">
+              Registrar contrato
+            </Link>
+          )}
+        </div>
+      )}
       {entregas.length > 0 && (
         <div className="entregas">
           <h4>Próximas entregas</h4>
@@ -561,7 +644,7 @@ function Celular() {
         <div>
           <p>Área de lavoura</p>
           <p className="celular-num">
-            {n0(ix.haLavoura)}
+            {txtHa(ix.haLavoura)}
             <small>ha</small>
           </p>
         </div>
@@ -578,7 +661,7 @@ function Celular() {
           <Link to="/safra" key={x.c.id} className="cartao">
             <h3>
               {x.c.nome}
-              <small>{n0(x.vivos.reduce((s, k) => s + k.areaHa, 0))} ha em campo</small>
+              <small>{txtHa(x.vivos.reduce((s, k) => s + k.areaHa, 0))} ha em campo</small>
             </h3>
             <span className="linha">
               <Anel p={x.p} cor={x.c.cor} tam={46} traco={5} />

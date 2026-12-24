@@ -337,8 +337,9 @@ function Concluir({ o, fechar }: { o: Operacao; fechar(): void }) {
 // ───────────── Planejamento ─────────────
 /** Confere, antes de salvar, a carência dos produtos contra a data da colheita e o tempo do dia. */
 function Conferir({ v }: { v: any }) {
-  const ix = useIndice()
+  const { r } = useDados(), ix = useIndice()
   if (!v.dataPrevista) return null
+  const ha = ((v.areaIds ?? []) as string[]).reduce((s, id) => s + (ix.area.get(id)?.areaHa ?? 0), 0), custoHa = ((v.insumos ?? []) as { produtoId: string; doseHa: number | string }[]).reduce((s, i) => s + (Number(String(i.doseHa).replace(',', '.')) || 0) * (ix.produto.get(i.produtoId)?.custoMedio ?? 0), 0)
   const avisos = ((v.areaIds ?? []) as string[]).flatMap((id) => {
     const k = ix.atual.get(id), nome = ix.area.get(id)?.nome, preso = ix.carencia.get(id)
     if (v.tipo === 'colheita') return preso && preso.ate > v.dataPrevista ? [`${nome}: a colheita só está liberada em ${data(preso.ate)}, pela carência de ${preso.produto}.`] : []
@@ -356,6 +357,17 @@ function Conferir({ v }: { v: any }) {
           Previsão do tempo para {quando(v.dataPrevista)}: <HorarioPulverizar dia={v.dataPrevista} />
         </p>
       )}
+      {r.veValores && ha > 0 && custoHa > 0 && (
+        <div className="previa-plano">
+          <p className="numero-grande">
+            {reais(ha * custoHa)}
+            <small>em insumos</small>
+          </p>
+          <p className="fraco">
+            {reais(custoHa)} por hectare em {n1(ha)} ha, pelo custo médio do estoque.
+          </p>
+        </div>
+      )}
       {avisos.length > 0 && (
         <div className="recado atencao">
           {avisos.slice(0, 3).map((t) => (
@@ -367,10 +379,18 @@ function Conferir({ v }: { v: any }) {
     </>
   )
 }
+const EXEMPLO: Record<string, string> = {
+  preparo: 'dessecação antes do plantio, gradagem',
+  plantio: 'soja a 14 sementes por metro',
+  adubacao: 'ureia em cobertura',
+  pulverizacao: 'segunda aplicação de fungicida',
+  irrigacao: 'lâmina de 12 mm',
+  colheita: 'colheita com umidade de 14%',
+}
 function useCampos(): Campo[] {
   const { r } = useDados()
   return [
-    { k: 'titulo', rotulo: 'O que será feito', opcional: true, dica: 'Exemplo: segunda aplicação de fungicida' },
+    { k: 'titulo', rotulo: 'O que será feito', opcional: true, dica: (v) => `Exemplo: ${EXEMPLO[v.tipo as string] ?? 'roçada das bordas'}` },
     { k: 'insumos', rotulo: 'Insumos', tipo: 'insumos', opcional: true },
     { k: 'maquinaId', rotulo: 'Máquina', tipo: 'escolha', opcoes: r.maquinas.map((m) => [m.id, m.nome]), meia: true, opcional: true },
     { k: 'operadorId', rotulo: 'Responsável', tipo: 'escolha', opcoes: r.equipe.filter((p) => p.ativo).map((p) => [p.id, p.nome]), meia: true, opcional: true },
@@ -389,7 +409,7 @@ export function NovaOperacao({ fechar, areaIds = [], tipo = 'pulverizacao' }: { 
       sub="Cada talhão escolhido recebe a sua ordem de serviço."
       botao="Planejar operação"
       fechar={fechar}
-      inicial={{ safraId: r.safraId, areaIds, dataPrevista: ix.hoje, tipo, prioridade: 'normal' }}
+      inicial={{ safraId: r.safraId, areaIds: areaIds.length || ix.talhoes.length > 1 ? areaIds : ix.talhoes.map((t) => t.id), dataPrevista: ix.hoje, tipo, prioridade: 'normal' }}
       montar={comTitulo}
       feito={(x) => (x.ids.length === 1 ? 'Operação planejada.' : `${x.ids.length} operações planejadas.`)}
       campos={[

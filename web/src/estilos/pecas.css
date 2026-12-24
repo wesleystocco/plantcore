@@ -934,10 +934,13 @@ button.cartao-foto:hover > .foto-cartao img {
   letter-spacing: -0.035em;
   line-height: 1.12;
 }
+.comeco > header > div:first-child {
+  text-shadow: var(--halo);
+}
 .comeco > header p {
   margin-top: 6px;
   max-width: 64ch;
-  color: var(--tinta-2);
+  color: var(--sobre-foto);
 }
 .comeco ul {
   display: grid;
@@ -985,7 +988,26 @@ button.cartao-foto:hover > .foto-cartao img {
   letter-spacing: -0.025em;
   color: #fff;
 }
+.convite {
+  min-height: 250px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  border-style: dashed;
+  border-color: rgb(255 255 255 / 0.4);
+}
+.convite::after {
+  background: linear-gradient(180deg, rgb(7 20 12 / 0.42), rgb(7 20 12 / 0.3) 45%, rgb(7 20 12 / 0.88));
+}
+.convite:hover .comeco-sinal {
+  background: var(--canola);
+  color: #12281b;
+}
 @media (max-width: 720px) {
+  .convite {
+    min-height: 168px;
+  }
   .comeco ul {
     grid-template-columns: 1fr 1fr;
     gap: 10px;
@@ -1035,6 +1057,12 @@ button.cartao-foto:hover > .foto-cartao img {
 }
 .vazio.com-foto p {
   max-width: 46ch;
+}
+.secao.solta > .vazio.com-foto {
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: var(--brilho);
 }
 /* Meses da safra no formulário */
 .meses-safra {

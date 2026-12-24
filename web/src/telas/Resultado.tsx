@@ -1,5 +1,5 @@
 import { Download, Plus } from 'lucide-react'
-import { type CSSProperties, useEffect, useMemo, useState } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { somarDias } from '../../../shared/regras.ts'
 import { csv, Faixa, Opcoes, Pilha, Secao, Selo, Silhueta, useDica, Vazio } from '../comp/base.tsx'
@@ -51,6 +51,16 @@ export default function Resultado() {
     const t = (f: (x: (typeof l)[number]) => number) => l.reduce((s, x) => s + f(x), 0), cu = t((x) => x.x.custo), sc = t((x) => x.x.sacas), re = t((x) => x.x.receita)
     return [{ c, ha, sc, custo: cu, receita: re, margem: re - cu, preco: ix.preco(c.id) }]
   })
+  const ganhos = (
+    <div className="ganhos">
+      {porCultura.map((x) => (
+        <Ganho key={x.c.id} {...x} projetado={res.some((l) => l.k.culturaId === x.c.id && l.x.projetado)} />
+      ))}
+    </div>
+  )
+  // Com poucos talhões, as culturas sobem para o lado do dinheiro em vez de deixar o quadro alto e vazio.
+  const poucos = new Set(r.cultivos.map((k) => k.areaId)).size <= 4 && porCultura.length <= 2
+  const juntaContas = poucos && r.lancamentos.length <= 6 && r.cultivos.length <= 3
   const baixar = () =>
     csv(`resultado-${safra?.nome.replace('/', '-') ?? ''}`, [
       ['Talhão', 'Cultura', 'Área (ha)', 'Sacas', 'Sacas por ha', 'Receita (R$)', 'Custo (R$)', 'Margem (R$)', 'Custo por ha (R$)', 'Margem por ha (R$)', 'Custo por saca (R$)', 'Tipo'],
@@ -72,6 +82,7 @@ export default function Resultado() {
       />
       <div className="conteudo">
         <div className="duas estica">
+          <Agrupa junto={poucos} depois={ganhos}>
           <Secao
             titulo="Margem por talhão"
             sub="Soma dos cultivos da safra, em reais por hectare."
@@ -84,6 +95,7 @@ export default function Resultado() {
           >
             <MargemTalhoes res={res} />
           </Secao>
+          </Agrupa>
           <Secao titulo="Para onde vai o dinheiro" sub={`${reais(gasto)} já lançados em operações e contas da lavoura.`}>
             <div className="miolo encosta espalha para-onde">
               <div>
@@ -132,21 +144,21 @@ export default function Resultado() {
           </Secao>
         </div>
 
-        <div className="ganhos">
-          {porCultura.map((x) => (
-            <Ganho key={x.c.id} {...x} projetado={res.some((l) => l.k.culturaId === x.c.id && l.x.projetado)} />
-          ))}
-        </div>
+        {!poucos && ganhos}
 
         <div className="duas iguais">
           <Simulador res={res} culturas={porCultura.map((x) => x.c)} />
-          <Orcado ks={r.cultivos} />
+          <Agrupa junto={juntaContas} depois={contas}>
+            <Orcado ks={r.cultivos} />
+          </Agrupa>
         </div>
-        {contas}
+        {!juntaContas && contas}
       </div>
     </>
   )
 }
+
+const Agrupa = ({ junto, depois, children }: { junto: boolean; depois: ReactNode; children: ReactNode }) => (junto ? <div className="margem-e-culturas">{children}{depois}</div> : <>{children}</>)
 
 /** Quanto a cultura deixa por hectare e a folga até o ponto em que ela só se paga. */
 function Ganho({ c, ha, sc, custo, margem, preco, projetado }: { c: Cultura; ha: number; sc: number; custo: number; margem: number; preco: number; projetado: boolean }) {

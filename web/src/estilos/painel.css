@@ -819,3 +819,68 @@
   font-size: 13.5px;
   color: var(--tinta-2);
 }
+/* O que foi conferido e está certo */
+.tudo-certo {
+  font-size: 30px;
+}
+.em-dia {
+  list-style: none;
+  padding: 0;
+  margin-top: 12px;
+}
+.em-dia li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  font-size: 14.5px;
+  color: var(--tinta-2);
+}
+.em-dia li + li {
+  border-top: 1px solid var(--risco);
+}
+.em-dia svg {
+  flex: none;
+  color: var(--bom);
+}
+.rostos li.convida {
+  background: none;
+  box-shadow: none;
+  border: 1.5px dashed var(--tinta-3);
+  color: var(--tinta);
+  margin-left: 6px;
+}
+.rostos li.convida a {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.olhar-agora li {
+  display: block;
+}
+.olhar-agora a {
+  display: block;
+}
+.olhar-agora b {
+  font-weight: 450;
+}
+.olhar-agora small,
+.paga-lavoura small {
+  display: block;
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+.entregas .paga-lavoura {
+  gap: 14px;
+}
+.paga-lavoura li {
+  display: grid;
+  gap: 6px;
+}
+.paga-lavoura b {
+  font-weight: 450;
+}
+.entregas .bt {
+  margin-top: 14px;
+}

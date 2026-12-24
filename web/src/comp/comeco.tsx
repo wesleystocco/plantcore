@@ -5,6 +5,19 @@ import { CartaoFoto } from './vidro.tsx'
 
 export interface Entrada { foto: string; titulo: string; texto: string; tocar?(): void; para?: string }
 
+/** Vaga na fila de cartões: convida para o próximo cadastro sem deixar buraco na tela. */
+export const Convite = ({ foto, titulo, texto, tocar }: { foto: string; titulo: string; texto: string; tocar(): void }) => (
+  <CartaoFoto foto={foto} tocar={tocar} className="convite" sizes="(max-width: 720px) 100vw, 440px">
+    <span className="comeco-sinal" aria-hidden>
+      <Plus size={18} strokeWidth={1.8} />
+    </span>
+    <span className="comeco-legenda">
+      <b>{titulo}</b>
+      {texto}
+    </span>
+  </CartaoFoto>
+)
+
 export function Comeco({ titulo, texto, itens, acao }: { titulo: string; texto: ReactNode; itens: Entrada[]; acao?: ReactNode }) {
   return (
     <section className="comeco">

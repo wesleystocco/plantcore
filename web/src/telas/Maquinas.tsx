@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { TIPOS_OPERACAO } from '../../../shared/esquemas.ts'
 import { revisao } from '../../../shared/regras.ts'
 import { BotaoSeguro, Colunas, csv, Faixa, Gaveta, Opcoes, Secao, Selo, useAbrirPorLink, useDica } from '../comp/base.tsx'
-import { Comeco } from '../comp/comeco.tsx'
+import { Comeco, Convite } from '../comp/comeco.tsx'
 import { Formulario } from '../comp/formulario.tsx'
 import { foiFeita } from '../comp/operacao.tsx'
 import { FotoCartao, fotoMaquina, Medida } from '../comp/vidro.tsx'
@@ -97,6 +97,11 @@ export default function Maquinas() {
             {r.maquinas.map((m) => (
               <Ficha key={m.id} m={m} abrir={setAbrir} />
             ))}
+            {mexe &&
+              r.maquinas.length < 4 &&
+              COMECO.filter(([t]) => !r.maquinas.some((m) => m.tipo === t))
+                .slice(0, 4 - r.maquinas.length)
+                .map(([tipo, foto, texto]) => <Convite key={tipo} foto={foto} titulo={`Cadastrar ${tipo.toLowerCase()}`} texto={texto} tocar={() => setAbrir({ que: 'maquina', tipo })} />)}
           </div>
         ) : (
           <Secao titulo="Frota" sub="Toque no nome para ver abastecimentos e manutenções.">

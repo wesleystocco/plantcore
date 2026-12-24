@@ -1,6 +1,7 @@
 import { X } from 'lucide-react'
 import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { focoDaFoto } from './foco.ts'
 import { tomDaFoto } from './tons.ts'
 import type { Area } from '../tipos.ts'
 
@@ -86,7 +87,7 @@ export const FotoCartao = ({ nome, sizes = '420px', alt = '' }: { nome: string; 
   return (
     <picture className="foto-cartao" style={tomDaFoto(nome)}>
       <source type="image/avif" srcSet={`/fotos/${nome}-${a}.avif ${a}w, /fotos/${nome}-${b}.avif ${b}w`} sizes={sizes} />
-      <img src={`/fotos/${nome}-${b}.webp`} alt={alt} loading="lazy" decoding="async" />
+      <img src={`/fotos/${nome}-${b}.webp`} alt={alt} loading="lazy" decoding="async" style={{ objectPosition: focoDaFoto(nome) }} />
     </picture>
   )
 }

@@ -8,9 +8,9 @@ import { Comeco } from '../comp/comeco.tsx'
 import { Horas, IconeTempo, janelaDoDia, melhorJanela, proximas, useClima } from '../comp/clima.tsx'
 import { LinhaOcorrencia, NovaOcorrencia, VerOcorrencia } from '../comp/ocorrencia.tsx'
 import { AcoesOperacao, custoOperacao, foiFeita, LinhaOperacao, NovaOperacao, VerOperacao } from '../comp/operacao.tsx'
-import { Cartao, FotoCartao, fotoCultura, fotoMaquina, Medida } from '../comp/vidro.tsx'
+import { Cartao, FotoCartao, fotoMaquina, fotoServico, Medida } from '../comp/vidro.tsx'
 import { corArea, useDados, useIndice } from '../dados.tsx'
-import { data, n0, n1, plural, quando, semana as diaSemana } from '../formato.ts'
+import { data, ha as txtHa, n0, n1, plural, quando, semana as diaSemana } from '../formato.ts'
 import type { Ocorrencia, Operacao } from '../tipos.ts'
 
 type Ver = 'abertas' | 'validar' | 'feitas' | 'ocorrencias'
@@ -233,11 +233,11 @@ function AoVivo({ o, planejar }: { o?: Operacao; planejar(): void }) {
   const itens: [string, string][] = [
     [n1(o.areaPrevistaHa), 'hectares'],
     ...(previsto ? [[duracao(previsto), 'de serviço, pelo ritmo da máquina'] as [string, string]] : []),
-    [String(o.insumos.length || 'nenhum'), o.insumos.length === 1 ? 'insumo na receita' : 'insumos na receita'],
+    [String(o.insumos.length || 'nenhum'), o.insumos.length > 1 ? 'insumos na receita' : 'insumo na receita'],
   ]
   return (
     <section className="vivo escuro">
-      <FotoCartao nome={m ? fotoMaquina(m) : fotoCultura(ix.cultura.get(ix.atual.get(o.areaId)?.culturaId ?? '')?.nome)} sizes="(max-width: 1080px) 100vw, 760px" />
+      <FotoCartao nome={m ? fotoMaquina(m) : fotoServico(o.tipo)} sizes="(max-width: 1080px) 100vw, 760px" />
       <header>
         <Medida cor={andando ? '#8fe07a' : o.dataPrevista < ix.hoje ? '#ff8a66' : '#f2cf3a'} className={andando ? 'viva' : ''}>
           {andando ? 'no campo agora' : o.dataPrevista < ix.hoje ? `atrasada ${quando(o.dataPrevista)}` : `a próxima, ${quando(o.dataPrevista)}`}
@@ -295,7 +295,7 @@ function Semana({ dia, mudar }: { dia: string; mudar(d: string): void }) {
             <span>{i ? diaSemana(x.d) : 'hoje'}</span>
             {x.t ? <IconeTempo codigo={x.t.codigo} tam={21} /> : <i className="sem-icone" />}
             <b>{x.l.length || '–'}</b>
-            <small>{x.ha ? `${n0(x.ha)} ha` : 'livre'}</small>
+            <small>{x.ha ? `${txtHa(x.ha)} ha` : 'livre'}</small>
             <i className="ponto-dia" data-estado={x.alerta ?? undefined} />
           </button>
         ))}
@@ -314,7 +314,7 @@ function Semana({ dia, mudar }: { dia: string; mudar(d: string): void }) {
         <div className="tempo-pulveriza">
           <p>
             <b>{j ? `Melhor horário: ${j}` : 'Sem horário bom para pulverizar em 48 horas'}</b>
-            <small>{semHora ? `${plural(semHora, 'dia', 'dias')} com aplicação marcada e tempo ruim. Vale adiantar ou adiar.` : 'As aplicações da semana têm horário bom.'}</small>
+            <small>{semHora ? `${plural(semHora, 'dia', 'dias')} com aplicação marcada e tempo ruim. Vale adiantar ou adiar.` : dias.some((x) => x.alerta) ? 'As aplicações da semana têm horário bom.' : 'Nenhuma aplicação marcada para esta semana.'}</small>
           </p>
           <Horas hs={h} />
           <p className="linha entre fraco">

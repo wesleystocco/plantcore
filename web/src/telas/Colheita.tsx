@@ -2,8 +2,8 @@ import { Check, Download, PackageCheck, Pencil, Plus, Scale, TriangleAlert } fro
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { classificarCarga, diasEntre, somarDias } from '../../../shared/regras.ts'
-import { BotaoSeguro, Colunas, csv, Faixa, Gaveta, Secao, Selo, Silhueta, useDica, Vazio } from '../comp/base.tsx'
-import { Comeco } from '../comp/comeco.tsx'
+import { BotaoSeguro, Colunas, csv, Faixa, Gaveta, Pilha, Secao, Selo, Silhueta, useDica, Vazio } from '../comp/base.tsx'
+import { Comeco, Convite } from '../comp/comeco.tsx'
 import { EncerrarCultivo } from '../comp/cultivo.tsx'
 import { Formulario } from '../comp/formulario.tsx'
 import { DesenhoSilo } from '../comp/silo.tsx'
@@ -25,7 +25,8 @@ export default function Colheita() {
   const guardado = r.silos.reduce((s, x) => s + noSilo(x), 0), capacidade = r.silos.reduce((s, x) => s + x.capacidadeT * 1000, 0)
   const desconto = r.cargas.reduce((s, c) => s + c.pesoLiquido - c.pesoFinal, 0), liquido = r.cargas.reduce((s, c) => s + c.pesoLiquido, 0)
   const podePesar = mexe && r.silos.length > 0 && r.cultivos.some((k) => k.situacao === 'em_campo' || k.situacao === 'colhido')
-  const naFrente = r.cultivos.filter((k) => k.situacao === 'em_campo').sort((a, b) => a.colheitaPrevista.localeCompare(b.colheitaPrevista))
+  const naFrente = r.cultivos.filter((k) => k.situacao === 'em_campo').sort((a, b) => +(b.producaoKg > 0) - +(a.producaoKg > 0) || a.colheitaPrevista.localeCompare(b.colheitaPrevista))
+  const espaco = capacidade > 0 && naFrente.length > 0 && <Espaco ks={tudo.cultivos} guardado={guardado} capacidade={capacidade} />
   const novata = !r.silos.length && !r.cargas.length && !r.contratos.length
   const baixar = () =>
     csv(`cargas-${safra?.nome.replace('/', '-') ?? ''}`, [
@@ -50,9 +51,10 @@ export default function Colheita() {
       />
       <div className="conteudo">
         {novata ? (
+          <>
           <Comeco
-            titulo="Da balança ao contrato"
-            texto="Comece pelo destino da colheita. Cada carga pesada mostra na hora quantas sacas o talhão deu, o que está guardado e o que falta vender."
+            titulo="Para onde vai a colheita?"
+            texto="Comece pelo destino. Cada carga pesada mostra na hora quantas sacas o talhão deu, o que está guardado e o que falta vender."
             itens={[
               { titulo: 'Silo ou cooperativa', foto: 'silos', texto: 'Para onde a colheita vai e quanto ainda cabe.', tocar: mexe ? () => setAbrir({ que: 'silo' }) : undefined },
               { titulo: 'Contrato de venda', foto: 'cultura-soja', texto: 'Sacas, preço e prazo de entrega.', tocar: vende && r.safraId ? () => setAbrir({ que: 'contrato' }) : undefined },
@@ -67,9 +69,19 @@ export default function Colheita() {
               )
             }
           />
+          {naFrente.length > 0 && (
+            <div className="duas">
+              <PelaFrente ks={naFrente} />
+              <div>
+                <Proxima k={naFrente[0]} />
+              </div>
+            </div>
+          )}
+          </>
         ) : (
         <>
         <div className={naFrente.length ? 'duas' : undefined}>
+          <div className="coluna">
           <Secao
             titulo="Silos"
             sub={capacidade ? `Cabem mais ${n0(Math.max(0, capacidade - guardado) / 1000)} t.` : undefined}
@@ -87,6 +99,7 @@ export default function Colheita() {
                 {r.silos.map((s) => (
                   <FichaSilo key={s.id} s={s} editar={mexe ? () => setAbrir({ que: 'silo', s }) : undefined} />
                 ))}
+                {mexe && r.silos.length === 1 && <Convite foto="silos" titulo="Outro destino" texto="Armazém de terceiros, cooperativa ou um segundo silo." tocar={() => setAbrir({ que: 'silo' })} />}
               </div>
             ) : (
               <Vazio
@@ -105,10 +118,12 @@ export default function Colheita() {
               </Vazio>
             )}
           </Secao>
+          {r.silos.length <= 2 && espaco}
+          </div>
           {naFrente.length > 0 && (
             <div>
               <Proxima k={naFrente[0]} />
-              {capacidade > 0 && <Espaco ks={tudo.cultivos} guardado={guardado} capacidade={capacidade} />}
+              {espaco && r.silos.length > 2 && espaco}
             </div>
           )}
         </div>
@@ -279,12 +294,64 @@ function FichaSilo({ s, editar }: { s: Silo; editar?(): void }) {
 }
 
 /** O que vem pela frente: o próximo talhão a colher, com quanto deve render. */
+/** Antes da primeira carga: o que a meta promete, para já pensar em espaço e em venda. */
+function PelaFrente({ ks }: { ks: Cultivo[] }) {
+  const { r } = useDados(), ix = useIndice(), sacas = (k: Cultivo) => k.metaScHa * k.areaHa, kg = (k: Cultivo) => sacas(k) * (ix.cultura.get(k.culturaId)?.kgSaca ?? 60)
+  const total = ks.reduce((s, k) => s + kg(k), 0), valor = ks.reduce((s, k) => s + sacas(k) * ix.preco(k.culturaId), 0)
+  return (
+    <Secao titulo="O que vem pela frente" sub="Pela meta de cada cultivo em campo.">
+      <dl className="miolo frente-numeros">
+        <div>
+          <dd className="numero-grande">
+            {n0(total / 1000)}
+            <small>t</small>
+          </dd>
+          <dt>para guardar ou entregar</dt>
+        </div>
+        <div>
+          <dd className="numero-grande">
+            {n0(ks.reduce((s, k) => s + sacas(k), 0))}
+            <small>sacas</small>
+          </dd>
+          <dt>para vender</dt>
+        </div>
+        {r.veValores && valor > 0 && (
+          <div>
+            <dd className="numero-grande">{reaisCurto(valor)}</dd>
+            <dt>ao preço de hoje</dt>
+          </div>
+        )}
+      </dl>
+      <ul className="lista">
+        {ks.slice(0, 5).map((k) => {
+          const a = ix.area.get(k.areaId), c = ix.cultura.get(k.culturaId)
+          return (
+            <li key={k.id}>
+              <Silhueta area={a} cor={c?.cor ?? '#999'} tam={38} />
+              <Link to={`/talhao/${k.areaId}`} className="cresce">
+                <b>{a?.nome}</b>
+                <div className="fraco">
+                  {c?.nome}, meta de {n1(k.metaScHa)} sc/ha
+                </div>
+              </Link>
+              <div className="prod-valor" style={{ whiteSpace: 'nowrap' }}>
+                <b>{n0(kg(k) / 1000)} t</b>
+                <div className="fraco">a partir de {data(k.colheitaPrevista)}</div>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </Secao>
+  )
+}
+
 function Proxima({ k }: { k: Cultivo }) {
-  const ix = useIndice(), c = ix.cultura.get(k.culturaId), a = ix.area.get(k.areaId), dias = diasEntre(ix.hoje, k.colheitaPrevista)
+  const ix = useIndice(), c = ix.cultura.get(k.culturaId), a = ix.area.get(k.areaId), dias = diasEntre(ix.hoje, k.colheitaPrevista), esperado = k.metaScHa * k.areaHa * (c?.kgSaca ?? 60), colhendo = k.producaoKg > 0
   return (
     <CartaoFoto foto={fotoCultura(c?.nome)} para={`/talhao/${k.areaId}`} className="proxima">
       <span className="entre">
-        <span>{dias > 0 ? 'Próxima a colher' : 'No ponto de colher'}</span>
+        <span>{colhendo ? 'Colhendo agora' : dias > 0 ? 'Próxima a colher' : 'No ponto de colher'}</span>
         <Silhueta area={a} cor="#fff" tam={42} />
       </span>
       <span>
@@ -292,8 +359,8 @@ function Proxima({ k }: { k: Cultivo }) {
           {c?.nome}, {a?.nome}
         </b>
         <span className="linha quebra">
-          <Medida>{dias > 0 ? `a partir de ${data(k.colheitaPrevista)}, em ${plural(dias, 'dia', 'dias')}` : `previsto ${quando(k.colheitaPrevista)}`}</Medida>
-          <Medida>{n0((k.metaScHa * k.areaHa * (c?.kgSaca ?? 60)) / 1000)} t esperadas</Medida>
+          <Medida>{colhendo ? `${n0(k.producaoKg / 1000)} t já pesadas` : dias > 0 ? `a partir de ${data(k.colheitaPrevista)}, em ${plural(dias, 'dia', 'dias')}` : `previsto ${quando(k.colheitaPrevista)}`}</Medida>
+          <Medida>{colhendo ? `de ${n0(esperado / 1000)} t esperadas` : `${n0(esperado / 1000)} t esperadas`}</Medida>
         </span>
       </span>
     </CartaoFoto>
@@ -695,7 +762,7 @@ function FormSilo({ s, fechar }: { s?: Silo; fechar(): void }) {
   )
 }
 function FormContrato({ t, fechar }: { t?: Contrato; fechar(): void }) {
-  const { r, tudo } = useDados(), ix = useIndice()
+  const { r } = useDados(), ix = useIndice(), daSafra = new Set(r.cultivos.map((k) => k.culturaId)), culturas = [...r.culturas].sort((a, b) => +daSafra.has(b.id) - +daSafra.has(a.id))
   return (
     <Formulario
       acao={t ? 'contratoEditar' : 'contrato'}
@@ -703,25 +770,64 @@ function FormContrato({ t, fechar }: { t?: Contrato; fechar(): void }) {
       botao={t ? 'Salvar' : 'Registrar contrato'}
       feito={t ? 'Contrato salvo.' : 'Contrato registrado.'}
       fechar={fechar}
-      inicial={t ? { id: t.id, comprador: t.comprador, sacas: t.sacas, precoSc: t.precoSc, entregaAte: t.entregaAte } : { safraId: r.safraId, culturaId: '' }}
+      inicial={t ? { id: t.id, comprador: t.comprador, sacas: t.sacas, precoSc: t.precoSc, entregaAte: t.entregaAte } : { safraId: r.safraId, culturaId: daSafra.size === 1 ? [...daSafra][0] : '' }}
       campos={[
-        ...(t ? [] : [{ k: 'culturaId', rotulo: 'Cultura', tipo: 'escolha' as const, opcoes: r.culturas.map((c): [string, string] => [c.id, c.nome]) }]),
+        ...(t ? [] : [{ k: 'culturaId', rotulo: 'Cultura', tipo: 'escolha' as const, opcoes: culturas.map((c): [string, string] => [c.id, c.nome]) }]),
         { k: 'comprador', rotulo: 'Comprador' },
         { k: 'sacas', rotulo: 'Quantidade', tipo: 'numero', sufixo: 'sc', meia: true },
         { k: 'precoSc', rotulo: 'Preço por saca', tipo: 'numero', sufixo: 'R$', meia: true },
         { k: 'entregaAte', rotulo: 'Entregar até', tipo: 'data' },
       ]}
-      previa={(v) => {
-        const c = ix.cultura.get(t?.culturaId ?? v.culturaId), livre = c ? saldos(tudo, c).livre + (t?.sacas ?? 0) : 0
-        return c && v.sacas > 0 ? (
-          <p className={`recado ${v.sacas > livre ? 'atencao' : ''}`}>
-            {v.precoSc > 0 && `Valor do contrato: ${reais(v.sacas * v.precoSc)}. `}
-            {v.sacas > livre ? `Passa em ${n0(v.sacas - Math.max(0, livre))} sacas do que está livre para vender.` : `Depois dele sobram ${n0(livre - v.sacas)} sacas livres.`}
-          </p>
-        ) : null
-      }}
+      previa={(v) => <PreviaContrato c={ix.cultura.get(t?.culturaId ?? v.culturaId)} sacas={v.sacas > 0 ? v.sacas : 0} preco={v.precoSc > 0 ? v.precoSc : 0} deste={t?.sacas ?? 0} />}
       perigo={t && { acao: 'contratoExcluir', rotulo: 'Excluir contrato', confirmar: 'Tocar de novo para excluir', feito: 'Contrato excluído.' }}
     />
+  )
+}
+/** Quanto o contrato vale, quanto passa do custo da saca e o que ainda fica livre para vender. */
+function PreviaContrato({ c, sacas, preco, deste }: { c?: Cultura; sacas: number; preco: number; deste: number }) {
+  const { r, tudo } = useDados(), ix = useIndice()
+  if (!c) return <p className="previa-plano fraco">Escolha a cultura para ver quantas sacas ainda estão livres.</p>
+  const s = saldos(tudo, c), livre = s.livre + deste, sobra = livre - sacas, hoje = ix.preco(c.id)
+  const contas = r.cultivos.filter((k) => k.culturaId === c.id).map((k) => ix.resultado(k)), total = contas.reduce((t, x) => t + x.sacas, 0), custo = total ? contas.reduce((t, x) => t + x.custo, 0) / total : 0
+  return (
+    <div className="previa-plano">
+      {sacas > 0 && preco > 0 ? (
+        <p className="numero-grande">
+          {reais(sacas * preco)}
+          <small>no contrato</small>
+        </p>
+      ) : (
+        <p className="numero-grande">
+          {n0(Math.max(0, livre))}
+          <small>sacas livres para vender</small>
+        </p>
+      )}
+      {livre > 0 && <Pilha legenda={false} partes={[{ nome: 'Já vendidas', v: s.vendido - deste, cor: 'var(--tinta-3)' }, { nome: 'Neste contrato', v: Math.min(sacas, livre), cor: c.cor }, { nome: 'Livres', v: Math.max(0, sobra), cor: 'var(--trilho)' }]} fmt={(x) => `${n0(x)} sacas`} />}
+      <dl className="pares">
+        <div>
+          <dt>{sobra >= 0 ? 'Ficam livres' : 'Passa do que há livre'}</dt>
+          <dd className={sobra < 0 ? 'neg' : ''}>{n0(Math.abs(sobra))} sacas</dd>
+        </div>
+        {hoje > 0 && (
+          <div>
+            <dt>Preço cadastrado hoje</dt>
+            <dd>{reais(hoje, 2)}</dd>
+          </div>
+        )}
+        {custo > 0 && (
+          <div>
+            <dt>Custo da saca</dt>
+            <dd>{reais(custo, 2)}</dd>
+          </div>
+        )}
+        {custo > 0 && preco > 0 && (
+          <div>
+            <dt>{preco >= custo ? 'Sobra por saca' : 'Falta por saca'}</dt>
+            <dd className={preco < custo ? 'neg' : 'pos'}>{reais(Math.abs(preco - custo), 2)}</dd>
+          </div>
+        )}
+      </dl>
+    </div>
   )
 }
 function FormEntrega({ t, fechar }: { t: Contrato; fechar(): void }) {

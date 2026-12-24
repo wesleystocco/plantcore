@@ -46,6 +46,19 @@ export function useAvisos(): Aviso[] {
   return l
 }
 
+/** O que foi conferido e está certo. Completa o cartão de atenção quando há poucos avisos. */
+export function useEmDia(): string[] {
+  const { r, pode } = useDados(), ix = useIndice(), agua = useAgua(), l: string[] = [], limite = somarDias(ix.hoje, 14)
+  if (!r.ocorrencias.some((o) => o.situacao === 'aberta' && o.severidade > 1)) l.push('Nenhuma praga ou doença grave em aberto')
+  if (r.operacoes.length && !ix.atrasadas.length) l.push('Nenhum serviço atrasado')
+  if ((pode('estoque') || pode('operar')) && r.produtos.length && !ix.necessidade.some((x) => x.faltaEm && x.faltaEm <= limite)) l.push('Insumos bastam para as próximas duas semanas')
+  if (agua.length && !agua.some((x) => x.a.hoje < LIMITE_AGUA)) l.push('Solo com água para a lavoura')
+  if (r.veValores && r.lancamentos.length && !r.lancamentos.some((x) => x.tipo === 'pagar' && !x.pagoEm && x.vencimento < ix.hoje)) l.push('Nenhuma conta vencida')
+  if (pode('maquinas') && r.maquinas.length && !r.maquinas.some((m) => revisao(m.horimetro, m.revisaoUltima, m.revisaoIntervalo).estado === 'vencida')) l.push('Revisões das máquinas em dia')
+  if (r.documentos.some((d) => d.validade) && !r.documentos.some((d) => d.validade && diasEntre(ix.hoje, d.validade) <= 45)) l.push('Documentos dentro da validade')
+  return l
+}
+
 export const ListaAvisos = ({ l }: { l: Aviso[] }) => (
   <ul className="avisos">
     {l.map(({ Icone, texto, para }) => (

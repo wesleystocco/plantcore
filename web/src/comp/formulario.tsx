@@ -9,7 +9,7 @@ import { fotoCultura, fotoInsumo, fotoMaquina, fotoServico } from './vidro.tsx'
 type V = Record<string, any>
 export interface Campo {
   k: string; rotulo: string; tipo?: 'texto' | 'numero' | 'data' | 'escolha' | 'longo' | 'sim' | 'senha' | 'email' | 'talhoes' | 'insumos' | 'foto' | 'arquivo' | 'local' | 'cor'
-  opcoes?: [string, string][]; sufixo?: string; dica?: ReactNode; meia?: boolean; opcional?: boolean; quando?(v: V): boolean; multiplos?: boolean
+  opcoes?: [string, string][]; sufixo?: string; dica?: ReactNode | ((v: V) => ReactNode); meia?: boolean; opcional?: boolean; quando?(v: V): boolean; multiplos?: boolean
 }
 interface Props { acao: NomeAcao; titulo: string; sub?: ReactNode; botao: string; campos: Campo[]; inicial?: V; feito?: string | ((r: any, v: V) => string); fechar(): void; montar?(v: V): V; previa?(v: V): ReactNode; apos?(r: any): void
   /** Botão de excluir, arquivar ou cancelar o que está sendo editado. */
@@ -73,7 +73,7 @@ export function Formulario({ acao, titulo, sub, botao, campos, inicial = {}, fei
 }
 
 function CampoForm({ c, v, mudar, todos }: { c: Campo; v: any; mudar(x: any): void; todos: V }) {
-  const id = useId(), { r } = useDados(), ix = useIndice(), cls = `campo ${c.meia ? 'meio-campo' : ''}`, dica = c.dica && <small id={id + 'd'}>{c.dica}</small>
+  const id = useId(), { r } = useDados(), ix = useIndice(), cls = `campo ${c.meia ? 'meio-campo' : ''}`, ajuda = typeof c.dica === 'function' ? c.dica(todos) : c.dica, dica = ajuda && <small id={id + 'd'}>{ajuda}</small>
   const base = { id, className: 'entrada', value: v ?? '', 'aria-describedby': c.dica ? id + 'd' : undefined, onChange: (e: any) => mudar(e.target.value) }
   const rot = <label htmlFor={id}>{c.rotulo}{c.opcional && <small style={{ fontWeight: 400 }}> (opcional)</small>}</label>
   if (c.tipo === 'talhoes') {
@@ -94,7 +94,7 @@ function CampoForm({ c, v, mudar, todos }: { c: Campo; v: any; mudar(x: any): vo
   if (c.tipo === 'foto') return <CampoFoto c={c} v={v} mudar={mudar} />
   if (c.tipo === 'arquivo') return <CampoArquivo c={c} v={v} mudar={mudar} />
   if (c.tipo === 'local') return <CampoLocal c={c} v={v} mudar={mudar} />
-  if (c.tipo === 'sim') return <div className={cls}><label className="linha" style={{ fontWeight: 400, alignItems: 'flex-start' }}><input type="checkbox" checked={!!v} onChange={e => mudar(e.target.checked)} style={{ width: 20, height: 20, accentColor: 'var(--folha)' }} /><span>{c.rotulo}{c.dica && <small style={{ display: 'block' }}>{c.dica}</small>}</span></label></div>
+  if (c.tipo === 'sim') return <div className={cls}><label className="linha" style={{ fontWeight: 400, alignItems: 'flex-start' }}><input type="checkbox" checked={!!v} onChange={e => mudar(e.target.checked)} style={{ width: 20, height: 20, accentColor: 'var(--folha)' }} /><span>{c.rotulo}{ajuda && <small style={{ display: 'block' }}>{ajuda}</small>}</span></label></div>
   if (c.tipo === 'escolha') return <div className={cls}>{rot}<select {...base}><option value="">{c.opcional ? 'Nenhum' : 'Escolha'}</option>{c.opcoes!.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>{dica}</div>
   if (c.tipo === 'longo') return <div className={cls}>{rot}<textarea {...base} />{dica}</div>
   if (c.tipo === 'numero') return <div className={cls}>{rot}<div className="com-sufixo"><input {...base} inputMode="decimal" autoComplete="off" />{c.sufixo && <span>{c.sufixo}</span>}</div>{dica}</div>

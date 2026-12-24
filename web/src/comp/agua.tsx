@@ -28,6 +28,14 @@ export function useAgua(): LinhaAgua[] {
   }, [r, ix, c])
 }
 
+/** Chuva dos últimos dias: a do pluviômetro quando há leitura recente; senão, a estimada para o lugar. */
+export function useChuva(fazendaId: string, dias: number): { mm: number; medida: boolean } | null {
+  const { r } = useDados(), ix = useIndice(), { data: c } = useClima(), de = somarDias(ix.hoje, 1 - dias)
+  const lidas = r.chuvas.filter((x) => x.fazendaId === fazendaId)
+  if (lidas.some((x) => x.data >= somarDias(ix.hoje, -45) && x.data <= ix.hoje)) return { mm: lidas.filter((x) => x.data >= de && x.data <= ix.hoje).reduce((s, x) => s + x.mm, 0), medida: true }
+  return c?.agua?.length ? { mm: c.agua.filter((d) => d.data >= de && d.data <= ix.hoje).reduce((s, d) => s + d.chuva, 0), medida: false } : null
+}
+
 export const nivel = (p: number) => (p < 0.3 ? 'seco' : p < LIMITE_AGUA ? 'baixo' : p < 0.75 ? 'medio' : 'cheio')
 export const NIVEIS_AGUA: [string, string][] = [['cheio', 'cheio, acima de 75%'], ['medio', 'confortável'], ['baixo', 'planta começa a sentir'], ['seco', 'falta água']]
 

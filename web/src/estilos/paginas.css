@@ -1475,6 +1475,27 @@ dialog.busca[open] {
   grid-template-columns: repeat(auto-fit, minmax(268px, 1fr));
   gap: 16px;
 }
+.margem-e-culturas {
+  align-self: stretch;
+  grid-template-rows: auto 1fr;
+}
+.margem-e-culturas > .ancora > .secao {
+  height: 100%;
+}
+.margem-e-culturas .ganho {
+  min-height: 372px;
+}
+.frente-numeros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 40px;
+}
+.frente-numeros dt {
+  color: var(--tinta-2);
+}
+.frente-numeros dd {
+  margin: 0;
+}
 .ganho {
   min-height: 476px;
   padding: 16px;
