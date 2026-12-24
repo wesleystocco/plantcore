@@ -1,0 +1,59 @@
+{
+  "name": "plantcore",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n servidor,tela -c green,yellow \"node --watch server/index.ts 8787\" \"vite\"",
+    "build": "vite build",
+    "start": "node --disable-warning=ExperimentalWarning server/index.ts",
+    "teste": "vitest run",
+    "tipos": "tsc -p .",
+    "formatar": "prettier --write ."
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@fontsource-variable/geologica": "^5.3.1",
+    "@hono/node-server": "^2.2.0",
+    "@tanstack/react-query": "^5.108.9",
+    "@tanstack/react-query-persist-client": "^5.108.9",
+    "@tmcw/togeojson": "^7.1.4",
+    "@turf/area": "^7.5.1",
+    "@turf/bbox": "^7.5.1",
+    "@turf/centroid": "^7.5.1",
+    "@turf/helpers": "^7.5.1",
+    "@turf/intersect": "^7.5.1",
+    "fflate": "^0.8.4",
+    "hono": "^5.0.5",
+    "idb-keyval": "^6.3.0",
+    "lucide-react": "^1.96.0",
+    "maplibre-gl": "^6.23.1",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.5",
+    "shpjs": "^6.2.0",
+    "terra-draw": "^1.41.0",
+    "terra-draw-maplibre-gl-adapter": "^1.5.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/shpjs": "^3.4.7",
+    "@vitejs/plugin-react": "^6.4.0",
+    "concurrently": "^10.1.0",
+    "sharp": "^0.35.6",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
+  }
+}

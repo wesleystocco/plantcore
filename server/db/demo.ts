@@ -1,0 +1,175 @@
+// Fazenda de demonstração. Usa as mesmas ações do sistema, então saldos, custos e silos fecham de verdade.
+import { areaHa, diasEntre, hojeISO } from '../../shared/regras.ts'
+import { acoes, type Ctx } from '../acoes.ts'
+import { criarConta } from '../app.ts'
+import { apagarConta } from '../conta.ts'
+import { atualizarNdvi } from '../externo.ts'
+import { AREAS_DEMO, poligonoDemo } from './demo-areas.ts'
+import type { Banco, Db } from './banco.ts'
+
+const EMAIL = 'demonstracao@plantcore.local'
+let criando: Promise<string> | null = null
+/**
+ * Entrega o usuário da demonstração e cria a fazenda na primeira vez. As datas são relativas ao dia da criação,
+ * então depois de `validadeDias` ela é refeita, aproveitando as medições de satélite já baixadas.
+ */
+export function entrarNaDemo(b: Banco, validadeDias = 14): Promise<string> {
+  return criando ??= (async () => {
+    const [u] = await b.q('select u.id,u.org_id,o.criado_em from usuarios u join orgs o on o.id=u.org_id where u.email=$1', [EMAIL])
+    if (u && diasEntre(hojeISO(new Date(u.criado_em)), hojeISO()) < validadeDias) return u.id
+    const vigor = u ? await b.q('select a.nome,n.data,n.media,n.p10,n.p90,n.cena from ndvi n join areas a on a.id=n.area_id where n.org_id=$1', [u.org_id]) : []
+    const ids = await b.tx(async db => { if (u) await apagarConta(db, u.org_id); return semear(db) })
+    for (const v of vigor) await b.q('insert into ndvi (org_id,area_id,data,media,p10,p90,cena) select org_id,id,$3,$4,$5,$6,$7 from areas where org_id=$1 and nome=$2 on conflict do nothing', [ids.orgId, v.nome, v.data, v.media, v.p10, v.p90, v.cena])
+    const [f] = await b.q('select id from fazendas where org_id=$1 limit 1', [ids.orgId])
+    void atualizarNdvi(b, ids.orgId, f.id, 240, 16).then(r => console.log('NDVI da demonstração:', r), e => console.warn('NDVI indisponível:', e.message))
+    return ids.usuarioId
+  })().finally(() => { criando = null })
+}
+
+const mais = (d: string, n: number) => new Date(Date.parse(d) + n * 86_400_000).toISOString().slice(0, 10)
+const as = (d: string, h = 17) => `${d}T${String(h).padStart(2, '0')}:00:00.000Z`
+
+type Passo = [dias: number, tipo: 'plantio' | 'pulverizacao' | 'adubacao', titulo: string, insumos: [string, number][]]
+const PLANO: Record<string, { variedade: string; ciclo: number; meta: number; orc: number; preco: number; passos: Passo[] }> = {
+  Soja: { variedade: 'Ciclo 5.8, tolerante a herbicida', ciclo: 132, meta: 65, orc: 3900, preco: 128, passos: [
+    [-9, 'pulverizacao', 'Dessecação pré-plantio', [['Glifosato 480', 3], ['Óleo mineral', 0.5]]],
+    [0, 'plantio', 'Plantio de soja', [['Semente de soja 5.8', 55], ['Fertilizante 02-20-20', 260]]],
+    [24, 'pulverizacao', 'Herbicida pós-emergente', [['Glifosato 480', 2.5]]],
+    [44, 'pulverizacao', '1ª aplicação de fungicida', [['Protioconazol + trifloxistrobina', 0.5], ['Óleo mineral', 0.4]]],
+    [58, 'pulverizacao', 'Controle de percevejo', [['Tiametoxam + lambda-cialotrina', 0.25]]],
+    [64, 'pulverizacao', '2ª aplicação de fungicida', [['Protioconazol + trifloxistrobina', 0.5], ['Mancozebe 750', 1.5]]],
+    [80, 'pulverizacao', '3ª aplicação de fungicida', [['Protioconazol + trifloxistrobina', 0.4], ['Mancozebe 750', 1.5]]]] },
+  Milho: { variedade: 'Híbrido precoce', ciclo: 158, meta: 178, orc: 5200, preco: 62, passos: [
+    [-12, 'pulverizacao', 'Dessecação pré-plantio', [['Glifosato 480', 3]]],
+    [0, 'plantio', 'Plantio de milho', [['Semente de milho híbrido', 1.15], ['Fertilizante 02-20-20', 360]]],
+    [20, 'pulverizacao', 'Herbicida pós-emergente', [['Atrazina 500', 4], ['Óleo mineral', 0.5]]],
+    [27, 'adubacao', '1ª cobertura com ureia', [['Ureia 46%', 160]]],
+    [34, 'pulverizacao', 'Controle de lagarta', [['Tiametoxam + lambda-cialotrina', 0.25]]],
+    [42, 'adubacao', '2ª cobertura com ureia', [['Ureia 46%', 140]]]] },
+  Trigo: { variedade: 'Pão, ciclo médio', ciclo: 142, meta: 60, orc: 2900, preco: 72, passos: [
+    [-8, 'pulverizacao', 'Dessecação pré-plantio', [['Glifosato 480', 2.5]]],
+    [0, 'plantio', 'Plantio de trigo', [['Semente de trigo', 140], ['Fertilizante 02-20-20', 220]]],
+    [35, 'adubacao', 'Cobertura com ureia', [['Ureia 46%', 130]]],
+    [80, 'pulverizacao', 'Fungicida no espigamento', [['Protioconazol + trifloxistrobina', 0.5]]]] },
+  Canola: { variedade: 'Híbrido de primavera', ciclo: 150, meta: 28, orc: 2500, preco: 135, passos: [
+    [-8, 'pulverizacao', 'Dessecação pré-plantio', [['Glifosato 480', 2.5]]],
+    [0, 'plantio', 'Plantio de canola', [['Semente de canola', 3], ['Fertilizante 02-20-20', 200]]],
+    [40, 'adubacao', 'Cobertura com ureia', [['Ureia 46%', 110]]]] },
+}
+const PRODUTOS: [string, 'Sementes' | 'Fertilizantes' | 'Herbicidas' | 'Fungicidas' | 'Inseticidas' | 'Adjuvantes', 'kg' | 'L' | 'sc', string | null, number, number, number?][] = [
+  ['Semente de soja 5.8', 'Sementes', 'kg', null, 1500, 9.6], ['Semente de milho híbrido', 'Sementes', 'sc', null, 5, 880], ['Semente de trigo', 'Sementes', 'kg', null, 0, 3.4], ['Semente de canola', 'Sementes', 'kg', null, 0, 92],
+  ['Fertilizante 02-20-20', 'Fertilizantes', 'kg', 'NPK', 15000, 2.95], ['Ureia 46%', 'Fertilizantes', 'kg', 'Nitrogênio', 10000, 2.85],
+  ['Glifosato 480', 'Herbicidas', 'L', 'Glifosato', 400, 21.5, 56], ['Atrazina 500', 'Herbicidas', 'L', 'Atrazina', 100, 24],
+  ['Protioconazol + trifloxistrobina', 'Fungicidas', 'L', 'Protioconazol + trifloxistrobina', 150, 188, 30], ['Mancozebe 750', 'Fungicidas', 'kg', 'Mancozebe', 300, 34, 30],
+  ['Tiametoxam + lambda-cialotrina', 'Inseticidas', 'L', 'Tiametoxam + lambda-cialotrina', 80, 146, 30], ['Óleo mineral', 'Adjuvantes', 'L', 'Óleo mineral', 200, 17],
+]
+// Rendimento por talhão: a Divisa e o Rincão produzem menos e deixam a comparação interessante.
+const FATOR: Record<string, number> = { Cabeceira: 1.08, Poente: 1.03, Estirão: 1.05, Figueira: 1.1, Açude: 1.0, Lagoão: 0.97, Cruzeiro: 1.02, Rincão: 0.86, Divisa: 0.8, Coxilha: 0.93 }
+const ROTACAO = [
+  { Milho: ['Açude', 'Divisa'], Trigo: ['Cabeceira', 'Figueira', 'Lagoão'], Canola: ['Coxilha'] },
+  { Milho: ['Cabeceira', 'Lagoão'], Trigo: ['Poente', 'Cruzeiro', 'Coxilha'], Canola: ['Figueira'] },
+  { Milho: ['Estirão', 'Rincão'], Trigo: ['Cabeceira', 'Açude', 'Lagoão'], Canola: ['Cruzeiro'] },
+]
+
+async function semear(db: Db) {
+  let semente = 20270; const ale = () => { semente = (semente + 0x6d2b79f5) | 0; let t = Math.imul(semente ^ (semente >>> 15), 1 | semente); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
+  const entre = (a: number, b: number) => a + ale() * (b - a), int = (a: number, b: number) => Math.round(entre(a, b))
+  const hoje = hojeISO(), ano = Number(hoje.slice(0, 4)) - (Number(hoje.slice(5, 7)) < 5 ? 1 : 0)
+  const c: Ctx = await criarConta(db, { empresa: 'Fazenda Santa Maria', nome: 'Helena Bortolini', email: EMAIL, senhaHash: null })
+  await db.q('update usuarios set custo_hora=0 where id=$1', [c.usuarioId])
+  const pessoa = async (nome: string, papel: string, custo: number) => (await db.q('insert into usuarios (org_id,nome,email,papel,custo_hora) values ($1,$2,$3,$4,$5) returning id', [c.orgId, nome, `${nome.split(' ')[0].toLowerCase()}@plantcore.local`, papel, custo]))[0].id as string
+  await pessoa('Caio Menezes', 'gerente', 62); const renata = await pessoa('Renata Kist', 'agronomo', 70)
+  await pessoa('Davi Fontana', 'almoxarife', 28); const jonas = await pessoa('Jonas Weber', 'operador', 34), luan = await pessoa('Luan Pires', 'operador', 32); await pessoa('Marta Rech', 'financeiro', 40)
+
+  const { id: fazendaId } = await acoes.fazenda(db, c, { nome: 'Fazenda Santa Maria', municipio: 'Cruz Alta', uf: 'RS', car: null, matriculas: null, areaDocumentoHa: 1040 })
+  const { ids } = await acoes.areas(db, c, { fazendaId, areas: AREAS_DEMO.map(a => ({ nome: a.nome, tipo: a.tipo, posse: a.posse, geometria: poligonoDemo(a) as any })) })
+  const talhoes = AREAS_DEMO.map((a, i) => ({ ...a, id: ids[i], ha: areaHa(poligonoDemo(a)) })).filter(a => a.tipo === 'talhao')
+  const talhao = Object.fromEntries(talhoes.map(t => [t.nome, t]))
+  const cultura = Object.fromEntries((await db.q('select id,nome,kg_saca from culturas where org_id=$1', [c.orgId])).map(l => [l.nome, l]))
+
+  const produto: Record<string, string> = {}
+  for (const [nome, categoria, unidade, pa, min, , carencia] of PRODUTOS) produto[nome] = (await acoes.produto(db, c, { nome, categoria, unidade, principioAtivo: pa, estoqueMinimo: min, carenciaDias: carencia ?? null })).id
+  const maq = async (nome: string, tipo: string, modelo: string, a: number, h: number, custo: number, rev: number) => (await acoes.maquina(db, c, { nome, tipo, modelo, ano: a, horimetro: h, custoHora: custo, revisaoIntervalo: rev, revisaoUltima: h })).id
+  const M = { trator1: await maq('Trator 1', 'Trator', '210 cv, plantadeira de 13 linhas', 2021, 3180, 165, 250), trator2: await maq('Trator 2', 'Trator', '150 cv, distribuidor de 5.000 L', 2017, 6240, 110, 250), pulv: await maq('Pulverizador', 'Pulverizador', 'Autopropelido, barra de 30 m', 2020, 2410, 230, 250), col: await maq('Colheitadeira', 'Colheitadeira', 'Axial, plataforma de 35 pés', 2019, 2890, 420, 200) }
+  for (let k = 0; k < 14; k++) { const litros = int(280, 520); await db.q('insert into abastecimentos (org_id,maquina_id,data,litros,custo_total,horimetro) values ($1,$2,$3,$4,$5,$6)', [c.orgId, Object.values(M)[k % 4], mais(hoje, -6 - k * 9), litros, (litros * entre(5.95, 6.2)).toFixed(2), 0]) }
+  const silos = [(await acoes.silo(db, c, { nome: 'Silo 1', capacidadeT: 2400 })).id, (await acoes.silo(db, c, { nome: 'Silo 2', capacidadeT: 2400 })).id, (await acoes.silo(db, c, { nome: 'Silo 3', capacidadeT: 1200 })).id]
+
+  for (const [n, rot] of ROTACAO.entries()) {
+    const a0 = ano - 2 + n, atual = n === 2
+    const { id: safraId } = await acoes.safra(db, c, { nome: `${a0}/${String(a0 + 1).slice(2)}`, inicio: `${a0}-04-25`, fim: `${a0 + 1}-04-24` })
+    const lista: { t: (typeof talhoes)[number]; nome: string; plantio: string; id: string }[] = []
+    const plantar = async (t: (typeof talhoes)[number], nome: string, plantio: string) => {
+      const p = PLANO[nome], r = await acoes.cultivos(db, c, { safraId, culturaId: cultura[nome].id, areaIds: [t.id], variedade: p.variedade, plantioPrevisto: plantio, colheitaPrevista: mais(plantio, p.ciclo), metaScHa: Math.round(p.meta * (0.5 + FATOR[t.nome] / 2)), orcamentoHa: p.orc, copiarDe: null })
+      lista.push({ t, nome, plantio, id: r.ids[0] })
+    }
+    for (const x of rot.Canola) await plantar(talhao[x], 'Canola', `${a0}-05-${int(10, 16)}`)
+    for (const x of rot.Trigo) await plantar(talhao[x], 'Trigo', `${a0}-06-${int(10, 18)}`)
+    for (const x of rot.Milho) await plantar(talhao[x], 'Milho', `${a0}-09-${int(6, 14)}`)
+    for (const t of talhoes) if (!rot.Milho.includes(t.nome))
+      await plantar(t, 'Soja', rot.Trigo.includes(t.nome) ? `${a0}-11-${int(12, 20)}` : `${a0}-10-${int(20, 31)}`)
+
+    // Compras: tudo o que já foi usado e parte do que falta usar.
+    const usar: Record<string, number> = {}
+    for (const l of lista) for (const [dias, , , ins] of PLANO[l.nome].passos) { const futuro = atual && mais(l.plantio, dias) > mais(hoje, 20); for (const [p, dose] of ins) usar[p] = (usar[p] ?? 0) + dose * l.t.ha * (futuro ? 0.45 : 1.02) }
+    for (const [nome, cat, , , , preco] of PRODUTOS) if (usar[nome]) for (const [k, parte] of [0.6, 0.4].entries())
+      await acoes.entrada(db, c, { produtoId: produto[nome], quantidade: Math.ceil(usar[nome] * parte), custoUnit: +(preco * (0.93 + n * 0.035) * entre(0.98, 1.03)).toFixed(2), codigo: `${nome.slice(0, 2).toUpperCase()}${String(a0).slice(2)}${int(1000, 9999)}`, validade: cat === 'Fertilizantes' ? null : mais(`${a0}-04-28`, cat === 'Sementes' ? 330 : k ? 900 : 640), local: cat === 'Fertilizantes' ? 'Galpão de adubo' : cat === 'Sementes' ? 'Câmara de sementes' : 'Depósito de defensivos', fornecedor: ['Cooperativa regional', 'Revenda Planalto'][k], nota: String(int(10000, 99999)), pagarEm: null }, as(`${a0}-04-28`))
+
+    const RITMO = { plantio: [6.2, 8.5], pulverizacao: [42, 1.3], adubacao: [26, 2], colheita: [7.5, 13] } as const
+    const fazer = async (l: (typeof lista)[number], data: string, tipo: keyof typeof RITMO, titulo: string, ins: [string, number][]) => {
+      const maquinaId = tipo === 'plantio' ? M.trator1 : tipo === 'pulverizacao' ? M.pulv : tipo === 'colheita' ? M.col : M.trator2
+      const operadorId = tipo === 'pulverizacao' || tipo === 'adubacao' ? luan : jonas
+      const { ids: [id] } = await acoes.operacao(db, c, { areaIds: [l.t.id], safraId, tipo, titulo, dataPrevista: data, prioridade: tipo === 'pulverizacao' && titulo.includes('fungicida') ? 'alta' : 'normal', maquinaId, operadorId, insumos: ins.map(([p, doseHa]) => ({ produtoId: produto[p], doseHa })), obs: '' })
+      await db.q('update operacoes set cultivo_id=$2 where id=$1', [id, l.id])
+      if (data > mais(hoje, -3)) return
+      const [ha, lt] = RITMO[tipo]
+      await acoes.concluirOperacao(db, c, { id, em: as(data), areaFeitaHa: l.t.ha, horas: +(l.t.ha / ha * entre(0.95, 1.15)).toFixed(1), combustivelL: Math.round(l.t.ha * lt * entre(0.95, 1.1)), insumos: ins.map(([p, d]) => ({ produtoId: produto[p], quantidade: +(d * l.t.ha * entre(0.97, 1.02)).toFixed(1) })), obs: '' })
+      if (data < mais(hoje, -12)) await acoes.validarOperacao(db, c, { id })
+    }
+    const porSilo: Record<string, Record<string, number>> = {}
+    for (const l of lista) {
+      const p = PLANO[l.nome], fim = mais(l.plantio, p.ciclo)
+      for (const [dias, tipo, titulo, ins] of p.passos) await fazer(l, mais(l.plantio, dias), tipo, titulo, ins)
+      await fazer(l, fim, 'colheita', `Colheita de ${l.nome.toLowerCase()}`, [])
+      if (l.t.posse === 'arrendada' && (l.nome === 'Soja' || l.nome === 'Milho')) await acoes.lancamento(db, c, { tipo: 'pagar', categoria: 'Arrendamento', descricao: `Arrendamento do talhão ${l.t.nome}`, valor: Math.round(l.t.ha * 14 * 128), vencimento: `${a0 + 1}-04-20`, safraId, cultivoId: l.id, noCusto: true })
+      if (fim > mais(hoje, -3)) continue
+      const kg = p.meta * (atual ? 1.02 : [0.9, 0.99][n]) * FATOR[l.t.nome] * entre(0.95, 1.05) * l.t.ha * cultura[l.nome].kg_saca, silo = silos[l.nome === 'Soja' ? (l.t.ha > 90 ? 0 : 1) : l.nome === 'Milho' ? 1 : 2]
+      for (let falta = kg, k = 0; falta > 500; k++) {
+        const liq = Math.min(falta, int(29000, 33500)), tara = int(14500, 16200)
+        const r = await acoes.carga(db, c, { cultivoId: l.id, siloId: silo, data: mais(fim, Math.floor(k / 6)), placa: ['IXR4B27', 'JAC9D13', 'IWT2F80'][k % 3], motorista: ['Jonas Weber', 'Luan Pires', 'Transportes Ijuí'][k % 3], pesoBruto: Math.round(liq + tara), tara, umidade: +entre(12.4, l.nome === 'Canola' ? 9.6 : 16.2).toFixed(1), impureza: +entre(0.6, 1.9).toFixed(1) })
+        ;(porSilo[l.nome] ??= {})[silo] = (porSilo[l.nome][silo] ?? 0) + r.final; falta -= liq
+      }
+      await acoes.encerrarCultivo(db, c, { id: l.id, data: mais(fim, 3), perdido: false })
+    }
+    // Vendas: safras antigas entregues por inteiro; na atual, o inverno foi parcialmente vendido.
+    for (const [nome, s] of Object.entries(porSilo)) {
+      const total = Object.values(s).reduce((a, x) => a + Math.floor((x / cultura[nome].kg_saca) * 100) / 100, 0), entregar = atual ? 0.7 : 1
+      const { id } = await acoes.contrato(db, c, { safraId, culturaId: cultura[nome].id, comprador: nome === 'Canola' ? 'Indústria de óleos do Planalto' : 'Cooperativa regional', sacas: +(total * (atual ? 0.85 : 1)).toFixed(2), precoSc: +(PLANO[nome].preco * entre(0.96, 1.05)).toFixed(2), entregaAte: atual ? mais(hoje, 38) : `${a0 + 1}-06-30` })
+      const quando = atual ? mais(hoje, -16) : `${a0 + 1}-05-20`
+      if (quando <= hoje) for (const [silo, kg] of Object.entries(s)) await acoes.entrega(db, c, { contratoId: id, siloId: silo, data: quando, sacas: Math.floor((kg / cultura[nome].kg_saca) * (atual ? 0.85 : 1) * entregar * 100) / 100, receberEm: atual ? mais(hoje, 12) : mais(quando, 20) })
+    }
+    if (atual) {
+      await acoes.contrato(db, c, { safraId, culturaId: cultura.Soja.id, comprador: 'Cooperativa regional', sacas: 14000, precoSc: 126.5, entregaAte: `${a0 + 1}-04-30` })
+      await acoes.contrato(db, c, { safraId, culturaId: cultura.Soja.id, comprador: 'Cerealista do Porto', sacas: 8000, precoSc: 131, entregaAte: `${a0 + 1}-05-31` })
+      await acoes.contrato(db, c, { safraId, culturaId: cultura.Milho.id, comprador: 'Granja Alto Jacuí', sacas: 12000, precoSc: 63.8, entregaAte: `${a0 + 1}-03-20` })
+    }
+    const gerais: [string, string, number][] = [['Pessoal', 'Folha e encargos da safra', 452000], ['Seguro', 'Seguro agrícola', 128000], ['Financiamento', 'Juros do custeio', 214000], ['Administração', 'Contabilidade, energia e internet', 74000], ['Manutenção', 'Depreciação e peças de reposição', 186000]]
+    for (const [k, [categoria, descricao, valor]] of gerais.entries()) await acoes.lancamento(db, c, { tipo: 'pagar', categoria, descricao, valor: Math.round(valor * (0.92 + n * 0.04)), vencimento: atual ? mais(hoje, [5, -22, 48, 9, -3][k]) : `${a0}-12-15`, safraId, cultivoId: null, noCusto: true })
+  }
+  // Contas passadas quitadas; a de peças venceu há 3 dias e continua em aberto.
+  await db.q("update lancamentos set pago_em=vencimento where org_id=$1 and vencimento < $2::date - 5", [c.orgId, hoje])
+  for (const [id, uso] of [[M.trator1, 96], [M.trator2, 262], [M.pulv, 221], [M.col, 40]] as const) await db.q('update maquinas set horimetro=round(horimetro), revisao_ultima=round(horimetro)-$2 where id=$1', [id, uso])
+  for (const [id, d, tipo, desc, custo] of [[M.trator1, 40, 'revisao', 'Troca de óleo e filtros', 3850], [M.pulv, 74, 'conserto', 'Troca de bicos e reparo na bomba', 6420], [M.col, 118, 'revisao', 'Revisão antes da colheita de inverno', 14800], [M.trator2, 170, 'revisao', 'Óleo do motor e filtro de ar', 2900]] as const)
+    await db.q('insert into manutencoes (org_id,maquina_id,tipo,data,horimetro,descricao,custo) select $1,id,$3,$4,revisao_ultima,$5,$6 from maquinas where id=$2', [c.orgId, id, tipo, mais(hoje, -d), desc, custo])
+  // Uma operação em andamento agora.
+  const [emAndamento] = await db.q("select id from operacoes where org_id=$1 and situacao='planejada' and data_prevista <= $2::date + 6 order by data_prevista desc limit 1", [c.orgId, hoje])
+  if (emAndamento) await acoes.iniciarOperacao(db, c, { id: emAndamento.id, em: new Date(Date.now() - 2.2 * 3_600_000).toISOString() })
+
+  const ponto = (nome: string, x: number, y: number) => { const g = poligonoDemo({ ...AREAS_DEMO[0], px: [[x, y], [x, y], [x, y]] }); return { areaId: talhao[nome].id, lng: g.coordinates[0][0][0], lat: g.coordinates[0][0][1] } }
+  for (const [p, tipo, sev, d, desc] of [
+    [ponto('Figueira', 500, 690), 'doenca', 3, 2, 'Pústulas de ferrugem no terço inferior, 3 plantas em 10.'], [ponto('Poente', 95, 430), 'praga', 2, 4, 'Percevejo-marrom, 1,5 por metro no pano de batida.'],
+    [ponto('Divisa', 645, 1290), 'falha', 2, 21, 'Falha de estande perto da cabeceira, cerca de 2 ha.'], [ponto('Coxilha', 660, 330), 'daninha', 1, 9, 'Buva em reboleira junto à mata.'], [ponto('Lagoão', 250, 1150), 'agua', 1, 33, 'Água parada depois da chuva de novembro.']] as const)
+    await db.q("insert into ocorrencias (org_id,area_id,tipo,descricao,severidade,lng,lat,usuario_id,em,situacao) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)", [c.orgId, p.areaId, tipo, desc, sev, p.lng, p.lat, renata, as(mais(hoje, -d), 13), d > 30 ? 'resolvida' : 'aberta'])
+  for (const t of talhoes) for (const k of [0, 1]) { const f = FATOR[t.nome]; await acoes.solo(db, c, { areaId: t.id, data: `${ano - 2 + k * 2}-04-${int(4, 20)}`, ph: +(4.9 + f * 0.6 + k * 0.1).toFixed(1), fosforo: +(f * entre(11, 17)).toFixed(1), potassio: int(95, 190), materiaOrganica: +entre(2.6, 3.6).toFixed(1), argila: int(48, 62), ctc: +entre(11, 15).toFixed(1), vBases: Math.round(f * 60 + k * 3 + entre(-3, 3)) }) }
+  for (let d = 380; d >= 0; d--) if (ale() < 0.27) await acoes.chuva(db, c, { fazendaId, data: mais(hoje, -d), mm: +(ale() ** 1.8 * 62 + 1.5).toFixed(1) })
+  return { usuarioId: c.usuarioId, orgId: c.orgId }
+}

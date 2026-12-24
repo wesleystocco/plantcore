@@ -1,0 +1,118 @@
+import { X } from 'lucide-react'
+import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
+import { Link } from 'react-router'
+import type { Area } from '../tipos.ts'
+
+/** Foto de fundo em alta resolução: o navegador escolhe até 3840 px conforme a tela. */
+export function Foto({ nome, foco = 'center', sizes = '100vw', alt = '' }: { nome: string; foco?: string; sizes?: string; alt?: string }) {
+  return (
+    <picture>
+      <source type="image/avif" srcSet={[1280, 2560, 3840].map((w) => `/fotos/${nome}-${w}.avif ${w}w`).join(', ')} sizes={sizes} />
+      <img src={`/fotos/${nome}-2560.webp`} alt={alt} decoding="async" style={{ objectPosition: foco }} />
+    </picture>
+  )
+}
+export const Simbolo = ({ tam = 32 }: { tam?: number }) => (
+  <svg width={tam} height={tam} viewBox="6 3 52 57" aria-hidden>
+    <path d="M9 21C21 21 30 29 30 42V57C18 57 9 49 9 36Z" fill="#a4d67c" />
+    <path d="M55 21C43 21 34 29 34 42V57C46 57 55 49 55 36Z" fill="#4fa35c" />
+    <circle cx="32" cy="13.5" r="8" fill="#f2cf3a" />
+  </svg>
+)
+export const Marca = () => (
+  <Link to="/" className="marca" aria-label="Plantcore, ir para o início">
+    <Simbolo />
+    <span>Plantcore</span>
+  </Link>
+)
+
+/** A forma real do talhão, usada como identidade em todas as telas. */
+export function Silhueta({ area, cor, tam = 38, contorno }: { area?: Area; cor: string; tam?: number; contorno?: string }) {
+  const d = useMemo(() => {
+    if (!area) return ''
+    const polis = area.geometria.type === 'Polygon' ? [area.geometria.coordinates] : area.geometria.coordinates
+    const pts = polis.flatMap(p => p[0]), lat = pts[0][1] * Math.PI / 180, kx = Math.cos(lat)
+    const xs = pts.map(p => p[0] * kx), ys = pts.map(p => -p[1])
+    const x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0, e = 36 / Math.max(w, h)
+    const dx = 2 + (36 - w * e) / 2, dy = 2 + (36 - h * e) / 2
+    return polis.map(p => p.map(a => 'M' + a.map(c => `${((c[0] * kx - x0) * e + dx).toFixed(1)} ${((-c[1] - y0) * e + dy).toFixed(1)}`).join('L') + 'Z').join('')).join('')
+  }, [area])
+  return <svg width={tam} height={tam} viewBox="0 0 40 40" aria-hidden><path d={d} fill={cor} fillRule="evenodd" stroke={contorno} strokeWidth={contorno ? 1.2 : 0} strokeLinejoin="round" /></svg>
+}
+
+export function Faixa({ foto, foco, titulo, sub, numeros, children }: { foto: string; foco?: string; titulo: string; sub?: ReactNode; numeros?: [ReactNode, string][]; children?: ReactNode }) {
+  useEffect(() => { document.title = `${titulo} | Plantcore` }, [titulo])
+  return <header className="faixa escuro"><Foto nome={foto} foco={foco} /><div className="faixa-corpo">
+    <div><h1>{titulo}</h1>{sub && <p className="faixa-sub">{sub}</p>}{children}</div>
+    {numeros && <div className="numeros vidro">{numeros.map(([v, r]) => <div key={r}><b>{v}</b><span>{r}</span></div>)}</div>}
+  </div></header>
+}
+export function Secao({ titulo, sub, acao, children }: { titulo: string; sub?: ReactNode; acao?: ReactNode; children: ReactNode }) {
+  return <section className="secao"><header><div><h2>{titulo}</h2>{sub && <p>{sub}</p>}</div>{acao}</header>{children}</section>
+}
+export const Vazio = ({ titulo, children, acao }: { titulo: string; children?: ReactNode; acao?: ReactNode }) => <div className="vazio"><b>{titulo}</b>{children}{acao && <div>{acao}</div>}</div>
+export const Selo = ({ tipo = '', children }: { tipo?: '' | 'bom' | 'atencao' | 'ruim'; children: ReactNode }) => <span className={`selo ${tipo}`}>{children}</span>
+export function Opcoes<T extends string>({ valor, mudar, itens, rotulo }: { valor: T; mudar(v: T): void; itens: [T, string][]; rotulo: string }) {
+  return <div className="opcoes" role="group" aria-label={rotulo}>{itens.map(([v, r]) => <button key={v} type="button" aria-pressed={v === valor} onClick={() => mudar(v)}>{r}</button>)}</div>
+}
+
+/** Painel lateral para formulários (sobe da base no celular). */
+export function Gaveta({ titulo, sub, fechar, children, travada }: { titulo: string; sub?: ReactNode; fechar(): void; children: ReactNode; /** Com algo digitado, tocar fora não descarta. */ travada?: boolean }) {
+  const ref = useRef<HTMLDialogElement>(null), id = useId()
+  useEffect(() => { const d = ref.current!; d.showModal(); return () => d.close() }, [])
+  return <dialog ref={ref} aria-labelledby={id} onCancel={e => { e.preventDefault(); fechar() }} onMouseDown={e => { if (e.target === ref.current && !travada) fechar() }}>
+    <div className="gaveta"><header><div><h2 id={id}>{titulo}</h2>{sub && <p className="fraco">{sub}</p>}</div><button type="button" className="redondo" style={{ background: 'var(--geada)' }} onClick={fechar} aria-label="Fechar"><X size={19} /></button></header>{children}</div>
+  </dialog>
+}
+
+/** Botão para ações que apagam algo: o primeiro toque pede confirmação, o segundo faz. */
+export function BotaoSeguro({ children, confirmar, fazer, className = 'bt perigo' }: { children: ReactNode; confirmar: string; fazer(): Promise<unknown> | void; className?: string }) {
+  const [certeza, setCerteza] = useState(false), [ocupado, setOcupado] = useState(false)
+  useEffect(() => { if (!certeza) return; const t = setTimeout(() => setCerteza(false), 5000); return () => clearTimeout(t) }, [certeza])
+  return <button type="button" className={className} disabled={ocupado} onClick={async () => { if (!certeza) return setCerteza(true); setOcupado(true); try { await fazer() } finally { setOcupado(false); setCerteza(false) } }}>{certeza ? confirmar : children}</button>
+}
+
+// ───────────── Dica ao passar o cursor ou tocar ─────────────
+const DicaC = createContext<(t: string | null, x?: number, y?: number) => void>(() => { })
+export function ComDica({ children }: { children: ReactNode }) {
+  const [d, setD] = useState<{ t: string; x: number; y: number } | null>(null)
+  return <DicaC value={(t, x = 0, y = 0) => setD(t ? { t, x, y } : null)}>{children}{d && <div className="dica" role="status" style={{ left: Math.min(d.x + 14, innerWidth - 290), top: d.y > innerHeight - 120 ? d.y - 90 : d.y + 16 }}>{d.t}</div>}</DicaC>
+}
+export function useDica() {
+  const m = useContext(DicaC)
+  return (t: string) => ({ onMouseMove: (e: MouseEvent) => m(t, e.clientX, e.clientY), onMouseLeave: () => m(null), onClick: (e: MouseEvent) => m(t, e.clientX, e.clientY) })
+}
+
+// ───────────── Gráficos ─────────────
+export function Colunas({ itens, altura = 190, rotulos = true }: { itens: { nome: string; v: number; txt: string; cor: string; dica?: string }[]; altura?: number; rotulos?: boolean }) {
+  const dica = useDica(), max = Math.max(...itens.map(i => i.v), 1)
+  return <div className="barras" style={{ height: altura }}>{itens.map((i, k) => <div key={k} {...dica(i.dica ?? `${i.nome}\n${i.txt}`)}>{rotulos && <em>{i.txt}</em>}<i style={{ height: `${Math.max(i.v / max * 100, i.v ? 1.5 : 0)}%`, background: i.cor }} /><span>{i.nome}</span></div>)}</div>
+}
+/** Linha do tempo com cursor. Mostra só o que foi medido, com um ponto em cada medição. */
+export function Linha({ pontos, min, max, fmt, cor = 'var(--folha)', rotuloData }: { pontos: { d: string; v: number }[]; min: number; max: number; fmt(v: number): string; cor?: string; rotuloData(d: string): string }) {
+  const [i, setI] = useState<number | null>(null), W = 640, H = 200, t = pontos.map(p => Date.parse(p.d)), t0 = t[0], t1 = t.at(-1)!
+  const x = (k: number) => 38 + (t1 === t0 ? .5 : (t[k] - t0) / (t1 - t0)) * (W - 58), y = (v: number) => 14 + (1 - (v - min) / (max - min)) * (H - 44)
+  const mover = (cx: number, el: Element) => { const r = el.getBoundingClientRect(), px = (cx - r.left) / r.width * W; setI(t.reduce((m, _, k) => Math.abs(x(k) - px) < Math.abs(x(m) - px) ? k : m, 0)) }
+  const marcas = [min, (min + max) / 2, max], ult = pontos.length - 1, s = i ?? ult
+  return <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`De ${fmt(pontos[0].v)} em ${rotuloData(pontos[0].d)} a ${fmt(pontos[ult].v)} em ${rotuloData(pontos[ult].d)}`} onPointerMove={e => mover(e.clientX, e.currentTarget)} onPointerLeave={() => setI(null)} style={{ touchAction: 'pan-y', display: 'block' }}>
+    {marcas.map(m => <g key={m}><line x1="38" x2={W - 14} y1={y(m)} y2={y(m)} stroke="var(--risco)" /><text x="0" y={y(m) + 4} fontSize="13" fill="var(--tinta-2)">{fmt(m)}</text></g>)}
+    <text x="38" y={H - 6} fontSize="13" fill="var(--tinta-2)">{rotuloData(pontos[0].d)}</text><text x={W - 14} y={H - 6} fontSize="13" textAnchor="end" fill="var(--tinta-2)">{rotuloData(pontos[ult].d)}</text>
+    {i !== null && <line x1={x(i)} x2={x(i)} y1="8" y2={H - 28} stroke="var(--tinta-3)" />}
+    <polyline points={pontos.map((p, k) => `${x(k)},${y(p.v)}`).join(' ')} fill="none" stroke={cor} strokeWidth="2.2" strokeLinejoin="round" />
+    {pontos.map((p, k) => <circle key={k} cx={x(k)} cy={y(p.v)} r={k === s ? 6 : 4} fill={cor} stroke="#fff" strokeWidth="2" />)}
+    <text x={Math.max(60, Math.min(W - 60, x(s)))} y={Math.max(12, y(pontos[s].v) - 14)} fontSize="14" fontWeight="600" textAnchor="middle" fill="var(--tinta)">{fmt(pontos[s].v)}{i !== null ? `, ${rotuloData(pontos[s].d)}` : ''}</text>
+  </svg>
+}
+export function Pilha({ partes, fmt, legenda = true }: { partes: { nome: string; v: number; cor: string }[]; fmt(v: number): string; legenda?: boolean }) {
+  const dica = useDica(), ps = partes.filter(p => p.v > 0), t = ps.reduce((s, p) => s + p.v, 0) || 1
+  return <><div className="pilha">{ps.map(p => <i key={p.nome} style={{ flex: p.v / t, background: p.cor }} {...dica(`${p.nome}\n${fmt(p.v)}, ${Math.round(p.v / t * 100)} %`)} />)}</div>
+    {legenda && <ul className="legenda" style={{ marginTop: 14 } as CSSProperties}>{ps.map(p => <li key={p.nome}><i className="ponto" style={{ background: p.cor }} />{p.nome}<span>{fmt(p.v)}</span></li>)}</ul>}</>
+}
+export function baixar(nome: string, conteudo: string, tipo: string) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([conteudo], { type: tipo })); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+}
+/** CSV com ponto e vírgula e BOM, para abrir direto no Excel em português. */
+export function csv(nome: string, linhas: (string | number | null | undefined)[][]) {
+  const cel = (v: unknown) => { let s = v == null ? '' : typeof v === 'number' ? String(v).replace('.', ',') : String(v); if (typeof v === 'string' && /^[=+\-@\t]/.test(s)) s = `'${s}`; return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s }
+  baixar(`${nome}.csv`, '\ufeff' + linhas.map(l => l.map(cel).join(';')).join('\r\n'), 'text/csv;charset=utf-8')
+}
