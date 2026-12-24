@@ -559,10 +559,9 @@ button.cartao-foto:hover > .foto-cartao img {
 .matriz thead th {
   text-align: center;
   font-size: 12px;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   padding-bottom: 4px !important;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .matriz thead th:first-child {
   width: 27%;

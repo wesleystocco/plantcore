@@ -34,7 +34,7 @@ function limitador(max: number, minutos: number) {
   }
 }
 
-export function criarApp(b: Banco, opc: { demo?: (b: Banco) => Promise<string>; producao?: boolean } = {}) {
+export function criarApp(b: Banco, opc: { demo?: (b: Banco, papel?: Papel) => Promise<string>; producao?: boolean } = {}) {
   const app = new Hono<{ Variables: { ctx: Ctx } }>().basePath('/api')
   const comum = bodyLimit({ maxSize: 8 * 1024 * 1024 }), comArquivo = bodyLimit({ maxSize: 15 * 1024 * 1024 })
   app.use(secureHeaders(), csrf(), compress(), (c, next) => (/\/acao\/documento(Editar)?$/.test(c.req.path) ? comArquivo : comum)(c, next))
@@ -72,7 +72,7 @@ export function criarApp(b: Banco, opc: { demo?: (b: Banco) => Promise<string>; 
     const d = E.conta.parse(await c.req.json()), senhaHash = await gerarHash(d.senha); criacoes.somar(ip(c))
     return abrir(c, (await b.tx(db => criarConta(db, { ...d, senhaHash }))).usuarioId)
   })
-  if (opc.demo) app.post('/demonstracao', async c => abrir(c, await opc.demo!(b)))
+  if (opc.demo) app.post('/demonstracao', async c => abrir(c, await opc.demo!(b, E.demonstracao.parse(await c.req.json()).papel)))
   app.post('/sair', async c => {
     const t = getCookie(c, 'plantcore'); if (t) await b.q('delete from sessoes where token_hash=$1', [hashToken(t)])
     deleteCookie(c, 'plantcore', { path: '/' }); return c.json({ ok: true })

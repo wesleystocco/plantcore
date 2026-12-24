@@ -392,6 +392,35 @@ select.pilula {
   color: var(--tinta-2);
   font-size: 13px;
 }
+.ver-como {
+  margin: 6px 0;
+  padding: 11px 12px 13px;
+  border-block: 1px solid var(--risco);
+}
+.ver-como p {
+  font-size: 14px;
+}
+.ver-como > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 280px;
+  margin-top: 9px;
+}
+.ver-como button {
+  min-height: 34px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  background: var(--cartao-2);
+}
+.ver-como button:hover {
+  background: var(--cartao-3);
+}
+.ver-como button[aria-pressed='true'] {
+  background: var(--marcado);
+  color: var(--marcado-tinta);
+}
 .menu-quem {
   padding: 10px 12px 12px;
   border-bottom: 1px solid var(--risco);

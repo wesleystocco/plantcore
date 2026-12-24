@@ -1,6 +1,6 @@
 // Fazenda de demonstração. Usa as mesmas ações do sistema, então saldos, custos e silos fecham de verdade.
 import { readFile } from 'node:fs/promises'
-import { areaHa, diasEntre, hojeISO } from '../../shared/regras.ts'
+import { areaHa, diasEntre, EMAIL_DEMO, hojeISO, type Papel } from '../../shared/regras.ts'
 import { acoes, type Ctx } from '../acoes.ts'
 import { criarConta } from '../app.ts'
 import { apagarConta } from '../conta.ts'
@@ -9,15 +9,20 @@ import { AREAS_DEMO, poligonoDemo } from './demo-areas.ts'
 import type { Banco, Db } from './banco.ts'
 import { papelDemo } from './demo-papel.ts'
 
-const EMAIL = 'demonstracao@plantcore.local'
 let criando: Promise<string> | null = null
 /**
  * Entrega o usuário da demonstração e cria a fazenda na primeira vez. As datas são relativas ao dia da criação,
  * então depois de `validadeDias` ela é refeita, aproveitando as medições de satélite já baixadas.
  */
-export function entrarNaDemo(b: Banco, validadeDias = 14): Promise<string> {
+export async function entrarNaDemo(b: Banco, validadeDias = 14, papel: Papel = 'proprietario'): Promise<string> {
+  const dono = await prepararDemo(b, validadeDias)
+  // Para mostrar o que cada função enxerga, entra como alguém da equipe com aquele perfil.
+  const [u] = papel === 'proprietario' ? [] : await b.q('select id from usuarios where org_id=(select org_id from usuarios where id=$1) and papel=$2 and ativo order by (select count(*) from operacoes o where o.operador_id=usuarios.id and o.situacao in (\'planejada\',\'em_andamento\')) desc, nome limit 1', [dono, papel])
+  return u?.id ?? dono
+}
+function prepararDemo(b: Banco, validadeDias: number): Promise<string> {
   return criando ??= (async () => {
-    const [u] = await b.q('select u.id,u.org_id,o.criado_em from usuarios u join orgs o on o.id=u.org_id where u.email=$1', [EMAIL])
+    const [u] = await b.q('select u.id,u.org_id,o.criado_em from usuarios u join orgs o on o.id=u.org_id where u.email=$1', [EMAIL_DEMO])
     if (u && diasEntre(hojeISO(new Date(u.criado_em)), hojeISO()) < validadeDias) return u.id
     const vigor = u ? await b.q('select a.nome,n.data,n.media,n.p10,n.p90,n.cena from ndvi n join areas a on a.id=n.area_id where n.org_id=$1', [u.org_id]) : []
     const ids = await b.tx(async db => { if (u) await apagarConta(db, u.org_id); return semear(db) })
@@ -87,7 +92,7 @@ async function semear(db: Db) {
   let semente = 20270; const ale = () => { semente = (semente + 0x6d2b79f5) | 0; let t = Math.imul(semente ^ (semente >>> 15), 1 | semente); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
   const entre = (a: number, b: number) => a + ale() * (b - a), int = (a: number, b: number) => Math.round(entre(a, b))
   const hoje = hojeISO(), ano = Number(hoje.slice(0, 4)) - (Number(hoje.slice(5, 7)) < 5 ? 1 : 0)
-  const c: Ctx = await criarConta(db, { empresa: 'Fazenda Santa Maria', nome: 'Helena Bortolini', email: EMAIL, senhaHash: null })
+  const c: Ctx = await criarConta(db, { empresa: 'Fazenda Santa Maria', nome: 'Helena Bortolini', email: EMAIL_DEMO, senhaHash: null })
   await db.q('update usuarios set custo_hora=0 where id=$1', [c.usuarioId])
   const pessoa = async (nome: string, papel: string, custo: number) => (await db.q('insert into usuarios (org_id,nome,email,papel,custo_hora) values ($1,$2,$3,$4,$5) returning id', [c.orgId, nome, `${nome.split(' ')[0].toLowerCase()}@plantcore.local`, papel, custo]))[0].id as string
   await pessoa('Caio Menezes', 'gerente', 62); const renata = await pessoa('Renata Kist', 'agronomo', 70)

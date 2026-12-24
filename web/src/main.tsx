@@ -13,6 +13,7 @@ import { Component, lazy, type ReactNode, StrictMode, Suspense, useEffect, useRe
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, NavLink, Route, Routes, useLocation } from 'react-router'
 import { NOMES_PAPEL } from '../../shared/esquemas.ts'
+import { PAPEIS } from '../../shared/regras.ts'
 import { ComDica, Foto, Marca, useTema } from './comp/base.tsx'
 import { api, Dados, limparAparelho, useDados } from './dados.tsx'
 import { data } from './formato.ts'
@@ -52,7 +53,7 @@ const opcoesGuardar = {
   persister: guardar,
   maxAge: DUAS_SEMANAS,
   // Subir junto com FORMATO em server/retrato.ts: uma cópia antiga não tem os campos novos.
-  buster: 'v2',
+  buster: 'v3',
   dehydrateOptions: { shouldDehydrateQuery: (q: { state: { status: string }; queryKey: readonly unknown[] }) => q.state.status === 'success' && GUARDADOS.has(q.queryKey[0] as string) },
 }
 
@@ -106,6 +107,27 @@ function Moldura() {
         </option>
       ))}
     </select>
+  )
+  // Na demonstração, troca de função para mostrar o que cada pessoa da equipe enxerga.
+  const verComo = r.org.demo && (
+    <div className="ver-como">
+      <p>Ver a fazenda como</p>
+      <div>
+        {PAPEIS.map((p) => (
+          <button
+            key={p}
+            aria-pressed={p === r.usuario.papel}
+            onClick={async () => {
+              await api('/demonstracao', { corpo: { papel: p } })
+              await limparAparelho(cliente)
+              location.reload()
+            }}
+          >
+            {NOMES_PAPEL[p]}
+          </button>
+        ))}
+      </div>
+    </div>
   )
   const trocaTema = (
     <button onClick={() => mudarTema(tema === 'claro' ? 'escuro' : 'claro')}>
@@ -174,6 +196,7 @@ function Moldura() {
                   </NavLink>
                 ))}
                 {trocaTema}
+                {verComo}
                 <button onClick={sair}>
                   <LogOut size={18} />
                   Sair

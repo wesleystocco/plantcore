@@ -1,10 +1,10 @@
-import { FUSO, pode, veValores } from '../shared/regras.ts'
+import { EMAIL_DEMO, FUSO, pode, veValores } from '../shared/regras.ts'
 import type { Ctx } from './acoes.ts'
 import type { Banco, Linha } from './db/banco.ts'
 
 const camel = (l: Linha) => Object.fromEntries(Object.entries(l).map(([k, v]) => [k.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase()), v]))
 
-const FORMATO = 2 // aumente quando o formato do retrato mudar
+const FORMATO = 3 // aumente quando o formato do retrato mudar
 /** Assinatura barata do estado da conta. Se não mudou, o aparelho não baixa o retrato de novo. */
 export async function versaoRetrato(b: Banco, c: Ctx, safra = '') {
   const [v] = await b.q('select (select max(id) from auditoria where org_id=$1) a, (select count(*) from ndvi where org_id=$1) n', [c.orgId])
@@ -22,7 +22,7 @@ export async function retrato(b: Banco, c: Ctx, safraPedida?: string) {
   const s = [c.orgId, safraId]
   const $ = veValores(c.papel), fin = <T>(q: Promise<T[]>) => $ ? q : Promise.resolve([] as T[])
   const [org, usuario, fazendas, areas, solo, culturas, cultivos, historico, produtos, lotes, movimentos, maquinas, manutencoes, operacoes, ocorrencias, silos, cargas, contratos, lancamentos, chuvas, ndvi, equipe, rateio, abastecimentos, documentos, notas, versao] = await Promise.all([
-    b.q('select id,nome from orgs where id=$1', o),
+    b.q('select id,nome,exists(select 1 from usuarios where org_id=orgs.id and email=$2) demo from orgs where id=$1', [...o, EMAIL_DEMO]),
     b.q('select id,nome,email,papel from usuarios where org_id=$1 and id=$2', [c.orgId, c.usuarioId]),
     b.q('select id,nome,municipio,uf,car,matriculas,area_documento_ha from fazendas where org_id=$1 order by nome', o),
     b.q('select id,fazenda_id,nome,tipo,posse,geometria,area_ha from areas where org_id=$1 and not arquivada order by nome', o),

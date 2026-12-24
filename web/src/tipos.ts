@@ -15,7 +15,7 @@ export interface Documento { id: string; fazendaId: string | null; areaId: strin
 export interface Solo { id: string; areaId: string; data: string; ph: Num; fosforo: Num; potassio: Num; materiaOrganica: Num; argila: Num; ctc: Num; vBases: Num }
 export interface Historico { id: string; areaId: string; culturaId: string; safra: string; variedade: string; areaHa: number; inicio: string; fim: string; situacao: Cultivo['situacao']; producaoKg: number; operacoes: number }
 export interface Retrato {
-  versao: string; geradoEm: string; safraId: string | null; org: { id: string; nome: string }; usuario: { id: string; nome: string; email: string; papel: Papel }; veValores: boolean; rateioHa: Num
+  versao: string; geradoEm: string; safraId: string | null; org: { id: string; nome: string; demo?: boolean }; usuario: { id: string; nome: string; email: string; papel: Papel }; veValores: boolean; rateioHa: Num
   fazendas: { id: string; nome: string; municipio: string; uf: string; car: string | null; matriculas: string | null; areaDocumentoHa: Num }[]
   areas: Area[]; solo: Solo[]; safras: { id: string; nome: string; inicio: string; fim: string }[]; culturas: Cultura[]; cultivos: Cultivo[]; historico: Historico[]
   produtos: Produto[]; lotes: Lote[]; movimentos: { id: string; produtoId: string; quantidade: number; motivo: string; em: string; obs: string; usuario: string | null; talhao: string | null }[]

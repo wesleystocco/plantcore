@@ -122,6 +122,7 @@ const lancamento = z.object({
 export const E = {
   // Acesso
   conta: z.object({ empresa: nome, nome, email: z.email('E-mail inválido.').max(200), senha }),
+  demonstracao: z.object({ papel: z.enum(PAPEIS).optional() }),
   entrar: z.object({ email: z.string().trim().max(200), senha: z.string().max(200) }),
   senha: z.object({ atual: z.string().max(200), nova: senha }),
   excluirConta: z.object({ senha: z.string().max(200), empresa: z.string().trim().max(120) }),

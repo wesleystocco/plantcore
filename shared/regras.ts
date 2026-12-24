@@ -163,6 +163,8 @@ export const diasEntre = (a: string, b: string) => Math.round((Date.parse(b) - D
 // ───────────── Permissões ─────────────
 export const PAPEIS = ['proprietario', 'gerente', 'agronomo', 'almoxarife', 'operador', 'financeiro'] as const
 export type Papel = (typeof PAPEIS)[number]
+/** Dono da fazenda de demonstração: é por ele que o sistema reconhece a conta aberta ao público. */
+export const EMAIL_DEMO = 'demonstracao@plantcore.local'
 export type Acao = 'areas' | 'planejar' | 'operar' | 'executar' | 'monitorar' | 'estoque' | 'maquinas' | 'colheita' | 'financeiro' | 'documentos' | 'equipe'
 const REGRAS: Record<Papel, readonly Acao[]> = {
   proprietario: ['areas', 'planejar', 'operar', 'executar', 'monitorar', 'estoque', 'maquinas', 'colheita', 'financeiro', 'documentos', 'equipe'],

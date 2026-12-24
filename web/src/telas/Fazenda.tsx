@@ -20,7 +20,7 @@ import type { Silo3D } from '../comp/tres.ts'
 import { BarrasVivas, Cartao, CartaoFoto, Matriz, Medida } from '../comp/vidro.tsx'
 import { corNdvi, ndviTxt, tendencia } from '../comp/vigor.ts'
 import { api, COR_NEUTRA, COR_TIPO, corArea, useDados, useIndice } from '../dados.tsx'
-import { data, n0, n1, plural, quando, reais } from '../formato.ts'
+import { data, ha as txtHa, n0, n1, plural, quando, reais } from '../formato.ts'
 import type { Area, Ocorrencia } from '../tipos.ts'
 
 type Camada = 'cultura' | 'vigor' | 'tarefas' | 'margem'
@@ -108,7 +108,7 @@ export default function Fazenda() {
   }, [r.areas, r.ndvi, r.silos, ix, camada, diaSat, margens, passo])
   const abertas = useMemo(() => r.ocorrencias.filter((o) => o.situacao === 'aberta'), [r.ocorrencias])
   const semGps = () => avisar('Não consegui a localização. Confira se o GPS está ligado e se o navegador pode usar.')
-  const margem = useMemo(() => (innerWidth > 1080 ? { left: 370, right: 400, top: 105, bottom: 120 } : { left: 30, right: 30, top: 170, bottom: 70 }), [])
+  const margem = useMemo(() => (innerWidth > 1080 ? { left: 370, right: 440, top: 105, bottom: 120 } : { left: 30, right: 30, top: 170, bottom: 70 }), [])
 
   // Fazenda ainda sem desenho: o mapa vai até o município dela.
   const semDesenho = fazenda ?? (r.fazendas.length === 1 ? r.fazendas[0] : undefined), procurar = !!semDesenho?.municipio && !r.areas.some((a) => a.fazendaId === semDesenho.id)
@@ -203,7 +203,7 @@ export default function Fazenda() {
             <h1>{nome}</h1>
             <p>
               {onde}
-              {!vazia && `, ${n0(ix.haLavoura)} ha de lavoura em ${plural(ix.talhoes.length, 'talhão', 'talhões')}`}
+              {!vazia && `, ${txtHa(ix.haLavoura)} ha de lavoura em ${plural(ix.talhoes.length, 'talhão', 'talhões')}`}
             </p>
             {!vazia && <TempoAgora />}
             {!vazia && (
@@ -388,7 +388,7 @@ function LegendaCamada({ camada, passo, prejuizo, children }: { camada: Camada; 
   const itens: [string, string][] =
     camada === 'cultura'
       ? [
-          ...r.culturas.map((c): [string, string, number] => [c.cor, c.nome, ix.talhoes.filter((t) => ix.atual.get(t.id)?.culturaId === c.id).reduce((s, t) => s + t.areaHa, 0)]).filter((x) => x[2]).map(([cor, n, ha]): [string, string] => [cor, `${n}, ${n0(ha)} ha`]),
+          ...r.culturas.map((c): [string, string, number] => [c.cor, c.nome, ix.talhoes.filter((t) => ix.atual.get(t.id)?.culturaId === c.id).reduce((s, t) => s + t.areaHa, 0)]).filter((x) => x[2]).map(([cor, n, ha]): [string, string] => [cor, `${n}, ${txtHa(ha)} ha`]),
           ...(ix.talhoes.some((t) => !ix.atual.has(t.id)) ? [[COR_NEUTRA, 'Sem cultivo'] as [string, string]] : []),
         ]
       : camada === 'tarefas'
@@ -411,14 +411,14 @@ function LegendaCamada({ camada, passo, prejuizo, children }: { camada: Camada; 
 
 /** Coluna da direita: safra, alerta com foto, situação de cada talhão e o que vem pela frente. */
 function Lateral({ desenhar, selecionar, escolhida, aoOcorrencia }: { desenhar(): void; selecionar(id: string): void; escolhida?: string; aoOcorrencia(o: Ocorrencia): void }) {
-  const { r, safra } = useDados(), ix = useIndice(), avisos = useAvisos(), { colunas, linhas } = useSituacao()
+  const { r, safra, pode } = useDados(), ix = useIndice(), avisos = useAvisos(), { colunas, linhas } = useSituacao(), semCultivo = pode('planejar') ? ix.talhoes.filter((t) => !ix.atual.has(t.id)) : []
   const vivos = [...ix.atual.values()].filter((k) => k.situacao === 'em_campo'), haCampo = vivos.reduce((s, k) => s + k.areaHa, 0), colhido = r.cultivos.filter((k) => k.situacao === 'colhido').reduce((s, k) => s + k.areaHa, 0)
   const tarefas = [...ix.abertas.filter((o) => o.situacao === 'em_andamento'), ...ix.abertas.filter((o) => o.situacao === 'planejada')]
   const barras = r.culturas.flatMap((c) => {
     const ks = vivos.filter((k) => k.culturaId === c.id), ha = ks.reduce((s, k) => s + k.areaHa, 0)
     if (!ha) return []
     const p = ks.reduce((s, k) => s + ix.progresso(k).p * k.areaHa, 0) / ha, dias = Math.min(...ks.map((k) => diasEntre(ix.hoje, k.colheitaPrevista)))
-    return [{ nome: c.nome, cor: c.cor, p, sub: `${n0(ha)} ha`, dica: `${c.nome}: ${n0(p * 100)} % do ciclo em ${n0(ha)} ha\n${dias > 0 ? `Primeira colheita em ${plural(dias, 'dia', 'dias')}` : 'Já pode colher'}` }]
+    return [{ nome: c.nome, cor: c.cor, p, sub: `${txtHa(ha)} ha`, dica: `${c.nome}: ${n0(p * 100)} % do ciclo em ${txtHa(ha)} ha\n${dias > 0 ? `Primeira colheita em ${plural(dias, 'dia', 'dias')}` : 'Já pode colher'}` }]
   })
   const abertas = r.ocorrencias.filter((o) => o.situacao === 'aberta').sort((a, b) => b.severidade - a.severidade || b.em.localeCompare(a.em)), com = abertas.find((o) => o.fotoId || o.fotoLocal)
   return (
@@ -429,14 +429,14 @@ function Lateral({ desenhar, selecionar, escolhida, aoOcorrencia }: { desenhar()
           <div className="tres-numeros">
             <p>
               <b>
-                {n0(haCampo)}
+                {txtHa(haCampo)}
                 <small>ha</small>
               </b>
               em campo
             </p>
             <p>
               <b>
-                {n0(colhido)}
+                {txtHa(colhido)}
                 <small>ha</small>
               </b>
               colhidos
@@ -489,8 +489,24 @@ function Lateral({ desenhar, selecionar, escolhida, aoOcorrencia }: { desenhar()
               </li>
             )
           })}
-          {!tarefas.length && <li>Nenhuma operação prevista.</li>}
+          {!tarefas.length &&
+            semCultivo.slice(0, 3).map((a) => (
+              <li key={a.id}>
+                <Silhueta area={a} cor="rgb(255 255 255 / .35)" tam={30} contorno="rgb(255 255 255 / .55)" />
+                <Link to="/safra">
+                  Planejar cultivo
+                  <span className="fraco">{a.nome}</span>
+                </Link>
+                <span>{txtHa(a.areaHa)} ha livres</span>
+              </li>
+            ))}
+          {!tarefas.length && !semCultivo.length && <li>Nenhuma operação prevista.</li>}
         </ul>
+        {!tarefas.length && !semCultivo.length && pode('operar') && r.safraId && (
+          <Link className="bt vidrado p separa" to="/operacoes">
+            Planejar operação
+          </Link>
+        )}
       </Cartao>
     </>
   )
@@ -627,7 +643,7 @@ function Importar({ itens, fechar }: { itens: Awaited<ReturnType<typeof lerArqui
   }
   const total = { nome: 'Áreas escolhidas', v: usar.reduce((s, l) => s + l.ha, 0) }
   return (
-    <Gaveta titulo="Importar áreas" sub={`${plural(usar.length, 'área escolhida', 'áreas escolhidas')}, ${n1(total.v)} ha`} fechar={fechar} travada>
+    <Gaveta foto="safras" titulo="Importar áreas" sub={`${plural(usar.length, 'área escolhida', 'áreas escolhidas')}, ${n1(total.v)} ha`} fechar={fechar} travada>
       <div className="meio">
         {!fazenda && (
           <div className="campo separa-baixo">

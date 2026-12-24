@@ -10,7 +10,7 @@ const producao = process.env.NODE_ENV === 'production'
 const banco = await abrirBanco()
 const demo = producao ? process.env.DEMO === '1' : process.env.DEMO !== '0'
 const app = new Hono()
-app.route('/', criarApp(banco, { producao, demo: demo ? b => entrarNaDemo(b, producao ? 1 : 14) : undefined }))
+app.route('/', criarApp(banco, { producao, demo: demo ? (b, papel) => entrarNaDemo(b, producao ? 1 : 14, papel) : undefined }))
 if (existsSync('dist')) {
   app.use('/assets/*', async (c, n) => { await n(); c.header('cache-control', 'public, max-age=31536000, immutable') })
   app.use('*', serveStatic({ root: './dist' }))
