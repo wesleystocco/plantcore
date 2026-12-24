@@ -5,11 +5,12 @@ import './estilos/mapa.css'
 import './estilos/telas.css'
 import './estilos/painel.css'
 import './estilos/paginas.css'
+import './estilos/celular.css'
 import { QueryClient } from '@tanstack/react-query'
 import { type PersistedClient, PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
 import { del, get, set } from 'idb-keyval'
 import { BarChart3, CalendarRange, ClipboardList, CloudSun, FolderOpen, LayoutDashboard, LogOut, Map as IconeMapa, Menu, Moon, Package, RefreshCw, Search, Settings, Sun, Tractor, Wheat, WifiOff, X } from 'lucide-react'
-import { Component, lazy, type ReactNode, StrictMode, Suspense, useEffect, useRef, useState } from 'react'
+import { Component, lazy, type ReactNode, StrictMode, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, NavLink, Route, Routes, useLocation } from 'react-router'
 import { NOMES_PAPEL } from '../../shared/esquemas.ts'
@@ -60,13 +61,12 @@ const opcoesGuardar = {
 // ───────────── Moldura ─────────────
 function Moldura() {
   const { r, fazenda, mudarFazenda, safra, mudarSafra, online, fila, aviso, sincronizar, descartar, pode } = useDados()
-  const [menu, setMenu] = useState(false), [mais, setMais] = useState(false), caixa = useRef<HTMLDivElement>(null), lugar = useLocation(), [tema, mudarTema] = useTema()
+  const [aberto, setAberto] = useState<'conta' | 'mais' | ''>(''), alternar = (qual: 'conta' | 'mais') => setAberto(aberto === qual ? '' : qual), lugar = useLocation(), [tema, mudarTema] = useTema()
   const [buscando, setBuscando] = useState(false)
   const telas = TELAS.filter((t) => (t.para !== '/resultado' || r.veValores) && (t.para !== '/documentos' || pode('documentos'))), daConta = telas.filter((t) => t.conta), recusados = fila.filter((e) => e.erro), aEnviar = fila.length - recusados.length
 
   useEffect(() => {
-    setMenu(false)
-    setMais(false)
+    setAberto('')
     scrollTo(0, 0)
   }, [lugar.pathname])
   useEffect(() => {
@@ -80,9 +80,9 @@ function Moldura() {
     return () => removeEventListener('keydown', atalho)
   }, [])
   useEffect(() => {
-    if (!menu) return
+    if (!aberto) return
     const fechar = (e: Event) => {
-      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !caixa.current?.contains(e.target as Node)) setMenu(false)
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !(e.target as Element).closest?.('.menu, .menu-mais, .abas > button')) setAberto('')
     }
     addEventListener('pointerdown', fechar)
     addEventListener('keydown', fechar)
@@ -90,7 +90,7 @@ function Moldura() {
       removeEventListener('pointerdown', fechar)
       removeEventListener('keydown', fechar)
     }
-  }, [menu])
+  }, [aberto])
 
   const sair = async () => {
     if (aEnviar && !confirm(`Há ${aEnviar} registros que ainda não foram enviados. Se sair agora, eles serão perdidos. Sair mesmo assim?`)) return
@@ -173,15 +173,15 @@ function Moldura() {
               ))}
             </select>
           )}
-          <div className="menu" ref={caixa}>
-            <button className="redondo vidro" aria-expanded={menu} aria-label="Sua conta" onClick={() => setMenu(!menu)}>
+          <div className="menu">
+            <button className="redondo vidro" aria-expanded={aberto === 'conta'} aria-label="Sua conta" onClick={() => alternar('conta')}>
               {r.usuario.nome
                 .split(' ')
                 .map((p) => p[0])
                 .slice(0, 2)
                 .join('')}
             </button>
-            {menu && (
+            {aberto === 'conta' && (
               <div className="menu-caixa">
                 <div className="menu-quem">
                   <b>{r.usuario.nome}</b>
@@ -230,12 +230,12 @@ function Moldura() {
               {nome}
             </NavLink>
           ))}
-        <button aria-expanded={mais} onClick={() => setMais(!mais)}>
-          {mais ? <X size={21} /> : <Menu size={21} strokeWidth={1.7} />}
+        <button aria-expanded={aberto === 'mais'} onClick={() => alternar('mais')}>
+          {aberto === 'mais' ? <X size={21} /> : <Menu size={21} strokeWidth={1.7} />}
           Mais
         </button>
       </nav>
-      {mais && (
+      {aberto === 'mais' && (
         <div className="menu-caixa menu-mais">
           {escolherFazenda && <div className="menu-fazenda">{escolherFazenda}</div>}
           {telas

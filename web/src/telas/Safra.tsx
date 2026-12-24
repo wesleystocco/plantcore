@@ -15,6 +15,7 @@ import type { Cultivo, Cultura } from '../tipos.ts'
 export default function Safra() {
   const { r, safra, pode } = useDados(), ix = useIndice()
   const [abrir, setAbrir] = useState<'cultivo' | 'safra' | 'editar' | null>(null), [editar, setEditar] = useState<Cultivo | null>(null), [encerrar, setEncerrar] = useState<Cultivo | null>(null), [so, setSo] = useState(''), [cultura, setCultura] = useState('')
+  const [tudo, setTudo] = useState(false)
   const formularios = (
     <>
       {abrir === 'cultivo' && safra && <PlanejarCultivo culturaId={cultura} fechar={() => setAbrir(null)} />}
@@ -61,6 +62,9 @@ export default function Safra() {
   const sacas = vivos.reduce((s, k) => s + (k.situacao === 'colhido' ? k.producaoKg / ix.cultura.get(k.culturaId)!.kgSaca : k.metaScHa * k.areaHa), 0)
   const porCultura = r.culturas.map((c) => ({ c, ks: r.cultivos.filter((k) => k.culturaId === c.id) })).filter((x) => x.ks.length)
   const ordem = r.cultivos.filter((k) => !so || k.culturaId === so).sort((a, b) => (a.plantioReal ?? a.plantioPrevisto).localeCompare(b.plantioReal ?? b.plantioPrevisto))
+  // O que está no campo vem primeiro; com muitos cultivos, os já colhidos ficam atrás de um botão.
+  const atuais = ordem.filter((k) => k.situacao === 'em_campo' || k.situacao === 'planejado'), passados = ordem.filter((k) => k.situacao === 'colhido' || k.situacao === 'perdido')
+  const guardados = !tudo && atuais.length > 0 && passados.length > 3, lista = guardados ? atuais : [...atuais, ...passados]
   const baixar = () =>
     csv(`safra-${safra.nome.replace('/', '-')}`, [
       ['Talhão', 'Cultura', 'Variedade', 'Área (ha)', 'Plantio previsto', 'Plantio', 'Colheita prevista', 'Colheita', 'Meta (sc/ha)', 'Produzido (sc)', 'Situação'],
@@ -139,7 +143,7 @@ export default function Safra() {
         >
           {ordem.length ? (
             <div className="tab">
-              <table className="empilha">
+              <table className="empilha tres">
                 <thead>
                   <tr>
                     <th>Talhão</th>
@@ -155,7 +159,7 @@ export default function Safra() {
                   </tr>
                 </thead>
                 <tbody>
-                  {ordem.map((k) => {
+                  {lista.map((k) => {
                     const c = ix.cultura.get(k.culturaId)!, a = ix.area.get(k.areaId), g = ix.progresso(k), sc = k.producaoKg / c.kgSaca / k.areaHa
                     return (
                       <tr key={k.id}>
@@ -218,6 +222,13 @@ export default function Safra() {
                   })}
                 </tbody>
               </table>
+              {guardados && (
+                <p className="mais-linhas">
+                  <button className="bt claro" onClick={() => setTudo(true)}>
+                    Mostrar os {passados.length} já colhidos
+                  </button>
+                </p>
+              )}
             </div>
           ) : null}
         </Secao>
@@ -276,7 +287,7 @@ function Ritmo({ so }: { so: string }) {
   const pos = (d: string) => Math.max(0, Math.min(100, (diasEntre(inicio, d) / total) * 100)), hoje = pos(ix.hoje), dentro = ix.hoje >= inicio && ix.hoje <= fimMes
   return (
     <div className="folha rola">
-      <div className="ritmo" style={{ minWidth: 190 + meses.length * 62 }}>
+      <div className="ritmo" style={{ '--largura': `${190 + meses.length * 62}px` } as React.CSSProperties}>
         <div className="ritmo-linha ritmo-topo">
           <span />
           <div className="ritmo-meses" style={{ gridTemplateColumns: `repeat(${meses.length}, 1fr)` }}>
@@ -343,7 +354,7 @@ function Rotacao() {
   return (
     <Secao titulo="Rotação de culturas" sub="O que passou por cada talhão, na ordem do plantio.">
       <div className="tab">
-        <table className="rotacao">
+        <table className="rotacao" style={{ '--safras': colunas.length } as React.CSSProperties}>
           <thead>
             <tr>
               <th>Talhão</th>

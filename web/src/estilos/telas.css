@@ -3,7 +3,7 @@
 /* Safra: linha do tempo por talhão */
 .ritmo {
   position: relative;
-  min-width: 860px;
+  min-width: var(--largura, 860px);
   padding: 4px 22px 36px;
 }
 .ritmo-linha {
@@ -27,8 +27,10 @@
   color: var(--tinta-2);
   font-size: 13px;
 }
+/* As barras passam na frente da linha de hoje, para ela não riscar o nome da cultura */
 .ritmo-pista {
   position: relative;
+  z-index: 1;
   height: 36px;
 }
 .ritmo-pista > a {
@@ -332,7 +334,8 @@
   font-size: 13.5px;
   display: grid;
   gap: 5px;
-  width: 140px;
+  flex: 0 1 140px;
+  min-width: 0;
 }
 .calagem .com-sufixo > input {
   padding-right: 34px;

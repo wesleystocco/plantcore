@@ -1232,6 +1232,10 @@ dialog.busca[open] {
 .ls-chave.alerta {
   border-radius: 4px;
 }
+.ls-cultivo,
+.ls-item {
+  z-index: 1;
+}
 .ls-hoje {
   position: absolute;
   top: 0;
@@ -1828,12 +1832,12 @@ dialog.busca[open] {
   margin-right: 9px;
   vertical-align: 0.08em;
 }
-.cultura-pe {
+.grade-culturas .cultura-pe {
   display: grid;
   gap: 1px;
   font-size: 13.5px;
 }
-.cultura-pe b {
+.grade-culturas .cultura-pe b {
   font-size: 19px;
   font-weight: 400;
 }
@@ -1888,6 +1892,11 @@ dialog.busca[open] {
 }
 
 /* Safra: rotação e terra ocupada */
+.mais-linhas {
+  padding: 14px 22px 18px;
+  text-align: center;
+  border-top: 1px solid var(--risco);
+}
 .coluna-ciclo {
   min-width: 150px;
 }

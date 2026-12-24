@@ -215,11 +215,11 @@ export default function Mapa({ areas, rotulos, selecionada, selecionar, cena, oc
     let quadro = 0
     const posicionar = () => {
       quadro = 0
-      const postos: number[][] = [], bate = (r: number[]) => postos.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])
+      const postos: number[][] = [], largo = el.current!.clientWidth, bate = (r: number[]) => r[0] < 6 || r[2] > largo - 6 || postos.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])
       const pos = itens.map((t) => { t.w ||= t.s.offsetWidth; return m.project(t.p) }), f = el.current!.getBoundingClientRect()
       for (const q of pos) postos.push([q.x - 11, q.y - 11, q.x + 11, q.y + 11])
       // Os painéis da tela contam como ocupados: nome escondido atrás deles não serve.
-      for (const o of (el.current!.closest('.tela-mapa') ?? el.current!).querySelectorAll('.alfinete, .mapa-dir > *, .mapa-foco')) {
+      for (const o of (el.current!.closest('.tela-mapa') ?? el.current!).querySelectorAll('.alfinete, .mapa-dir > *, .mapa-foco, .mapa-titulo > *, .mapa-legenda, .mapa-camadas')) {
         const k = o.getBoundingClientRect()
         postos.push([k.left - f.left, k.top - f.top, k.right - f.left, k.bottom - f.top])
       }
@@ -228,7 +228,8 @@ export default function Mapa({ areas, rotulos, selecionada, selecionar, cena, oc
         // No retrato de um talhão, o vizinho que cairia atrás do texto ou do cartão some.
         if (vitrine) t.b.style.visibility = x < margem.left || x > f.width - margem.right || y < margem.top || y > f.height - margem.bottom ? 'hidden' : ''
         const lados: Record<string, number[]> = { dir: [x + 16, y - h / 2, x + 16 + w, y + h / 2], esq: [x - 16 - w, y - h / 2, x - 16, y + h / 2], cima: [x - w / 2, y - 16 - h, x + w / 2, y - 16], baixo: [x - w / 2, y + 16, x + w / 2, y + 16 + h] }
-        const lado = Object.keys(lados).find((k) => !bate(lados[k])) ?? (t.b.dataset.sel === 'true' ? 'dir' : 'so')
+        // O talhão escolhido sempre mostra o nome, nem que passe por cima de um ponto, mas nunca cortado na borda.
+        const lado = Object.keys(lados).find((k) => !bate(lados[k])) ?? (t.b.dataset.sel === 'true' ? (Object.keys(lados).find((k) => lados[k][0] > 6 && lados[k][2] < largo - 6) ?? 'dir') : 'so')
         t.b.dataset.lado = lado
         if (lados[lado]) postos.push(lados[lado])
       })

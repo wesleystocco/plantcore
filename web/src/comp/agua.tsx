@@ -79,7 +79,7 @@ export function QuadroAgua({ linhas }: { linhas: LinhaAgua[] }) {
             </span>
             <span className="agua-dias">
               {a.previsao.map((d) => (
-                <i key={d.data} className={nivel(d.p)} {...dica(`${quando(d.data)}: reserva em ${n0(d.p * 100)}%\n${d.chuva >= 0.5 ? `${n0(d.chuva)} mm de chuva prevista` : 'sem chuva prevista'}`)}>
+                <i key={d.data} className={nivel(d.p)} data-dia={semana(d.data)} {...dica(`${quando(d.data)}: reserva em ${n0(d.p * 100)}%\n${d.chuva >= 0.5 ? `${n0(d.chuva)} mm de chuva prevista` : 'sem chuva prevista'}`)}>
                   {n0(d.p * 100)}
                 </i>
               ))}

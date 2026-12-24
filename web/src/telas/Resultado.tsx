@@ -377,7 +377,7 @@ function Contas() {
         </div>
         {l.length ? (
           <>
-            <ul className="lista">
+            <ul className="lista contas">
               {l.slice(0, mostrar).map((x) => {
                 const k = ix.cultivo.get(x.cultivoId ?? ''), vencida = !x.pagoEm && x.vencimento < ix.hoje
                 return (
@@ -410,6 +410,8 @@ function Contas() {
   )
 }
 
+/** No celular as colunas do caixa são estreitas: o valor vai sem o R$. */
+const semMoeda = (v: number) => reaisCurto(v).replace(/R\$\s/, '')
 /** Quanto entra e sai por mês, com o saldo somando mês a mês. */
 function Caixa({ abertas }: { abertas: Lancamento[] }) {
   const ix = useIndice(), dica = useDica(), grupos = new Map<string, { entra: number; sai: number }>()
@@ -437,15 +439,15 @@ function Caixa({ abertas }: { abertas: Lancamento[] }) {
             return (
               <div key={k} {...dica(`${k === 'vencidas' ? 'Já vencidas' : `${mes(`${k}-15`)} de ${k.slice(0, 4)}`}\nA receber: ${reais(g.entra)}\nA pagar: ${reais(g.sai)}\nSaldo somado: ${reais(acumulado)}`)}>
                 <span>
-                  {g.entra > 0 && <em>{reaisCurto(g.entra)}</em>}
+                  {g.entra > 0 && <em data-curto={semMoeda(g.entra)}>{reaisCurto(g.entra)}</em>}
                   <i style={{ '--p': cima ? g.entra / cima : 0 } as CSSProperties} />
                 </span>
                 <span>
                   <i style={{ '--p': baixo ? g.sai / baixo : 0 } as CSSProperties} />
-                  {g.sai > 0 && <em>{reaisCurto(g.sai)}</em>}
+                  {g.sai > 0 && <em data-curto={semMoeda(g.sai)}>{reaisCurto(g.sai)}</em>}
                 </span>
                 <b>{nome}</b>
-                <small className={acumulado < 0 ? 'neg' : 'pos'}>{reaisCurto(acumulado)}</small>
+                <small className={acumulado < 0 ? 'neg' : 'pos'} data-curto={semMoeda(acumulado)}>{reaisCurto(acumulado)}</small>
               </div>
             )
           })}
@@ -478,8 +480,8 @@ function Caixa({ abertas }: { abertas: Lancamento[] }) {
           <dd className={paga > recebe ? 'neg' : 'pos'}>{reaisCurto(Math.abs(recebe - paga))}</dd>
         </div>
         <div>
-          <dt>Já vencidas</dt>
-          <dd className={vencidas.length ? 'neg' : ''}>{vencidas.length ? `${plural(vencidas.length, 'conta', 'contas')}, ${reaisCurto(vencidas.reduce((s, l) => s + l.valor, 0))}` : 'nenhuma'}</dd>
+          <dt>{vencidas.length ? `${plural(vencidas.length, 'conta já vencida', 'contas já vencidas')}` : 'Já vencidas'}</dt>
+          <dd className={vencidas.length ? 'neg' : ''}>{vencidas.length ? reaisCurto(vencidas.reduce((s, l) => s + l.valor, 0)) : 'nenhuma'}</dd>
         </div>
       </dl>
     </div>

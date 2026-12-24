@@ -154,7 +154,7 @@ export default function Estoque() {
             }
           >
             <div className="tab">
-              <table className="empilha">
+              <table className="empilha tres">
                 <thead>
                   <tr>
                     <th>Produto</th>
@@ -181,7 +181,7 @@ export default function Estoque() {
                       <td data-r="Em estoque" className="n">
                         {qtd(p.saldo, p.unidade)}
                       </td>
-                      <td data-r="Comprar" className="n">
+                      <td data-r="Comprar" className="n no-alto">
                         <b>{qtd(falta, p.unidade)}</b>
                       </td>
                       <td data-r="Acaba em">{n?.faltaEm ? n.faltaEm < ix.hoje ? <Selo tipo="ruim">já falta</Selo> : <Selo tipo={diasEntre(ix.hoje, n.faltaEm) <= 14 ? 'ruim' : 'atencao'}>{data(n.faltaEm)}</Selo> : 'abaixo do mínimo'}</td>
@@ -313,13 +313,13 @@ export default function Estoque() {
               </div>
               {lista.length ? (
                 <div className="tab">
-                  <table className="empilha">
+                  <table className="empilha tres">
                     <thead>
                       <tr>
                         <th>Produto</th>
                         <th>Categoria</th>
                         <th className="n">Em estoque</th>
-                        <th className="so-largo">Nível</th>
+                        <th className="nivel-celula">Nível</th>
                         <th className="n">Já planejado</th>
                         <th>Próximo vencimento</th>
                         <th className="n">Carência</th>
@@ -337,18 +337,18 @@ export default function Estoque() {
                                 <small>{p.principioAtivo}</small>
                               </button>
                             </td>
-                            <td data-r="Categoria">{p.categoria}</td>
-                            <td data-r="Em estoque" className={`n ${p.saldo < 0 ? 'neg' : ''}`}>
+                            <td data-r="Categoria" className="no-largo">{p.categoria}</td>
+                            <td data-r="Em estoque" className={`n no-alto ${p.saldo < 0 ? 'neg' : ''}`}>
                               {qtd(p.saldo, p.unidade)}
                             </td>
-                            <td className="so-largo">
+                            <td className="nivel-celula">
                               <Nivel p={p} usa={usa} />
                             </td>
                             <td data-r="Já planejado" className="n">
                               {usa ? <span className={usa > p.saldo ? 'neg' : ''}>{qtd(usa, p.unidade)}</span> : ''}
                             </td>
-                            <td data-r="Próximo vencimento">{validade.has(p.id) ? <Validade v={validade.get(p.id)!} /> : ''}</td>
-                            <td data-r="Carência" className="n">
+                            <td data-r="Vence em" className="data">{validade.has(p.id) ? <Validade v={validade.get(p.id)!} /> : ''}</td>
+                            <td data-r="Carência" className="n no-largo">
                               {p.carenciaDias ? plural(p.carenciaDias, 'dia', 'dias') : ''}
                             </td>
                             {r.veValores && (
@@ -406,8 +406,9 @@ function CartaoGrupo({ g, comprar, vencendo, ativo, apagado, tocar }: { g: (type
       </span>
       <span className="cultura-pe">
         <span className="numero-grande">
+          {r.veValores && <small className="antes">R$</small>}
           {r.veValores ? reaisCurto(valor).replace('R$ ', '') : n0(ps.filter((x) => x.saldo > 0).length)}
-          <small>{r.veValores ? 'reais em estoque' : 'produtos com saldo'}</small>
+          <small>{r.veValores ? 'em estoque' : 'produtos com saldo'}</small>
         </span>
         <span className="linha quebra">
           <Medida>{plural(ps.length, 'produto', 'produtos')}</Medida>

@@ -98,7 +98,7 @@ async function semear(db: Db) {
   await pessoa('Caio Menezes', 'gerente', 62); const renata = await pessoa('Renata Kist', 'agronomo', 70)
   await pessoa('Davi Fontana', 'almoxarife', 28); const jonas = await pessoa('Jonas Weber', 'operador', 34), luan = await pessoa('Luan Pires', 'operador', 32); await pessoa('Marta Rech', 'financeiro', 40)
 
-  const { id: fazendaId } = await acoes.fazenda(db, c, { nome: 'Fazenda Santa Maria', municipio: 'Cruz Alta', uf: 'RS', car: null, matriculas: null, areaDocumentoHa: 1040 })
+  const { id: fazendaId } = await acoes.fazenda(db, c, { nome: 'Fazenda Santa Maria', municipio: 'Cruz Alta', uf: 'RS', car: 'RS-4306106-0000.0000.0000.0000.0000.0000.0000.0001', matriculas: '10.001 e 10.002', areaDocumentoHa: 1040 })
   const { ids } = await acoes.areas(db, c, { fazendaId, areas: AREAS_DEMO.map(a => ({ nome: a.nome, tipo: a.tipo, posse: a.posse, geometria: poligonoDemo(a) as any })) })
   const talhoes = AREAS_DEMO.map((a, i) => ({ ...a, id: ids[i], ha: areaHa(poligonoDemo(a)) })).filter(a => a.tipo === 'talhao')
   const talhao = Object.fromEntries(talhoes.map(t => [t.nome, t]))

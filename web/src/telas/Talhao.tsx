@@ -324,7 +324,7 @@ export default function Talhao() {
 function Retrato({ a, temVigor }: { a: Area; temVigor: boolean }) {
   const { r } = useDados(), ix = useIndice(), ir = useNavigate(), controle = useRef<Controle>({ aproximar() {}, centralizar() {}, desfazer() {}, ir() {}, gps() {} }), [camada, setCamada] = useState<'foto' | 'vigor'>('foto')
   const rotulos = useMemo(() => Object.fromEntries(r.areas.map((x): [string, Rotulo] => [x.id, { nome: x.nome, cor: corArea(x, ix) }])), [r.areas, ix])
-  const margem = useMemo(() => (innerWidth > 1080 ? { left: 400, right: 400, top: 120, bottom: 190 } : { left: 26, right: 26, top: innerWidth > 700 ? 210 : 250, bottom: 70 }), [])
+  const margem = useMemo(() => (innerWidth > 1080 ? { left: 400, right: 400, top: 120, bottom: 190 } : innerWidth > 720 ? { left: 26, right: 26, top: 210, bottom: 70 } : { left: 24, right: 24, top: 186, bottom: 214 }), [])
   const cena = camada === 'vigor' ? (ix.ndvi.get(a.id)?.at(-1)?.cena ?? null) : null
   return (
     <div className="retrato-mapa">
@@ -476,16 +476,17 @@ function LinhaSafra({ ciclos, ops, ocorrencias, verOp, verOc, editar }: { ciclos
     ...ops.map((o) => ({ id: o.id, d: quandoOp(o), Icone: ICONE_OPERACAO[o.tipo] ?? Wrench, classe: foiFeita(o) ? 'feita' : o.situacao === 'em_andamento' ? 'agora' : o.dataPrevista < ix.hoje ? 'atrasada' : '', texto: `${o.titulo}\n${foiFeita(o) ? 'Feita' : o.situacao === 'em_andamento' ? 'Em andamento, prevista' : 'Marcada'} em ${data(quandoOp(o))}${r.veValores && custoOperacao(o) ? `\n${reais(custoOperacao(o) / (o.areaFeitaHa ?? o.areaPrevistaHa))}/ha` : ''}`, abrir: () => verOp(o) })),
     ...ocorrencias.filter((o) => o.em.slice(0, 10) >= de && o.em.slice(0, 10) <= ate).map((o) => ({ id: o.id, d: o.em.slice(0, 10), Icone: TriangleAlert, classe: o.situacao === 'aberta' ? 'alerta' : 'alerta feita', texto: `${nomeOcorrencia(o)}, ${o.situacao === 'aberta' ? 'aberta' : 'resolvida'}\n${data(o.em.slice(0, 10))}`, abrir: () => verOc(o) })),
   ].sort((p, q) => p.d.localeCompare(q.d))
+  const estreita = W < 500, passo = estreita ? 35 : 38
   const pontas: number[] = [], lugares = itens.map((i) => {
-    const px = (x(i.d) / 100) * Math.max(W, 640)
-    let l = pontas.findIndex((p) => px - p >= 37)
+    const px = (x(i.d) / 100) * W
+    let l = pontas.findIndex((p) => px - p >= passo - 2)
     if (l < 0) l = pontas.length
     pontas[l] = px
     return l
   })
   return (
     <div className="linha-safra">
-      <div ref={ref} style={{ height: 134 + pontas.length * 38 }}>
+      <div ref={ref} style={{ height: (estreita ? 150 : 134) + pontas.length * passo }}>
         {meses.map((m) => (
           <span key={m} className="ls-mes" style={{ left: `${x(m)}%` }}>
             {mes(m)}
@@ -498,7 +499,7 @@ function LinhaSafra({ ciclos, ops, ocorrencias, verOp, verOc, editar }: { ciclos
             <button key={k.id} type="button" className="ls-cultivo" style={{ left: `${l}%`, width: `${w}%`, color: c.cor }} {...dica(`${c.nome}${k.variedade ? `, ${k.variedade}` : ''}\n${dataAno(inicio(k))} a ${dataAno(fim(k))}\n${texto}`)} onClick={editar && (k.situacao === 'em_campo' || k.situacao === 'planejado') ? () => editar(k) : undefined}>
               <i style={{ width: `${p * 100}%` }} />
               <span>
-                <b>{c.nome}</b> {w > 18 && texto}
+                <b>{c.nome}</b> {(w / 100) * W > 190 && texto}
               </span>
             </button>
           )
@@ -506,16 +507,16 @@ function LinhaSafra({ ciclos, ops, ocorrencias, verOp, verOc, editar }: { ciclos
         {ciclos.flatMap((k) => {
           const l = x(inicio(k)), w = x(fim(k)) - l
           return fasesDe(ix.cultura.get(k.culturaId)!.nome).map((f) => {
-            const largura = ((f.ate - f.de) * w) / 100 * Math.max(W, 640)
+            const largura = ((f.ate - f.de) * w) / 100 * W
             return (
               <span key={k.id + f.nome} className="ls-fase" style={{ left: `${l + f.de * w}%`, width: `${(f.ate - f.de) * w}%` }} title={f.nome}>
-                {largura > 62 && f.nome}
+                {largura > (estreita ? f.nome.length * 6.6 + 9 : 62) && f.nome}
               </span>
             )
           })
         })}
         {itens.map((i, n) => (
-          <button key={i.id} type="button" className={`ls-item ${i.classe}`} style={{ left: `${x(i.d)}%`, top: 126 + lugares[n] * 38 }} aria-label={i.texto.replace(/\n/g, ', ')} {...dica(i.texto)} onClick={i.abrir}>
+          <button key={i.id} type="button" className={`ls-item ${i.classe}`} style={{ left: `${x(i.d)}%`, top: 126 + lugares[n] * passo }} aria-label={i.texto.replace(/\n/g, ', ')} {...dica(i.texto)} onClick={i.abrir}>
             <i.Icone size={16} strokeWidth={1.8} aria-hidden />
           </button>
         ))}
@@ -925,10 +926,10 @@ function Papeis({ a, guardar }: { a: Area; guardar(): void }) {
       }
     >
       {l.length ? (
-        <ul className="lista">
+        <ul className="lista vencem">
           {l.map((d) => (
             <li key={d.id}>
-              <FileText size={20} strokeWidth={1.6} aria-hidden />
+              <FileText className="bolinha-solta" size={20} strokeWidth={1.6} aria-hidden />
               <Link to={`/documentos?d=${d.id}`} className="cresce">
                 <b>{d.nome}</b>
                 <div className="fraco">
@@ -936,7 +937,7 @@ function Papeis({ a, guardar }: { a: Area; guardar(): void }) {
                   {!d.areaId && ', da propriedade'}
                 </div>
               </Link>
-              {d.validade && <Selo tipo={d.validade < ix.hoje ? 'ruim' : diasEntre(ix.hoje, d.validade) <= 60 ? 'atencao' : ''}>{d.validade < ix.hoje ? 'venceu em' : 'vale até'} {dataAno(d.validade)}</Selo>}
+              {d.validade && <Selo tipo={d.validade < ix.hoje ? 'ruim' : diasEntre(ix.hoje, d.validade) <= 60 ? 'atencao' : ''}>{d.validade < ix.hoje ? 'venceu' : 'vale até'} {dataAno(d.validade)}</Selo>}
             </li>
           ))}
         </ul>

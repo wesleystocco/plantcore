@@ -109,7 +109,7 @@ export default function Fazenda() {
   }, [r.areas, r.ndvi, r.silos, ix, camada, diaSat, margens, passo])
   const abertas = useMemo(() => r.ocorrencias.filter((o) => o.situacao === 'aberta'), [r.ocorrencias])
   const semGps = () => avisar('Não consegui a localização. Confira se o GPS está ligado e se o navegador pode usar.')
-  const margem = useMemo(() => (innerWidth > 1080 ? { left: 370, right: 440, top: 105, bottom: 120 } : { left: 30, right: 30, top: 170, bottom: 70 }), [])
+  const margem = useMemo(() => (innerWidth > 1080 ? { left: 370, right: 440, top: 105, bottom: 120 } : { left: 26, right: 26, top: 212, bottom: 134 }), [])
 
   // Fazenda ainda sem desenho: o mapa vai até o município dela.
   const semDesenho = fazenda ?? (r.fazendas.length === 1 ? r.fazendas[0] : undefined), procurar = !!semDesenho?.municipio && !r.areas.some((a) => a.fazendaId === semDesenho.id)

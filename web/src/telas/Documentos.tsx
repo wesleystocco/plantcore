@@ -36,7 +36,7 @@ export function SeloValidade({ v }: { v: string | null }) {
   const ix = useIndice()
   if (!v) return <Selo>sem vencimento</Selo>
   const d = diasEntre(ix.hoje, v)
-  return d < 0 ? <Selo tipo="ruim">venceu em {dataAno(v)}</Selo> : d <= DIAS_AVISO ? <Selo tipo="atencao">vence {quando(v)}</Selo> : <Selo tipo="bom">vale até {dataAno(v)}</Selo>
+  return d < 0 ? <Selo tipo="ruim">venceu {dataAno(v)}</Selo> : d <= DIAS_AVISO ? <Selo tipo="atencao">vence {quando(v)}</Selo> : <Selo tipo="bom">vale até {dataAno(v)}</Selo>
 }
 
 export default function Documentos() {
@@ -135,7 +135,7 @@ export default function Documentos() {
           <div>
             <Secao titulo="Vencimentos" sub="Do mais próximo para o mais distante.">
               {proximos.length ? (
-                <ul className="lista">
+                <ul className="lista vencem">
                   {proximos.map((d) => {
                     const Icone = iconeDocumento(d.tipo)
                     return (

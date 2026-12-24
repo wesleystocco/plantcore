@@ -158,7 +158,7 @@ export default function Colheita() {
           {r.cargas.length ? (
             <>
               <div className="tab">
-                <table className="empilha">
+                <table className="empilha tres cargas">
                   <thead>
                     <tr>
                       <th>Romaneio</th>
@@ -204,7 +204,7 @@ export default function Colheita() {
                           <td data-r="Impureza" className="n">
                             {n1(c.impureza)} %
                           </td>
-                          <td data-r="Peso final" className="n">
+                          <td data-r="Peso final" className="n no-alto">
                             <b>{n0(c.pesoFinal)} kg</b>
                             <small>{n1(c.pesoFinal / (cult?.kgSaca ?? 60))} sc</small>
                           </td>

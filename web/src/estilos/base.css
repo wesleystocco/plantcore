@@ -619,6 +619,7 @@ select.pilula {
 .duas > * {
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 .duas > .secao {
@@ -690,6 +691,8 @@ select.pilula {
   padding: 22px;
 }
 .secao > .folha,
+.secao > .duas > .folha,
+.secao > .duas > .lista,
 .secao > .lista,
 .secao > .tab,
 .secao > .vazio {
@@ -697,6 +700,21 @@ select.pilula {
   border: 0;
   border-radius: 0;
   box-shadow: none;
+}
+
+/* Duas partes dentro da mesma seção: só um risco entre elas */
+.secao > .duas {
+  gap: 0;
+  align-items: stretch;
+}
+.secao > .duas > * + * {
+  border-left: 1px solid var(--risco) !important;
+}
+@media (max-width: 1080px) {
+  .secao > .duas > * + * {
+    border-left: 0 !important;
+    border-top: 1px solid var(--risco) !important;
+  }
 }
 
 /* Botões e controles */
@@ -1281,5 +1299,26 @@ textarea.entrada {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+/* Celular: a marca e os botões do topo cabem com a mesma folga dos dois lados. */
+@media (max-width: 480px) {
+  .topo {
+    gap: 8px;
+  }
+  .topo .marca {
+    gap: 8px;
+    font-size: 19px;
+  }
+  .topo-fim {
+    gap: 6px;
+  }
+  .topo-fim select.pilula {
+    padding-left: 13px;
+  }
+}
+@media (max-width: 345px) {
+  .topo .marca span {
+    display: none;
   }
 }

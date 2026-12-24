@@ -665,6 +665,7 @@ button.cartao-foto:hover > .foto-cartao img {
 }
 .curvas svg {
   display: block;
+  max-width: 100%;
   touch-action: pan-y;
 }
 .curvas text {

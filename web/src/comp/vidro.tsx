@@ -1,6 +1,6 @@
 // Peças visuais: cartões de vidro, fotos, anéis, roscas, barras, curvas, matriz e bússola.
 import { ArrowUpRight, type LucideIcon } from 'lucide-react'
-import { type CSSProperties, type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react'
+import { type CSSProperties, type PointerEvent, type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { FotoCartao, useDica } from './base.tsx'
 
@@ -185,9 +185,11 @@ export function Matriz({ colunas, linhas, tocar }: { colunas: string[]; linhas: 
 // ───────────── Curvas com ponteiro ─────────────
 export function useLargura<T extends HTMLElement>(padrao = 600) {
   const ref = useRef<T>(null), [w, setW] = useState(padrao)
-  useEffect(() => {
-    const o = new ResizeObserver(([e]) => setW(Math.max(220, Math.round(e.contentRect.width))))
-    o.observe(ref.current!)
+  // Mede antes da primeira pintura: um gráfico mais largo que a tela mudaria a escala da página no celular.
+  useLayoutEffect(() => {
+    const medir = (l: number) => l && setW(Math.max(220, Math.round(l))), e = ref.current!, c = getComputedStyle(e), o = new ResizeObserver(([x]) => medir(x.contentRect.width))
+    medir(e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight))
+    o.observe(e)
     return () => o.disconnect()
   }, [])
   return [ref, w] as const
@@ -212,6 +214,8 @@ export function Curvas({ series, min, max, fmt, fmtX, marcas, altura = 210, agor
   const xs = series.flatMap((s) => s.pontos.map((p) => p.x)), x0 = Math.min(...xs), x1 = Math.max(...xs), E = 42, D = 12, T = 12, B = 26
   const px = (x: number) => E + ((x - x0) / (x1 - x0 || 1)) * (W - E - D), py = (v: number) => T + (1 - (Math.max(min, Math.min(max, v)) - min) / (max - min || 1)) * (altura - T - B)
   const niveis = [0, 1, 2, 3].map((i) => min + ((max - min) * i) / 3)
+  // Em tela estreita ficam só as datas que cabem sem encostar uma na outra; a primeira e a última sempre aparecem.
+  const fim = marcas.at(-1)!, visiveis = marcas.reduce<number[]>((l, x) => (!l.length || x === fim || (px(x) - px(l.at(-1)!) >= (l.length > 1 ? 58 : 80) && px(fim) - px(x) >= 80) ? [...l, x] : l), [])
   const mover = (e: PointerEvent) => {
     const r = e.currentTarget.getBoundingClientRect(), mx = ((e.clientX - r.left) / r.width) * W
     setAlvo(xs.reduce((m, x) => (Math.abs(px(x) - mx) < Math.abs(px(m) - mx) ? x : m), xs[0]))
@@ -228,8 +232,8 @@ export function Curvas({ series, min, max, fmt, fmtX, marcas, altura = 210, agor
             </text>
           </g>
         ))}
-        {marcas.map((x, i) => (
-          <text key={x} x={px(x)} y={altura - 7} textAnchor={i === 0 && px(x) < E + 20 ? 'start' : i === marcas.length - 1 && px(x) > W - 40 ? 'end' : 'middle'}>
+        {visiveis.map((x, i) => (
+          <text key={x} x={px(x)} y={altura - 7} textAnchor={i === 0 && px(x) < E + 20 ? 'start' : x === fim && px(x) > W - 40 ? 'end' : 'middle'}>
             {fmtX(x)}
           </text>
         ))}

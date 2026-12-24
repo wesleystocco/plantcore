@@ -1,0 +1,516 @@
+/* Ajustes de celular que valem para mais de uma tela. Carrega por último. */
+@media (max-width: 720px) {
+  /* Opções e botões acima das listas ocupam a linha inteira, sem degraus */
+  .conteudo > .barra {
+    gap: 10px;
+  }
+  .conteudo > .barra > .opcoes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+    width: 100%;
+  }
+  .conteudo > .barra > .linha {
+    width: 100%;
+    gap: 8px;
+  }
+  .conteudo > .barra .filtro {
+    flex: 1 1 146px;
+    min-width: 0;
+    max-width: none;
+    padding-inline: 13px;
+  }
+  .conteudo > .barra .bt {
+    flex: 1 1 auto;
+    padding-inline: 10px;
+    gap: 6px;
+    font-size: 13.5px;
+  }
+
+  /* Linha do tempo da safra: o ano inteiro na largura da tela, com o nome do talhão em cima da barra */
+  .ritmo {
+    min-width: 0;
+    padding-inline: 0;
+  }
+  .ritmo-linha {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 9px 0 11px;
+    min-height: 0;
+  }
+  .ritmo-topo {
+    padding: 0;
+  }
+  .ritmo-topo > span:first-child {
+    display: none;
+  }
+  .ritmo-linha > .linha {
+    gap: 8px;
+  }
+  .ritmo-linha > .linha svg {
+    width: 20px;
+    height: 20px;
+  }
+  .ritmo-nome small {
+    display: inline;
+    margin-left: 7px;
+  }
+  .ritmo-pista {
+    height: 30px;
+  }
+  .ritmo-pista > a {
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 9px;
+    font-size: 13px;
+  }
+  .ritmo-meses span {
+    white-space: nowrap;
+  }
+  .ritmo-meses span:not(:nth-child(3n + 1)),
+  .ritmo-meses span:last-child {
+    visibility: hidden;
+  }
+  .ritmo-meses span:last-child {
+    overflow: hidden;
+  }
+  .ritmo-agora {
+    inset: 38px 0 34px;
+  }
+
+  /* Rotação: nome e repetição em uma linha, as safras embaixo */
+  .rotacao,
+  .rotacao thead,
+  .rotacao tbody {
+    display: block;
+  }
+  .rotacao tr {
+    display: grid;
+    grid-template-columns: repeat(var(--safras), minmax(0, 1fr));
+    gap: 7px 6px;
+    padding: 10px 16px;
+  }
+  .rotacao tbody tr + tr {
+    border-top: 1px solid var(--risco);
+  }
+  .rotacao tr > * {
+    width: auto !important;
+    padding: 0 !important;
+  }
+  .rotacao thead th:first-child,
+  .rotacao thead th:last-child {
+    display: none;
+  }
+  .rotacao tbody th,
+  .rotacao tbody td:last-child {
+    grid-area: 1 / 1 / auto / -1;
+    align-self: center;
+  }
+  .rotacao tbody td:last-child {
+    justify-self: end;
+  }
+
+  /* Tabelas largas: o dado principal sobe para o lado do nome e as medidas vão de três em três */
+  .empilha.tres tr {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px 12px;
+    padding: 15px 16px;
+  }
+  .empilha.tres td:first-child {
+    grid-column: 1 / 3;
+    grid-row: 1;
+  }
+  .empilha.tres td[data-r='Situação'],
+  .empilha.tres td.no-alto {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: center;
+    text-align: right !important;
+  }
+  .empilha.tres td[data-r='Situação']::before {
+    display: none;
+  }
+  .empilha.tres td.no-alto {
+    font-size: 16.5px;
+  }
+  .empilha.tres td.n,
+  .empilha.tres td.data {
+    white-space: nowrap;
+  }
+  .empilha.tres td.n small {
+    white-space: normal;
+  }
+  .empilha.tres td.nivel-celula {
+    grid-column: 1 / -1;
+  }
+  .empilha.tres .nivel {
+    width: 100%;
+    max-width: none;
+  }
+  .empilha .no-largo {
+    display: none;
+  }
+  .empilha.tres td.coluna-ciclo {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .empilha.tres td.coluna-ciclo::before {
+    display: none;
+  }
+  .empilha.tres td.coluna-ciclo .trilho {
+    flex: 1;
+    margin: 0;
+  }
+  .empilha.tres td.coluna-ciclo small {
+    flex: none;
+    margin: 0;
+  }
+  .empilha.tres td:last-child:not([data-r]) {
+    grid-column: 3;
+    justify-self: end;
+    align-self: end;
+  }
+
+  .empilha.tres.cargas td:first-child {
+    grid-column: 1;
+  }
+  .empilha.tres.cargas td:last-child:not([data-r]) {
+    grid-area: 1 / 2;
+    justify-self: start;
+    align-self: center;
+  }
+
+  /* Contas: nome e valor em cima, vencimento e botão embaixo */
+  .contas > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 14px;
+  }
+  .contas > li > .cresce {
+    grid-area: 1 / 1;
+  }
+  .contas > li > b {
+    grid-area: 1 / 2;
+    align-self: start;
+  }
+  .contas > li > .bt {
+    grid-area: 2 / 2;
+    justify-self: end;
+  }
+  .contas > li > .selo {
+    justify-self: start;
+  }
+  .caixa-meses {
+    grid-auto-columns: minmax(56px, 1fr);
+  }
+  .caixa-meses [data-curto] {
+    font-size: 0;
+  }
+  .caixa-meses [data-curto]::after {
+    content: attr(data-curto);
+    font-size: 12.5px;
+  }
+  .custo-roda.estreita {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Clima: cada dia em duas linhas, com as 24 horas na largura toda */
+  .grade-horas,
+  .agua {
+    min-width: 0;
+  }
+  .grade-linha {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 10px;
+    margin-top: 12px;
+    font-size: 14px;
+  }
+  .grade-linha > div {
+    grid-area: 2 / 1 / auto / -1;
+  }
+  .grade-topo {
+    margin-top: 0;
+  }
+  .grade-topo > span {
+    display: none;
+  }
+  .grade-topo > div {
+    grid-row: 1;
+  }
+  .grade-celulas > i {
+    height: 26px;
+    border-radius: 4px;
+  }
+
+  /* Água no solo: talhão e reserva, a semana e o conselho, um embaixo do outro */
+  .agua-topo {
+    display: none;
+  }
+  .agua-linha {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px 14px;
+    padding: 15px 0;
+  }
+  .agua-topo + .agua-linha {
+    border-top: 0;
+    padding-top: 2px;
+  }
+  .agua-linha > .agua-dias,
+  .agua-linha > .agua-dias + span {
+    grid-column: 1 / -1;
+  }
+  .agua-linha .agua-dias i {
+    height: 42px;
+    align-content: center;
+    line-height: 1.25;
+  }
+  .agua-linha .agua-dias i::before {
+    content: attr(data-dia);
+    font-size: 11.5px;
+  }
+  .secao > .folha {
+    padding-inline: 16px;
+  }
+
+  /* No celular as telas moram em "Mais"; o menu da conta fica só com o que é da pessoa */
+  .menu > .menu-caixa > a {
+    display: none;
+  }
+
+  /* Talhão: o contorno fica livre no meio, com os atalhos em quatro blocos embaixo */
+  .retrato-mapa {
+    height: 660px;
+  }
+  .retrato-mapa > .opcoes {
+    bottom: 166px;
+  }
+  .retrato-mapa .maplibregl-ctrl-bottom-right {
+    inset: auto 0 58px;
+  }
+  .retrato-titulo {
+    min-height: 500px;
+    display: flex;
+    flex-direction: column;
+  }
+  .retrato-titulo > .linha {
+    margin-top: auto;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+  .retrato-titulo > .linha > .bt {
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    min-height: 78px;
+    padding: 9px 3px;
+    border-radius: 17px;
+    font-size: 12.5px;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+  }
+  .linha-safra {
+    padding: 8px 16px 18px;
+  }
+  .linha-safra > div {
+    min-width: 0;
+  }
+  .ls-item {
+    width: 31px;
+    height: 31px;
+  }
+  .ls-mes {
+    padding-left: 4px;
+    font-size: 12px;
+  }
+  .ls-hoje b {
+    top: auto;
+    bottom: 0;
+  }
+  .contorno {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 18px 16px;
+  }
+  .contorno > svg {
+    width: 118px;
+    height: 118px;
+  }
+  .contorno > .pares {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .contorno dd {
+    font-size: 16px;
+    letter-spacing: -0.02em;
+  }
+
+  .caderno-barra,
+  .caderno-barra > .linha {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .caderno-barra > .linha {
+    width: 100%;
+  }
+  .caderno-barra > .linha > * {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+  }
+  .caderno-folha figure {
+    align-self: center;
+  }
+
+  /* Vencimentos: o aviso embaixo do nome do documento */
+  .vencem > li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 7px 14px;
+  }
+  .vencem > li > .bolinha,
+  .vencem > li > .bolinha-solta {
+    grid-row: 1 / span 2;
+    align-self: start;
+  }
+  .vencem > li > .selo {
+    justify-self: start;
+  }
+  .essencial .selo {
+    padding-inline: 8px;
+    font-size: 12.5px;
+  }
+  .grade-culturas > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  /* Botões do cabeçalho de cada seção em duas colunas */
+  .secao > header > .linha.quebra:has(> .bt ~ .bt) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+  .secao > header > .linha.quebra > .bt {
+    padding-inline: 8px;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+  .secao > header > .linha.quebra > .bt:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .filtros {
+    padding-inline: 16px;
+    gap: 8px;
+  }
+  .filtros .filtro {
+    flex: 1 1 128px;
+    min-width: 0;
+    padding-inline: 13px;
+  }
+  .filtros select.filtro {
+    flex-basis: 160px;
+  }
+
+  /* Três números na faixa: o último ocupa a linha toda em vez de deixar um vão */
+  .numeros > div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  /* Gráfico com muitas colunas */
+  .barras[data-muitas] {
+    gap: 4px;
+  }
+  .barras[data-muitas] em:not([data-chave]) {
+    visibility: hidden;
+  }
+  .barras[data-muitas] > div:nth-last-child(even) > span {
+    visibility: hidden;
+  }
+
+  /* Foto clara atrás de texto precisa de mais sombra na tela estreita */
+  .vivo::before {
+    background: linear-gradient(180deg, rgb(7 20 12 / 0.45), rgb(7 20 12 / 0.12) 18%, rgb(7 20 12 / 0.8) 46%, rgb(7 20 12 / 0.94));
+  }
+
+  /* Mapa: título e ferramentas em três linhas, controles em duas, e o meio livre para a fazenda */
+  .tela-mapa {
+    --alto: max(74dvh, 520px);
+  }
+  .tela-mapa .mapa,
+  .mapa-sombra {
+    height: var(--alto);
+  }
+  .tempo-agora {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .tempo-agora .medida:nth-child(2) {
+    display: none;
+  }
+  .mapa-ferramentas {
+    gap: 5px;
+  }
+  .mapa-ferramentas .medida:not(.so-icone) {
+    padding-inline: 10px;
+    gap: 6px;
+  }
+  .mapa-base {
+    top: var(--alto);
+    translate: -50% calc(-100% - 32px);
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    justify-items: stretch;
+    gap: 8px;
+  }
+  .mapa-base > .linha {
+    display: contents;
+  }
+  .mapa-legenda {
+    grid-area: 1 / 1;
+    justify-content: flex-start;
+    padding-left: 4px;
+  }
+  /* Vigor: data, escala e busca cabem em uma linha; o botão fica só com o ícone */
+  .mapa-legenda {
+    flex-wrap: wrap;
+    gap: 4px 9px;
+  }
+  .mapa-legenda label.linha,
+  .mapa-legenda .bt {
+    font-size: 0;
+    gap: 0;
+  }
+  .mapa-legenda .bt {
+    width: 36px;
+    min-height: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+  .mapa-legenda .escala-vigor .degrade {
+    width: 58px;
+  }
+  .mapa-base .redondo {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+  .mapa-camadas {
+    grid-area: 2 / 1;
+  }
+  .mapa-camadas .opcoes {
+    display: flex;
+  }
+  .mapa-camadas .opcoes button {
+    flex: 1 1 auto;
+    padding: 9px 6px;
+  }
+  .mapa-zoom {
+    grid-area: 2 / 2;
+  }
+  .mapa .maplibregl-ctrl.maplibregl-ctrl-attrib {
+    font-size: 9.5px;
+    line-height: 1.25;
+    text-align: center;
+  }
+}

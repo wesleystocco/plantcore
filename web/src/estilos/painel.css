@@ -695,7 +695,8 @@
     top: 96px;
   }
   .mira-medidas li:nth-child(4) {
-    right: 40px;
+    right: auto;
+    left: -156px;
     top: -66px;
   }
   .perto-lista {
