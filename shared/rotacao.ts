@@ -37,5 +37,8 @@ export function cobertura(ciclos: { inicio: string; fim: string }[], de: string,
 }
 
 const GRAMINEAS = ['milho', 'sorgo', 'trigo', 'aveia', 'cevada', 'centeio', 'triticale', 'arroz', 'cana', 'milheto']
+const ehGraminea = (cultura: string) => GRAMINEAS.some((g) => cultura.toLowerCase().startsWith(g))
+/** Uma é gramínea e a outra não: raízes, palhada e pragas diferentes, que é o que a rotação procura. */
+export const trocaTipo = (antes: string, depois: string) => ehGraminea(antes) !== ehGraminea(depois)
 /** O tipo de cultura que quebra a repetição: folha larga depois de gramínea, e o contrário. */
-export const trocaBoa = (cultura: string) => (GRAMINEAS.some((g) => cultura.toLowerCase().startsWith(g)) ? 'soja, feijão ou outra cultura de folha larga' : 'milho, sorgo ou outra gramínea')
+export const trocaBoa = (cultura: string) => (ehGraminea(cultura) ? 'soja, feijão ou outra cultura de folha larga' : 'milho, sorgo ou outra gramínea')

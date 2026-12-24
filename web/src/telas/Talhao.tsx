@@ -1,14 +1,16 @@
 import turfCentroid from '@turf/centroid'
 import { useQuery } from '@tanstack/react-query'
-import { Bug, ClipboardCheck, CloudLightning, Clover, Droplets, FilePlus2, FileText, FlaskConical, type LucideIcon, Map as IconeMapa, Microscope, Navigation, Plus, Shovel, SprayCan, Sprout, TriangleAlert, Wheat, Wrench } from 'lucide-react'
+import { Bug, ClipboardCheck, CloudLightning, Clover, Droplets, FilePlus2, FileText, FlaskConical, type LucideIcon, Map as IconeMapa, Microscope, Navigation, Plus, RefreshCw, Shovel, SprayCan, Sprout, TriangleAlert, Wheat, Wrench } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { POSSES, TIPOS_DOCUMENTO } from '../../../shared/esquemas.ts'
 import { calagem, diasEntre, perimetroM, somarDias } from '../../../shared/regras.ts'
+import { trocaTipo } from '../../../shared/rotacao.ts'
 import { type Estado, lerSolo, textura } from '../../../shared/solo.ts'
 import { fasesDe, type Olhar, oQueOlhar } from '../../../shared/vistoria.ts'
-import { fraseAgua, type LinhaAgua, nivel, useAgua } from '../comp/agua.tsx'
+import { fraseAgua, type LinhaAgua, nivel, useAgua, useChuva } from '../comp/agua.tsx'
 import { BotaoSeguro, Colunas, Faixa, Foto, Opcoes, Secao, Selo, Silhueta, useDica, Vazio } from '../comp/base.tsx'
+import { Comeco } from '../comp/comeco.tsx'
 import { useCustos } from '../comp/custos.ts'
 import { EditarCultivo, EncerrarCultivo, PlanejarCultivo, SeloCultivo } from '../comp/cultivo.tsx'
 import { EmAlqueires } from '../comp/desenho.tsx'
@@ -16,20 +18,21 @@ import { Formulario } from '../comp/formulario.tsx'
 import type { Controle, Rotulo } from '../comp/Mapa.tsx'
 import { LinhaOcorrencia, nomeOcorrencia, NovaOcorrencia, VerOcorrencia } from '../comp/ocorrencia.tsx'
 import { custoOperacao, foiFeita, LinhaOperacao, NovaOperacao, VerOperacao } from '../comp/operacao.tsx'
+import { EscalaVigor, useSatelite } from '../comp/satelite.tsx'
 import { Anel, CartaoFoto, Curvas, fotoCultura, fotoLavoura, Rosca, type Serie, useLargura } from '../comp/vidro.tsx'
 import { corNdvi, ndviTxt, tendencia } from '../comp/vigor.ts'
 import { api, corArea, custoDireto, custoOperacoes, useAgir, useDados, useIndice } from '../dados.tsx'
-import { data, dataAno, lerNumero, mes, n0, n1, plural, reais, reaisCurto, semana } from '../formato.ts'
-import type { Area, Cultivo, Ocorrencia, Operacao } from '../tipos.ts'
+import { data, dataAno, ha as txtHa, lerNumero, mes, n0, n1, plural, reais, reaisCurto, semana } from '../formato.ts'
+import type { Area, Cultivo, Historico as Passada, Ocorrencia, Operacao } from '../tipos.ts'
 
 const Mapa = lazy(() => import('../comp/Mapa.tsx'))
 const FormDocumento = lazy(() => import('./Documentos.tsx').then((m) => ({ default: m.FormDocumento })))
 const DIA = 86_400_000
 
 export default function Talhao() {
-  const { id } = useParams(), { r, pode } = useDados(), ix = useIndice(), a = ix.area.get(id ?? ''), agua = useAgua()
+  const { id } = useParams(), { r, pode } = useDados(), ix = useIndice(), a = ix.area.get(id ?? ''), agua = useAgua(), chuva = useChuva(a?.fazendaId ?? '', 15)
   const [abrir, setAbrir] = useState<'operacao' | 'ocorrencia' | 'cultivo' | 'solo' | 'documento' | null>(null), [oc, setOc] = useState<Ocorrencia | null>(null), [op, setOp] = useState<Operacao | null>(null)
-  const [editar, setEditar] = useState<Cultivo | null>(null), [encerrar, setEncerrar] = useState<Cultivo | null>(null), [todas, setTodas] = useState(false), [vista, setVista] = useState<Olhar | null>(null)
+  const [editar, setEditar] = useState<Cultivo | null>(null), [encerrar, setEncerrar] = useState<Cultivo | null>(null), [todas, setTodas] = useState(false), [vista, setVista] = useState<Olhar | null>(null), [cultura, setCultura] = useState('')
   useEffect(() => {
     document.title = `${a?.nome ?? 'Talhão'} | Plantcore`
     setTodas(false)
@@ -51,6 +54,80 @@ export default function Talhao() {
   const feitas = ops.filter(foiFeita).sort((x, y) => y.concluidaEm!.localeCompare(x.concluidaEm!)), lista = [...abertas, ...feitas]
   const ocorrencias = r.ocorrencias.filter((o) => o.areaId === a.id), vigor = ix.ndvi.get(a.id) ?? [], carencia = ix.carencia.get(a.id)
   const res = k && r.veValores ? ix.resultado(k) : null, roteiro = c && k.situacao === 'em_campo' ? oQueOlhar(c.nome, ix.progresso(k).p) : null
+
+  const comAnalise = r.solo.some((s) => s.areaId === a.id), planejar = (id = '') => { setCultura(id); setAbrir('cultivo') }
+  const operacoes = (
+    <Secao titulo="Operações" sub={ops.length ? `${plural(abertas.length, 'em aberto', 'em aberto')}, ${plural(feitas.length, 'feita', 'feitas')} nesta safra` : undefined}>
+      {ops.length ? (
+        <>
+          <ul className="lista">
+            {(todas ? lista : lista.slice(0, 6)).map((o) => (
+              <LinhaOperacao key={o.id} o={o} semTalhao />
+            ))}
+          </ul>
+          {!todas && lista.length > 6 && (
+            <button className="bt claro mais-itens" onClick={() => setTodas(true)}>
+              Mostrar mais {lista.length - 6}
+            </button>
+          )}
+        </>
+      ) : (
+        <Vazio foto="maquina-pulverizador" titulo="Nenhuma operação nesta safra">Planeje preparo, plantio, adubação ou aplicação para acompanhar custo e andamento.</Vazio>
+      )}
+    </Secao>
+  )
+  const vistoria = (
+    <Secao
+      titulo="Vistoria e ocorrências"
+      sub={roteiro ? `${c!.nome} em ${roteiro.fase}. Na próxima caminhada, procure por:` : ocorrencias.length ? `${plural(ocorrencias.filter((o) => o.situacao === 'aberta').length, 'aberta', 'abertas')} de ${ocorrencias.length} na safra` : undefined}
+      acao={
+        pode('monitorar') && (
+          <button className="bt claro" onClick={() => setAbrir('ocorrencia')}>
+            <Plus size={16} />
+            Registrar
+          </button>
+        )
+      }
+    >
+      {roteiro && (
+        <ul className="lista">
+          {roteiro.itens.map((i) => {
+            const Icone = ICONE_OCORRENCIA[i.tipo]
+            return (
+              <li key={i.nome}>
+                <span className="disco">
+                  <Icone size={19} strokeWidth={1.6} aria-hidden />
+                </span>
+                <div className="cresce">
+                  <b>{i.nome}</b>
+                  <div className="fraco">{i.onde}</div>
+                </div>
+                {pode('monitorar') && (
+                  <button className="bt claro p" onClick={() => { setVista(i); setAbrir('ocorrencia') }}>
+                    Encontrei
+                  </button>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      {ocorrencias.length > 0 && (
+        <>
+          {roteiro && <h3 className="lista-titulo">Registradas nesta safra</h3>}
+          <ul className="lista">
+            {ocorrencias.slice(0, 5).map((o) => (
+              <LinhaOcorrencia key={o.id} o={o} semTalhao abrir={() => setOc(o)} />
+            ))}
+          </ul>
+        </>
+      )}
+      {!roteiro && !ocorrencias.length && (
+        <Vazio foto="talhao" titulo="Nenhuma ocorrência nesta safra">Viu praga, doença, mato ou falha de plantio? Registre com foto e localização na hora, mesmo sem sinal.</Vazio>
+      )}
+    </Secao>
+  )
+  const solo = <Solo a={a} lancar={() => setAbrir('solo')} />, papeis = pode('documentos') && <Papeis a={a} guardar={() => setAbrir('documento')} />
 
   return (
     <>
@@ -90,7 +167,7 @@ export default function Talhao() {
               </Link>
             </div>
           </div>
-          {k && <CartaoCultivo k={k} editar={() => setEditar(k)} encerrar={() => setEncerrar(k)} />}
+          {k ? <CartaoCultivo k={k} editar={() => setEditar(k)} encerrar={() => setEncerrar(k)} /> : <CartaoLivre a={a} planejar={pode('planejar') && r.safraId ? () => planejar() : undefined} />}
           <div className="numeros vidro retrato-numeros">
             <div>
               <b>
@@ -99,6 +176,33 @@ export default function Talhao() {
               </b>
               <span>{k && k.areaHa !== a.areaHa ? 'plantados' : 'de área'}</span>
             </div>
+            {!k && (
+              <>
+                <div>
+                  <b>
+                    {n0((a.areaHa / ix.haLavoura) * 100)}
+                    <small>%</small>
+                  </b>
+                  <span>da lavoura da fazenda</span>
+                </div>
+                <div>
+                  <b>
+                    {n1(perimetroM(a.geometria) / 1000)}
+                    <small>km</small>
+                  </b>
+                  <span>de volta completa</span>
+                </div>
+                {chuva && (
+                  <div>
+                    <b>
+                      {n0(chuva.mm)}
+                      <small>mm</small>
+                    </b>
+                    <span>{chuva.medida ? 'de chuva em 15 dias' : 'de chuva em 15 dias, estimados'}</span>
+                  </div>
+                )}
+              </>
+            )}
             {vigor.length > 0 && (
               <div>
                 <b>
@@ -140,116 +244,68 @@ export default function Talhao() {
       </header>
 
       <div className="conteudo">
-        <Secao
-          titulo="Linha da safra"
-          sub={ciclos.length > 1 ? `${ciclos.map((x) => ix.cultura.get(x.culturaId)?.nome).join(' e ')} no mesmo chão. Toque em um ícone para abrir o registro.` : 'Tudo o que foi feito e o que está marcado. Toque em um ícone para abrir o registro.'}
-          acao={
-            pode('planejar') && r.safraId ? (
-              <button className="bt claro" onClick={() => setAbrir('cultivo')}>
-                <Plus size={16} />
-                Planejar cultivo
-              </button>
-            ) : undefined
-          }
-        >
-          {ciclos.length || ops.length ? <LinhaSafra ciclos={ciclos} ops={ops} ocorrencias={ocorrencias} verOp={setOp} verOc={setOc} editar={pode('planejar') ? setEditar : undefined} /> : <Vazio foto="cultura-outra" titulo="Nada plantado nem planejado nesta safra">Planeje o cultivo para acompanhar fases, custo e colheita deste talhão.</Vazio>}
-          {carencia && (
-            <div className="miolo encosta">
-              <p className="recado atencao">
-                Carência: não colher antes de {data(carencia.ate)}, por causa de {carencia.produto}.
-              </p>
-            </div>
-          )}
-        </Secao>
-
-        <div className={molhado ? 'duas estica' : undefined}>
-          <Vigor a={a} k={k} />
-          {molhado && <Agua l={molhado} />}
-        </div>
-
-        <div className="duas iguais">
-          <Secao titulo="Operações" sub={ops.length ? `${plural(abertas.length, 'em aberto', 'em aberto')}, ${plural(feitas.length, 'feita', 'feitas')} nesta safra` : undefined}>
-            {ops.length ? (
-              <>
-                <ul className="lista">
-                  {(todas ? lista : lista.slice(0, 6)).map((o) => (
-                    <LinhaOperacao key={o.id} o={o} semTalhao />
-                  ))}
-                </ul>
-                {!todas && lista.length > 6 && (
-                  <button className="bt claro mais-itens" onClick={() => setTodas(true)}>
-                    Mostrar mais {lista.length - 6}
-                  </button>
-                )}
-              </>
-            ) : (
-              <Vazio foto="maquina-pulverizador" titulo="Nenhuma operação nesta safra">Planeje preparo, plantio, adubação ou aplicação para acompanhar custo e andamento.</Vazio>
-            )}
-          </Secao>
-          {res && k && <Custo k={k} res={res} />}
-        </div>
-
-        <Solo a={a} lancar={() => setAbrir('solo')} />
-
-        <div className="duas iguais">
-          <Historico a={a} />
-          <Contorno a={a} />
+        {!ciclos.length && <OQuePlantar a={a} escolher={pode('planejar') && r.safraId ? planejar : undefined} />}
+        {(ciclos.length > 0 || ops.length > 0) && (
           <Secao
-            titulo="Vistoria e ocorrências"
-            sub={roteiro ? `${c!.nome} em ${roteiro.fase}. Na próxima caminhada, procure por:` : ocorrencias.length ? `${plural(ocorrencias.filter((o) => o.situacao === 'aberta').length, 'aberta', 'abertas')} de ${ocorrencias.length} na safra` : undefined}
+            titulo="Linha da safra"
+            sub={ciclos.length > 1 ? `${ciclos.map((x) => ix.cultura.get(x.culturaId)?.nome).join(' e ')} no mesmo chão. Toque em um ícone para abrir o registro.` : 'Tudo o que foi feito e o que está marcado. Toque em um ícone para abrir o registro.'}
             acao={
-              pode('monitorar') && (
-                <button className="bt claro" onClick={() => setAbrir('ocorrencia')}>
+              pode('planejar') && r.safraId ? (
+                <button className="bt claro" onClick={() => planejar()}>
                   <Plus size={16} />
-                  Registrar
+                  Planejar cultivo
                 </button>
-              )
+              ) : undefined
             }
           >
-            {roteiro && (
-              <ul className="lista">
-                {roteiro.itens.map((i) => {
-                  const Icone = ICONE_OCORRENCIA[i.tipo]
-                  return (
-                    <li key={i.nome}>
-                      <span className="disco">
-                        <Icone size={19} strokeWidth={1.6} aria-hidden />
-                      </span>
-                      <div className="cresce">
-                        <b>{i.nome}</b>
-                        <div className="fraco">{i.onde}</div>
-                      </div>
-                      {pode('monitorar') && (
-                        <button className="bt claro p" onClick={() => { setVista(i); setAbrir('ocorrencia') }}>
-                          Encontrei
-                        </button>
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-            {ocorrencias.length > 0 && (
-              <>
-                {roteiro && <h3 className="lista-titulo">Registradas nesta safra</h3>}
-                <ul className="lista">
-                  {ocorrencias.slice(0, 5).map((o) => (
-                    <LinhaOcorrencia key={o.id} o={o} semTalhao abrir={() => setOc(o)} />
-                  ))}
-                </ul>
-              </>
-            )}
-            {!roteiro && !ocorrencias.length && (
-              <Vazio foto="talhao" titulo="Nenhuma ocorrência nesta safra">Viu praga, doença, mato ou falha de plantio? Registre com foto e localização na hora, mesmo sem sinal.</Vazio>
+            <LinhaSafra ciclos={ciclos} ops={ops} ocorrencias={ocorrencias} verOp={setOp} verOc={setOc} editar={pode('planejar') ? setEditar : undefined} />
+            {carencia && (
+              <div className="miolo encosta">
+                <p className="recado atencao">
+                  Carência: não colher antes de {data(carencia.ate)}, por causa de {carencia.produto}.
+                </p>
+              </div>
             )}
           </Secao>
-          {pode('documentos') && <Papeis a={a} guardar={() => setAbrir('documento')} />}
-        </div>
+        )}
+
+        {k ? (
+          <>
+            <div className={molhado ? 'duas estica' : undefined}>
+              <Vigor a={a} k={k} />
+              {molhado && <Agua l={molhado} />}
+            </div>
+            <div className="duas iguais">
+              {operacoes}
+              {res && <Custo k={k} res={res} />}
+            </div>
+            {solo}
+            <div className="duas iguais">
+              <Historico a={a} />
+              <Contorno a={a} />
+              {vistoria}
+              {papeis}
+            </div>
+          </>
+        ) : (
+          <>
+            {comAnalise && solo}
+            <div className="duas iguais">
+              <Vigor a={a} />
+              {operacoes}
+              {!comAnalise && solo}
+              {vistoria}
+              <Historico a={a} />
+              <Contorno a={a} />
+              {papeis}
+            </div>
+          </>
+        )}
       </div>
 
       {abrir === 'operacao' && <NovaOperacao areaIds={[a.id]} fechar={() => setAbrir(null)} />}
       {abrir === 'ocorrencia' && <NovaOcorrencia areaId={a.id} vista={vista ?? undefined} fechar={() => { setAbrir(null); setVista(null) }} />}
-      {abrir === 'cultivo' && <PlanejarCultivo areaIds={[a.id]} fechar={() => setAbrir(null)} />}
+      {abrir === 'cultivo' && <PlanejarCultivo areaIds={[a.id]} culturaId={cultura || undefined} fechar={() => setAbrir(null)} />}
       {abrir === 'solo' && <FormSolo a={a} fechar={() => setAbrir(null)} />}
       {abrir === 'documento' && (
         <Suspense fallback={null}>
@@ -334,6 +390,70 @@ function CartaoCultivo({ k, editar, encerrar }: { k: Cultivo; editar(): void; en
         </div>
       )}
     </CartaoFoto>
+  )
+}
+
+/** No lugar do cartão da lavoura, o que se sabe do talhão livre e o atalho para o plantio. */
+function CartaoLivre({ a, planejar }: { a: Area; planejar?(): void }) {
+  const { r } = useDados(), ix = useIndice(), antes = ultimaColheita(r.historico, a.id), solo = r.solo.filter((s) => s.areaId === a.id).sort((x, y) => y.data.localeCompare(x.data))[0], ficha = antes && ix.cultura.get(antes.culturaId)
+  return (
+    <CartaoFoto foto="maquina-plantadeira" className="retrato-cultivo">
+      <div className="entre">
+        <div>
+          <b>Livre para plantar</b>
+          <span>{ficha ? `Desde ${dataAno(antes.fim)}` : 'Ainda sem cultivo no sistema'}</span>
+        </div>
+      </div>
+      <div className="retrato-fase">
+        <dl>
+          <div>
+            <dt>Última lavoura</dt>
+            <dd>{ficha ? `${ficha.nome}, ${n1(antes.producaoKg / ficha.kgSaca / antes.areaHa)} sc/ha` : 'sem registro'}</dd>
+          </div>
+          <div>
+            <dt>Análise de solo</dt>
+            <dd>{solo ? dataAno(solo.data) : 'falta lançar'}</dd>
+          </div>
+        </dl>
+      </div>
+      {planejar && (
+        <div className="linha quebra">
+          <button className="bt canola p" onClick={planejar}>
+            <Plus size={16} />
+            Planejar cultivo
+          </button>
+        </div>
+      )}
+    </CartaoFoto>
+  )
+}
+const ultimaColheita = (historico: Passada[], areaId: string) => historico.filter((h) => h.areaId === areaId && h.situacao === 'colhido').sort((x, y) => y.fim.localeCompare(x.fim))[0]
+
+/** Cada cultura já diz quantas sacas daria neste talhão. As que fazem rotação com a última lavoura vêm antes. */
+function OQuePlantar({ a, escolher }: { a: Area; escolher?(culturaId: string): void }) {
+  const { r, pode } = useDados(), ix = useIndice(), antes = ultimaColheita(r.historico, a.id), ultima = antes && ix.cultura.get(antes.culturaId)?.nome
+  const meta = (id: string) => {
+    const plano = r.cultivos.filter((k) => k.culturaId === id && k.metaScHa > 0), feito = r.historico.filter((h) => h.culturaId === id && h.situacao === 'colhido'), kg = ix.cultura.get(id)!.kgSaca
+    const ha = (l: { areaHa: number }[]) => l.reduce((s, x) => s + x.areaHa, 0)
+    return plano.length ? plano.reduce((s, k) => s + k.metaScHa * k.areaHa, 0) / ha(plano) : feito.length ? feito.reduce((s, h) => s + h.producaoKg / kg, 0) / ha(feito) : 0
+  }
+  const troca = (nome: string) => !!ultima && trocaTipo(ultima, nome)
+  const itens = r.culturas.map((c) => ({ c, m: meta(c.id), boa: troca(c.nome) })).sort((x, y) => Number(y.boa) - Number(x.boa) || Number(y.m > 0) - Number(x.m > 0)).slice(0, 5)
+  return (
+    <Comeco
+      titulo={`O que plantar em ${a.nome}?`}
+      texto={ultima ? `A última lavoura aqui foi ${ultima.toLowerCase()}. Alternar gramínea e folha larga quebra o ciclo de pragas e doenças.` : `São ${txtHa(a.areaHa)} hectares livres nesta safra. Escolha a cultura e o plano já abre com o talhão preenchido.`}
+      itens={[
+        ...itens.map(({ c, m, boa }) => ({
+          titulo: c.nome,
+          foto: fotoCultura(c.nome),
+          texto: [m ? `Com ${n0(m)} sc/ha, dá ${n0(m * a.areaHa)} sacas aqui.` : r.veValores && c.precoRef ? `Saca de ${n0(c.kgSaca)} kg, a ${reais(c.precoRef)} de referência.` : `Saca de ${n0(c.kgSaca)} kg.`, boa && 'Boa troca para o solo.'].filter(Boolean).join(' '),
+          tocar: escolher ? () => escolher(c.id) : undefined,
+          para: !escolher && pode('planejar') ? '/safra' : undefined,
+        })),
+        ...(r.culturas.length < 6 && pode('planejar') ? [{ titulo: 'Outra cultura', foto: 'cultura-feijao', texto: 'Cadastre feijão, café, arroz, hortaliças e o que mais plantar.', para: '/cadastros' }] : []),
+      ]}
+    />
   )
 }
 
@@ -433,7 +553,7 @@ function LinhaSafra({ ciclos, ops, ocorrencias, verOp, verOc, editar }: { ciclos
 
 /** Este talhão contra os outros com a mesma cultura: a diferença aparece antes de o olho ver. */
 function Vigor({ a, k }: { a: Area; k?: Cultivo }) {
-  const ix = useIndice(), meus = ix.ndvi.get(a.id) ?? [], muda = tendencia(meus), c = k && ix.cultura.get(k.culturaId), baixo = ix.vigorBaixo.find((v) => v.areaId === a.id)
+  const ix = useIndice(), { buscando, buscar } = useSatelite(), meus = ix.ndvi.get(a.id) ?? [], muda = tendencia(meus), c = k && ix.cultura.get(k.culturaId), baixo = ix.vigorBaixo.find((v) => v.areaId === a.id)
   const irmaos = ix.talhoes.filter((t) => t.id !== a.id && k?.situacao === 'em_campo' && ix.atual.get(t.id)?.situacao === 'em_campo' && ix.atual.get(t.id)?.culturaId === k.culturaId), base = irmaos.length ? irmaos : ix.talhoes.filter((t) => t.id !== a.id)
   const dias = new Map<string, { s: number; ha: number }>()
   for (const t of base) for (const n of ix.ndvi.get(t.id) ?? []) { const d = dias.get(n.data) ?? { s: 0, ha: 0 }; dias.set(n.data, { s: d.s + n.media * t.areaHa, ha: d.ha + t.areaHa }) }
@@ -450,8 +570,18 @@ function Vigor({ a, k }: { a: Area; k?: Cultivo }) {
           {baixo && <p className="recado atencao">Está em {ndviTxt(baixo.media)}, e talhões parecidos estão em {ndviTxt(baixo.esperado)}. Vale caminhar e procurar falha, praga ou excesso de água.</p>}
         </div>
       ) : (
-        <Vazio titulo="Sem medições suficientes" acao={<Link className="bt claro" to={`/?t=${a.id}&ver=vigor`}>Buscar no mapa</Link>}>
-          O satélite passa a cada cinco dias, quando não há nuvens.
+        <Vazio
+          foto="safras"
+          titulo="O satélite ainda não mediu aqui"
+          acao={
+            <button className="bt claro" onClick={() => void buscar(a.fazendaId)} disabled={buscando}>
+              <RefreshCw size={16} className={buscando ? 'girando' : ''} />
+              {buscando ? 'Buscando' : 'Buscar medições'}
+            </button>
+          }
+        >
+          Ele passa a cada cinco dias e mostra, sem drone nem sensor, onde a lavoura está fraca.
+          <EscalaVigor pontas={['solo à mostra', 'lavoura cheia']} />
         </Vazio>
       )}
     </Secao>

@@ -1,5 +1,5 @@
 // Entrada no estoque pela nota do fornecedor: lê o XML no aparelho, casa os itens e lança tudo de uma vez.
-import { FileUp } from 'lucide-react'
+import { CalendarClock, FileUp, PackageCheck, ReceiptText, Wallet } from 'lucide-react'
 import { type FormEvent, useRef, useState } from 'react'
 import { CATEGORIAS, UNIDADES } from '../../../shared/esquemas.ts'
 import { type Categoria, casarProduto, converter, type ItemNota, lerNfe, type Nota, type Unidade } from '../../../shared/nfe.ts'
@@ -25,6 +25,13 @@ const nomeBonito = (s: string) =>
     .replace(/^\p{L}/u, (l) => l.toUpperCase())
     .replace(/\b(sl|sc|wg|ec|wp|npk)\b/g, (l) => l.toUpperCase())
     .replace(/\bg\/l\b/g, 'g/L')
+
+const TRAZ: [typeof FileUp, string, string][] = [
+  [PackageCheck, 'Produtos e quantidades', 'Galão, balde e saco viram litro ou quilo. Produto que já existe recebe o saldo.'],
+  [CalendarClock, 'Lotes e validades', 'O sistema avisa antes de vencer e usa primeiro o lote que vence antes.'],
+  [ReceiptText, 'Preço de verdade', 'Frete e desconto entram no custo, e o custo por hectare sai certo.'],
+  [Wallet, 'Parcelas', 'Cada vencimento vira uma conta a pagar.'],
+]
 
 export default function LerNota({ fechar }: { fechar(): void }) {
   const { r, enviar, avisar } = useDados(), ix = useIndice(), chave = useChave()
@@ -110,6 +117,22 @@ export default function LerNota({ fechar }: { fechar(): void }) {
             <input type="file" className="so-leitor" accept=".xml,text/xml,application/xml" onChange={(e) => void abrir(e.target.files?.[0])} />
           </label>
           {aviso}
+          <div>
+            <h3 className="nota-traz-titulo">O que ela preenche para você</h3>
+            <ul className="nota-traz">
+              {TRAZ.map(([Icone, nome, texto]) => (
+                <li key={nome}>
+                  <span className="disco">
+                    <Icone size={19} strokeWidth={1.6} aria-hidden />
+                  </span>
+                  <div>
+                    <b>{nome}</b>
+                    <p>{texto}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
           <p className="fraco">A nota é lida no seu aparelho. Nada muda no estoque até você confirmar.</p>
         </div>
       </Gaveta>

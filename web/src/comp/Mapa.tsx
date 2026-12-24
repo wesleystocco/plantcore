@@ -218,7 +218,8 @@ export default function Mapa({ areas, rotulos, selecionada, selecionar, cena, oc
       const postos: number[][] = [], bate = (r: number[]) => postos.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])
       const pos = itens.map((t) => { t.w ||= t.s.offsetWidth; return m.project(t.p) }), f = el.current!.getBoundingClientRect()
       for (const q of pos) postos.push([q.x - 11, q.y - 11, q.x + 11, q.y + 11])
-      for (const o of el.current!.querySelectorAll('.alfinete')) {
+      // Os painéis da tela contam como ocupados: nome escondido atrás deles não serve.
+      for (const o of (el.current!.closest('.tela-mapa') ?? el.current!).querySelectorAll('.alfinete, .mapa-dir > *, .mapa-foco')) {
         const k = o.getBoundingClientRect()
         postos.push([k.left - f.left, k.top - f.top, k.right - f.left, k.bottom - f.top])
       }

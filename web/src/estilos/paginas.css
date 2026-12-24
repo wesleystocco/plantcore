@@ -843,6 +843,29 @@ dialog.busca[open] {
   max-width: 32ch;
   color: var(--tinta-2);
 }
+.nota-traz-titulo {
+  margin-bottom: 14px;
+  font-size: 17px;
+  font-weight: 400;
+}
+.nota-traz {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nota-traz li {
+  display: flex;
+  gap: 14px;
+}
+.nota-traz b {
+  font-weight: 500;
+}
+.nota-traz p {
+  font-size: 14.5px;
+  color: var(--tinta-2);
+}
 .nota-itens {
   list-style: none;
   margin: 0;

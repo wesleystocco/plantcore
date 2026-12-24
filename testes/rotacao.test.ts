@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cobertura, repeticao, trocaBoa } from '../shared/rotacao.ts'
+import { cobertura, repeticao, trocaBoa, trocaTipo } from '../shared/rotacao.ts'
 
 const safras = ['2024/25', '2025/26', '2026/27'], p = (safra: string, culturaId: string) => ({ safra, culturaId })
 
@@ -23,5 +23,7 @@ describe('rotação', () => {
   it('sugere a troca de tipo de planta', () => {
     expect(trocaBoa('Soja')).toContain('milho')
     expect(trocaBoa('Milho')).toContain('folha larga')
+    expect(trocaTipo('Soja', 'Trigo')).toBe(true)
+    expect(trocaTipo('Milho', 'Aveia branca')).toBe(false)
   })
 })

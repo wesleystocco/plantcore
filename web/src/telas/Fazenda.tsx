@@ -4,7 +4,7 @@ import { AlertTriangle, Box, Bug, ChevronRight, ClipboardList, Crosshair, Downlo
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { POSSES, TIPOS_AREA } from '../../../shared/esquemas.ts'
-import { areaHa, condicaoPulverizar, diasEntre, somarDias } from '../../../shared/regras.ts'
+import { areaHa, condicaoPulverizar, diasEntre, perimetroM, somarDias } from '../../../shared/regras.ts'
 import { ListaAvisos, PrimeirosPassos, useAvisos } from '../comp/avisos.tsx'
 import { Foto, Gaveta, Opcoes, Pilha, Silhueta } from '../comp/base.tsx'
 import { CAMPOS_AREA, FormArea, FormFazenda } from '../comp/cadastro.tsx'
@@ -18,8 +18,9 @@ import { nomeOcorrencia, NovaOcorrencia, VerOcorrencia } from '../comp/ocorrenci
 import { useSituacao } from '../comp/situacao.ts'
 import type { Silo3D } from '../comp/tres.ts'
 import { BarrasVivas, Cartao, CartaoFoto, Matriz, Medida } from '../comp/vidro.tsx'
+import { EscalaVigor, useSatelite } from '../comp/satelite.tsx'
 import { corNdvi, ndviTxt, tendencia } from '../comp/vigor.ts'
-import { api, COR_NEUTRA, COR_TIPO, corArea, useDados, useIndice } from '../dados.tsx'
+import { COR_NEUTRA, COR_TIPO, corArea, useDados, useIndice } from '../dados.tsx'
 import { data, ha as txtHa, n0, n1, plural, quando, reais } from '../formato.ts'
 import type { Area, Ocorrencia } from '../tipos.ts'
 
@@ -52,7 +53,7 @@ const comecaEm3d = () => {
 }
 
 export default function Fazenda() {
-  const { r, fazenda, pode, enviar, avisar, recarregar } = useDados(), ix = useIndice(), [busca, setBusca] = useSearchParams()
+  const { r, fazenda, pode, enviar, avisar } = useDados(), ix = useIndice(), satelite = useSatelite(), [busca, setBusca] = useSearchParams()
   const [camada, setCamada] = useState<Camada>((busca.get('ver') as Camada) ?? 'cultura'), [tres, setTres] = useState(comecaEm3d)
   const [desenho, setDesenho] = useState<Desenho>(null), [traco, setTraco] = useState<{ g: GeoJSON.Polygon; ha: number } | null>(null), [sobre, setSobre] = useState<string[]>([])
   const [salvando, setSalvando] = useState(false), [salvas, setSalvas] = useState(0), [ocupado, setOcupado] = useState(false)
@@ -141,19 +142,6 @@ export default function Fazenda() {
       sair()
     } catch (e) {
       avisar((e as Error).message)
-    } finally {
-      setOcupado(false)
-    }
-  }
-  const buscarSatelite = async () => {
-    setOcupado(true)
-    try {
-      let novas = 0
-      for (const f of fazenda ? [fazenda] : r.fazendas) novas += (await api(`/ndvi/${f.id}`, {})).novas
-      await recarregar()
-      avisar(novas ? `${plural(novas, 'medição nova', 'medições novas')} do satélite.` : 'Nenhuma passagem nova sem nuvens.')
-    } catch (e) {
-      avisar(e instanceof DOMException ? 'O satélite está demorando. As medições continuam chegando em segundo plano.' : (e as Error).message)
     } finally {
       setOcupado(false)
     }
@@ -249,16 +237,14 @@ export default function Fazenda() {
                             ))}
                           </select>
                         </label>
-                        <span className="escala-vigor">
-                          0,20 <i className="degrade" /> 0,95
-                        </span>
+                        <EscalaVigor />
                       </>
                     ) : (
                       <span>Sem medições ainda. O satélite não precisa de drone nem sensor.</span>
                     )}
-                    <button className="bt vidrado p" onClick={buscarSatelite} disabled={ocupado || !ix.talhoes.length}>
-                      <RefreshCw size={15} className={ocupado ? 'girando' : ''} />
-                      {ocupado ? 'Buscando' : 'Buscar imagens'}
+                    <button className="bt vidrado p" onClick={() => void satelite.buscar()} disabled={satelite.buscando || !ix.talhoes.length}>
+                      <RefreshCw size={15} className={satelite.buscando ? 'girando' : ''} />
+                      {satelite.buscando ? 'Buscando' : 'Buscar medições'}
                     </button>
                   </>
                 )}
@@ -520,10 +506,14 @@ function PainelFoco({ a, escolhida, fechar, ajustar, ocorrencia }: { a: Area; es
   const op = ix.abertas.find((o) => o.areaId === a.id && o.situacao === 'em_andamento') ?? ix.abertas.find((o) => o.areaId === a.id), agora = op?.situacao === 'em_andamento'
   // O ajuste no mapa trabalha com um contorno só, sem buracos.
   const simples = a.geometria.type === 'Polygon' ? a.geometria.coordinates.length === 1 : a.geometria.coordinates.length === 1 && a.geometria.coordinates[0].length === 1
-  const pares: [string, React.ReactNode][] = []
+  const pares: [string, React.ReactNode][] = [], verde = vigor && <span className="linha" key="v"><i className="ponto" style={{ background: corNdvi(vigor.media) }} />{ndviTxt(vigor.media)}{muda && <small>{muda}</small>}</span>
+  if (talhao && !k) {
+    pares.push(['Nesta safra', 'livre para plantar'], ['Parte da lavoura', `${n0((a.areaHa / ix.haLavoura) * 100)}%`], ['Volta completa', `${n1(perimetroM(a.geometria) / 1000)} km`])
+    if (verde) pares.push(['Vigor', verde])
+  }
   if (talhao && k && c && p) {
     pares.push(['Ciclo', k.situacao === 'colhido' ? `colhido em ${data(k.colheitaFinal!)}` : k.situacao === 'perdido' ? 'lavoura perdida' : k.situacao === 'planejado' ? `plantio ${quando(k.plantioPrevisto)}` : `dia ${p.dia} de ${p.total}`])
-    if (vigor) pares.push(['Vigor', <span className="linha" key="v"><i className="ponto" style={{ background: corNdvi(vigor.media) }} />{ndviTxt(vigor.media)}{muda && <small>{muda}</small>}</span>])
+    if (verde) pares.push(['Vigor', verde])
     pares.push([k.situacao === 'colhido' ? 'Produziu' : 'Meta', `${n1(k.situacao === 'colhido' ? k.producaoKg / c.kgSaca / k.areaHa : k.metaScHa)} sc/ha`])
     if (k.situacao === 'em_campo') pares.push(['Colheita', carencia && carencia.ate > k.colheitaPrevista ? `${data(carencia.ate)}, por carência` : data(k.colheitaPrevista)])
     if (res) pares.push([res.projetado ? 'Margem prevista' : 'Margem', `${reais(res.margemHa)}/ha`])
@@ -571,7 +561,6 @@ function PainelFoco({ a, escolhida, fechar, ajustar, ocorrencia }: { a: Area; es
           </div>
         </dl>
       )}
-      {talhao && !k && <p className="fraco">Nenhum cultivo nesta safra.</p>}
       {a.tipo === 'instalacao' && r.silos.length > 0 && (
         <dl className="foco-pares">
           {r.silos.map((s) => {
