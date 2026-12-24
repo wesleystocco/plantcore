@@ -290,7 +290,9 @@ export function Dados({ children, carregando, semSessao, semConexao }: { childre
 }
 
 // ───────────── Leituras derivadas ─────────────
-export const custoDireto = (k: Cultivo) => (k.custoInsumos ?? 0) + (k.custoMaquinas ?? 0) + (k.custoCombustivel ?? 0) + (k.custoMaoObra ?? 0) + (k.custoOutros ?? 0)
+/** O orçamento por hectare cobre só as operações. Arrendamento e outras contas do cultivo entram por fora. */
+export const custoOperacoes = (k: Cultivo) => (k.custoInsumos ?? 0) + (k.custoMaquinas ?? 0) + (k.custoCombustivel ?? 0) + (k.custoMaoObra ?? 0)
+export const custoDireto = (k: Cultivo) => custoOperacoes(k) + (k.custoOutros ?? 0)
 
 function indexar(r: Retrato, tudo: Retrato) {
   const por = <T extends { id: string }>(l: T[]) => new Map(l.map((x) => [x.id, x])), hoje = hojeISO()
@@ -309,7 +311,7 @@ function indexar(r: Retrato, tudo: Retrato) {
   }
   /** Resultado do cultivo. Antes da colheita vale a meta e o maior entre o orçado e o já gasto. */
   const resultado = (k: Cultivo, ajuste = { preco: 1, producao: 1 }) => {
-    const fim = k.situacao === 'colhido' || k.situacao === 'perdido', gasto = custoDireto(k) - (k.custoOutros ?? 0)
+    const fim = k.situacao === 'colhido' || k.situacao === 'perdido', gasto = custoOperacoes(k)
     return resultadoCultivo({
       areaHa: k.areaHa, producaoKg: k.producaoKg, metaScHa: k.metaScHa * ajuste.producao, kgSaca: cultura.get(k.culturaId)!.kgSaca, preco: preco(k.culturaId) * ajuste.preco, colhido: fim, rateioHa: r.rateioHa ?? 0,
       custoDireto: (fim ? gasto : Math.max(gasto, (k.orcamentoHa ?? 0) * k.areaHa)) + (k.custoOutros ?? 0),

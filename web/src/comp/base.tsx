@@ -111,7 +111,7 @@ export function useDica() {
 /** Com `partes`, cada coluna é empilhada na ordem recebida. */
 export function Colunas({ itens, altura = 190, rotulos = true }: { itens: { nome: string; v: number; txt: string; cor: string; dica?: string; partes?: { nome: string; v: number; cor: string }[] }[]; altura?: number; rotulos?: boolean }) {
   const dica = useDica(), max = Math.max(...itens.map(i => i.v), 1)
-  return <div className="barras" style={{ height: altura }}>{itens.map((i, k) => <div key={k} {...dica(i.dica ?? `${i.nome}\n${i.txt}`)}>{rotulos && <em>{i.txt}</em>}<i style={{ height: `${Math.max(i.v / max * 100, i.v ? 1.5 : 0)}%`, background: i.partes && i.partes.length > 1 ? 'none' : i.cor }}>{i.partes && i.partes.length > 1 && i.partes.map(p => <u key={p.nome} style={{ flex: p.v, background: p.cor }} />)}</i><span>{i.nome}</span></div>)}</div>
+  return <div className={rotulos ? 'barras' : 'barras sem-rotulo'} style={{ height: altura }}>{itens.map((i, k) => <div key={k} {...dica(i.dica ?? `${i.nome}\n${i.txt}`)}>{rotulos && <em>{i.txt}</em>}<i style={{ '--p': Math.max(i.v / max, i.v ? .015 : 0), background: i.partes && i.partes.length > 1 ? 'none' : i.cor } as CSSProperties}>{i.partes && i.partes.length > 1 && i.partes.map(p => <u key={p.nome} style={{ flex: p.v, background: p.cor }} />)}</i><span>{i.nome}</span></div>)}</div>
 }
 /** Linha do tempo com cursor. Mostra só o que foi medido, com um ponto em cada medição. */
 export function Linha({ pontos, min, max, fmt, cor = 'var(--folha)', rotuloData }: { pontos: { d: string; v: number }[]; min: number; max: number; fmt(v: number): string; cor?: string; rotuloData(d: string): string }) {

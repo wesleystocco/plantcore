@@ -303,6 +303,25 @@
   flex-direction: column;
   justify-content: flex-end;
 }
+.disco {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--cartao-3);
+}
+.lista-titulo {
+  padding: 18px 22px 8px;
+  border-top: 1px solid var(--risco);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--tinta-2);
+}
+.miolo.espalha {
+  justify-content: space-between;
+}
 .nivel {
   position: relative;
   display: block;
@@ -903,5 +922,519 @@ dialog.busca[open] {
   }
   dialog.busca {
     margin-top: 10px;
+  }
+}
+
+/* Talhão: o retrato visto do satélite abre a página */
+.retrato {
+  position: relative;
+  min-height: max(620px, min(82vh, 780px));
+  display: grid;
+}
+.retrato-mapa {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* O mapa se desfaz na foto de fundo, mas o crédito das imagens continua legível.
+   O contêiner do MapLibre não tem altura própria: sem ela a máscara apagaria tudo. */
+.retrato-mapa .maplibregl-canvas-container {
+  position: absolute;
+  inset: 0;
+}
+.retrato-mapa .maplibregl-canvas-container,
+.retrato-mapa .mapa-sombra {
+  -webkit-mask-image: linear-gradient(#000 76%, transparent);
+  mask-image: linear-gradient(#000 76%, transparent);
+}
+.retrato-mapa .mapa {
+  position: absolute;
+  inset: 0;
+}
+.retrato-mapa .maplibregl-ctrl-bottom-right {
+  inset: auto var(--lado) 128px auto;
+}
+.retrato-mapa > .opcoes {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  translate: -50%;
+  bottom: 178px;
+  background: rgb(9 26 16 / 0.72);
+}
+.retrato-corpo {
+  position: relative;
+  z-index: 7;
+  pointer-events: none;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: calc(var(--topo) + 22px) var(--lado) 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 344px;
+  grid-template-rows: 1fr auto;
+  gap: 18px 28px;
+}
+.retrato-corpo > * > * {
+  pointer-events: auto;
+}
+.retrato-titulo {
+  max-width: 400px;
+}
+.retrato h1 {
+  font-size: clamp(42px, 5.4vw, 78px);
+  font-weight: 250;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+.retrato-titulo > p {
+  margin-top: 12px;
+  font-size: 16px;
+  text-shadow: 0 1px 14px rgb(4 14 8 / 0.9);
+}
+.retrato-numeros {
+  grid-column: 1 / -1;
+  pointer-events: auto;
+}
+.retrato-numeros > div {
+  flex: 1;
+}
+.gota {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 10px;
+  border-radius: 50%;
+  vertical-align: 0.14em;
+  box-shadow: 0 0 0 4px rgb(255 255 255 / 0.16);
+}
+.retrato-cultivo {
+  align-self: start;
+  min-height: 408px;
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  pointer-events: auto;
+}
+.retrato-cultivo::after {
+  background: linear-gradient(180deg, rgb(7 20 12 / 0.66), rgb(7 20 12 / 0.1) 36%, rgb(7 20 12 / 0.9) 82%);
+}
+.retrato-cultivo > .entre {
+  align-items: flex-start;
+}
+.retrato-cultivo > .entre b {
+  display: block;
+  font-size: 27px;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+}
+.retrato-cultivo > .linha {
+  gap: 6px;
+}
+.retrato-fase {
+  margin: auto -8px 0;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border-radius: 18px;
+  border: 1px solid rgb(255 255 255 / 0.13);
+  background: rgb(9 26 16 / 0.74);
+  backdrop-filter: blur(16px) saturate(1.25);
+}
+.retrato-fase .anel {
+  flex: none;
+}
+.retrato-fase .anel b {
+  display: block;
+  font-size: 34px;
+  font-weight: 250;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.retrato-fase .anel small {
+  font-size: 12.5px;
+  font-weight: 400;
+}
+.retrato-fase dl {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+}
+.retrato-fase dt {
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.84);
+}
+.retrato-fase dd {
+  margin: 0;
+  font-size: 17px;
+}
+.retrato-fase dd small {
+  display: block;
+  font-size: 13px;
+  color: rgb(255 255 255 / 0.84);
+}
+.linha-safra {
+  padding: 8px 26px 20px;
+  overflow-x: auto;
+}
+.linha-safra > div {
+  position: relative;
+  min-width: 640px;
+}
+.ls-mes {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding: 6px 0 0 7px;
+  border-left: 1px solid var(--risco);
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+.ls-cultivo {
+  position: absolute;
+  top: 38px;
+  height: 46px;
+  min-width: 26px;
+  padding: 0;
+  text-align: left;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: repeating-linear-gradient(115deg, color-mix(in srgb, currentColor 46%, transparent) 0 3px, color-mix(in srgb, currentColor 20%, transparent) 3px 8px);
+}
+.ls-cultivo > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: currentColor;
+}
+.ls-cultivo > span {
+  position: absolute;
+  inset-block: 8px;
+  left: 9px;
+  max-width: calc(100% - 18px);
+  padding: 0 11px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow: hidden;
+  white-space: nowrap;
+  border-radius: 7px;
+  font-size: 13.5px;
+  color: #fff;
+  background: rgb(6 20 12 / 0.7);
+}
+.ls-fase {
+  position: absolute;
+  top: 90px;
+  padding: 3px 4px 0 7px;
+  border-left: 1.5px solid var(--tinta-3);
+  height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  line-height: 1.2;
+  color: var(--tinta-2);
+}
+.orcado {
+  margin-top: 20px;
+}
+.orcado p {
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: var(--tinta-2);
+}
+.orcado b {
+  color: var(--tinta);
+}
+.ls-item,
+.ls-chave {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px dashed var(--tinta-2);
+  background: var(--cartao-2);
+  color: var(--tinta);
+}
+.ls-item {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  translate: -50%;
+}
+.ls-item:hover {
+  scale: 1.1;
+}
+.ls-item::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  width: 1.5px;
+  height: 14px;
+  background: var(--risco);
+}
+.ls-chave {
+  width: 13px;
+  height: 13px;
+}
+.ls-item.feita,
+.ls-chave.feita {
+  border: 0;
+  background: var(--tinta);
+  color: var(--papel, #0f2719);
+}
+.ls-item.agora,
+.ls-item.atrasada,
+.ls-chave.atrasada {
+  border: 0;
+  background: var(--canola);
+  color: #2a2205;
+}
+.ls-item.atrasada,
+.ls-chave.atrasada {
+  background: var(--terra);
+  color: #fff;
+}
+.ls-item.alerta,
+.ls-chave.alerta {
+  border: 1.5px solid var(--ruim);
+  border-radius: 10px;
+  background: var(--ruim-f);
+  color: var(--ruim);
+}
+.ls-chave.alerta {
+  border-radius: 4px;
+}
+.ls-hoje {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 2px solid var(--canola);
+  pointer-events: none;
+}
+.ls-hoje b {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  translate: -50%;
+  padding: 2px 9px 3px;
+  font-size: 12.5px;
+  font-weight: 500;
+  border-radius: 999px;
+  background: var(--canola);
+  color: #2a2205;
+}
+.agua-um {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+.agua-um .tanque {
+  flex: none;
+  height: 26px;
+}
+.agua-um .agua-dias i {
+  height: 44px;
+}
+.agua-um .agua-dias small {
+  display: block;
+  margin-top: 5px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--tinta-2);
+}
+.custo-roda {
+  display: grid;
+  grid-template-columns: minmax(180px, 236px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+}
+.rosca-meio {
+  position: absolute;
+  display: grid;
+  text-align: center;
+}
+.rosca-meio b {
+  font-size: 29px;
+  font-weight: 250;
+  letter-spacing: -0.04em;
+}
+.rosca-meio small {
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+.quatro-pares {
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--risco);
+}
+.solo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(290px, 1fr);
+  gap: 26px 34px;
+}
+.solo-escala {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin: 0 218px 4px 172px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--tinta-2);
+}
+.solo-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.solo-lista li {
+  display: grid;
+  grid-template-columns: 158px minmax(120px, 1fr) 204px;
+  gap: 14px;
+  align-items: center;
+  padding: 11px 0;
+}
+.solo-lista li + li {
+  border-top: 1px solid var(--risco);
+}
+.solo-lista small {
+  display: block;
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+.solo-lista li > :last-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+.solo-regua {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+}
+/* Um tom só, do claro ao cheio: a situação fica no selo e na cor da marca. */
+.solo-regua i {
+  height: 12px;
+  background: color-mix(in srgb, var(--folha) calc(14% + 17% * var(--n, 0)), var(--cartao-2));
+}
+.solo-regua i:nth-child(2) {
+  --n: 1;
+}
+.solo-regua i:nth-child(3) {
+  --n: 2;
+}
+.solo-regua i:nth-child(4) {
+  --n: 3;
+}
+.solo-regua i:nth-child(5) {
+  --n: 4;
+}
+.solo-regua i:first-child {
+  border-radius: 6px 0 0 6px;
+}
+.solo-regua i:nth-child(5) {
+  border-radius: 0 6px 6px 0;
+}
+.solo-regua u {
+  position: absolute;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 3px solid var(--cartao-solido, #14301f);
+  background: #7ddb7a;
+}
+.solo-regua u.atencao {
+  background: var(--canola);
+}
+.solo-regua u.ruim {
+  background: #ff8a66;
+}
+.solo-lado {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.solo-lado .recado b {
+  display: block;
+  margin-bottom: 3px;
+}
+.contorno {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 18px 28px;
+  align-items: center;
+}
+.toda {
+  grid-column: 1 / -1;
+}
+@media (max-width: 1080px) {
+  .retrato {
+    min-height: 0;
+  }
+  .retrato-mapa {
+    height: 560px;
+    bottom: auto;
+  }
+  .retrato-mapa > .opcoes {
+    bottom: 96px;
+  }
+  .retrato-corpo {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 14px;
+  }
+  .retrato-titulo {
+    max-width: none;
+    min-height: 420px;
+  }
+  .retrato-numeros {
+    order: 2;
+  }
+  .retrato-cultivo {
+    order: 3;
+    align-self: auto;
+    min-height: 320px;
+  }
+  .solo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 720px) {
+  .solo-escala {
+    display: none;
+  }
+  .solo-lista li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+  }
+  .solo-lista li > .solo-regua {
+    order: 3;
+    grid-column: 1 / -1;
+  }
+  .custo-roda {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .custo-roda .rosca {
+    width: min(100%, 230px);
+  }
+  .custo-roda .legenda {
+    width: 100%;
+  }
+  .contorno {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
   }
 }

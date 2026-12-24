@@ -47,31 +47,40 @@ const cantos = (g: Poli) => (g.type === 'Polygon' ? [g.coordinates[0]] : g.coord
 const centro = (g: Poli) => turfCentroid(g).geometry.coordinates as Ponto
 const parado = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export default function Mapa({ areas, rotulos, selecionada, selecionar, cena, ocorrencias, aoOcorrencia, desenho, aoDesenhar, controle, margem, tres, silos }: {
+const grande = () => innerWidth > 1080
+const nada = () => {}
+
+export default function Mapa({ areas, rotulos, selecionada, selecionar, cena, ocorrencias, aoOcorrencia, desenho = null, aoDesenhar = nada, controle, margem, tres, silos, vitrine }: {
   areas: Area[]; rotulos: Record<string, Rotulo>; selecionada: string | null; selecionar(id: string | null): void; cena: string | null
-  ocorrencias: Ocorrencia[]; aoOcorrencia(o: Ocorrencia): void; desenho: Desenho; aoDesenhar(g: GeoJSON.Polygon | null, ha: number, pronto: boolean): void
+  ocorrencias: Ocorrencia[]; aoOcorrencia(o: Ocorrencia): void; desenho?: Desenho; aoDesenhar?(g: GeoJSON.Polygon | null, ha: number, pronto: boolean): void
   controle: RefObject<Controle>; margem: { left: number; right: number; top: number; bottom: number }; /** Com relevo e inclinação. */ tres: boolean; silos: Silo3D[]
+  /** Retrato de um talhão: enquadra só o escolhido e não rouba a rolagem da página. */ vitrine?: boolean
 }) {
-  const el = useRef<HTMLDivElement>(null), mapa = useRef<Mapa_ | null>(null), [pronto, setPronto] = useState(false), [semMapa, setSemMapa] = useState(false), enquadrou = useRef('')
+  const el = useRef<HTMLDivElement>(null), mapa = useRef<Mapa_ | null>(null), [pronto, setPronto] = useState(false), [semMapa, setSemMapa] = useState(false), [visto, setVisto] = useState(false), enquadrou = useRef('')
   const cb = useRef({ selecionar, aoDesenhar, aoOcorrencia, desenho }), arrumar = useRef(() => {})
   cb.current = { selecionar, aoDesenhar, aoOcorrencia, desenho }
-  const em3d = tres && !desenho, vista = useRef(em3d)
+  const em3d = tres && !desenho, vista = useRef(em3d), alvos = vitrine ? areas.filter((a) => a.id === selecionada) : areas, perto = vitrine ? 0 : PERTO
   vista.current = em3d
 
   useEffect(() => {
     let m: Mapa_
     try {
       m = new Mapa_({
-        container: el.current!, style: estilo, maxZoom: 18.5, maxPitch: 68, attributionControl: false, cooperativeGestures: innerWidth <= 1080,
-        ...(areas.length ? { bounds: limites(areas), fitBoundsOptions: { padding: margem, ...(em3d ? VISTA : {}) } } : { center: [-52, -17] as Ponto, zoom: 3.6 }),
+        container: el.current!, style: estilo, maxZoom: 18.5, maxPitch: 68, attributionControl: false, cooperativeGestures: !vitrine && !grande(),
+        ...(vitrine && { scrollZoom: false, ...(!grande() && { dragPan: false, dragRotate: false, touchZoomRotate: false, touchPitch: false, doubleClickZoom: false }) }),
+        ...(alvos.length ? { bounds: limites(alvos), fitBoundsOptions: { padding: margem, ...(em3d ? VISTA : {}) } } : { center: [-52, -17] as Ponto, zoom: 3.6 }),
         locale: { 'CooperativeGesturesHandler.MobileHelpText': 'Use dois dedos para mover o mapa', 'CooperativeGesturesHandler.WindowsHelpText': 'Use Ctrl + rolagem para aproximar', 'AttributionControl.ToggleAttribution': 'Créditos das imagens' },
       })
     } catch {
+      setVisto(true)
       return setSemMapa(true)
     }
+    // Só aparece com as imagens prontas. Até lá fica a foto de trás, em vez de uma tela escura.
+    const mostrar = () => setVisto(true), espera = setTimeout(mostrar, 8000)
+    m.once('idle', mostrar)
     m.addControl(new AttributionControl({ compact: false }), 'bottom-right')
     mapa.current = m
-    enquadrou.current = areas.map((a) => a.id).join()
+    enquadrou.current = alvos.map((a) => a.id).join()
     m.once('style.load', () => {
       m.addSource('mascara', { type: 'geojson', data: VAZIO })
       m.addSource('areas', { type: 'geojson', data: VAZIO, promoteId: 'id' })
@@ -97,6 +106,7 @@ export default function Mapa({ areas, rotulos, selecionada, selecionar, cena, oc
     })
     controle.current.aproximar = (n) => m.zoomTo(m.getZoom() + n, { duration: 350 })
     return () => {
+      clearTimeout(espera)
       mapa.current = null
       m.remove()
     }
@@ -108,6 +118,7 @@ export default function Mapa({ areas, rotulos, selecionada, selecionar, cena, oc
     const m = mapa.current
     if (!pronto || !m) return
     m.setTerrain(em3d ? { source: 'relevo', exaggeration: 1.5 } : null)
+    if (vitrine && !grande()) return void (em3d && m.jumpTo(VISTA))
     if (em3d) {
       m.dragRotate.enable()
       m.touchPitch.enable()
@@ -121,7 +132,7 @@ export default function Mapa({ areas, rotulos, selecionada, selecionar, cena, oc
       primeira.current = false
       // Um único movimento de chegada, só no 3D.
       if (em3d && areas.length && !parado()) {
-        const fim = { center: m.getCenter(), zoom: m.getZoom() + PERTO, ...VISTA }
+        const fim = { center: m.getCenter(), zoom: m.getZoom() + perto, ...VISTA }
         m.jumpTo({ zoom: fim.zoom - 0.55, pitch: 24, bearing: fim.bearing - 26 })
         m.easeTo({ ...fim, duration: 2600, easing: (t) => 1 - (1 - t) ** 3 })
       }
@@ -133,19 +144,19 @@ export default function Mapa({ areas, rotulos, selecionada, selecionar, cena, oc
     const m = mapa.current
     if (!pronto || !m) return
     const vis = areas.filter((a) => !(desenho?.modo === 'editar' && desenho.area.id === a.id))
-    m.getSource<GeoJSONSource>('areas')!.setData({ type: 'FeatureCollection', features: vis.map((a) => ({ type: 'Feature', geometry: a.geometria, properties: { id: a.id, cor: rotulos[a.id]?.cor ?? '#9aa79c', op: a.tipo !== 'talhao' ? 0.26 : cena ? 0 : 0.4 } })) })
-    m.getSource<GeoJSONSource>('mascara')!.setData({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [MUNDO, ...areas.filter((a) => !cena || a.tipo === 'talhao').flatMap((a) => cantos(a.geometria))] } })
+    m.getSource<GeoJSONSource>('areas')!.setData({ type: 'FeatureCollection', features: vis.map((a) => ({ type: 'Feature', geometry: a.geometria, properties: { id: a.id, cor: rotulos[a.id]?.cor ?? '#9aa79c', op: vitrine ? (a.id === selecionada ? 0 : 0.12) : a.tipo !== 'talhao' ? 0.26 : cena ? 0 : 0.4 } })) })
+    m.getSource<GeoJSONSource>('mascara')!.setData({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [MUNDO, ...alvos.filter((a) => !cena || a.tipo === 'talhao').flatMap((a) => cantos(a.geometria))] } })
     const enquadrar = (duration: number) => {
-      const c = m.cameraForBounds(limites(areas), { padding: margem, ...(vista.current ? VISTA : { bearing: 0 }) })
-      if (c) m.easeTo({ ...c, ...(vista.current ? { ...VISTA, zoom: c.zoom! + PERTO } : { pitch: 0, bearing: 0 }), duration: parado() ? 0 : duration })
+      const c = m.cameraForBounds(limites(alvos), { padding: margem, ...(vista.current ? VISTA : { bearing: 0 }) })
+      if (c) m.easeTo({ ...c, ...(vista.current ? { ...VISTA, zoom: c.zoom! + perto } : { pitch: 0, bearing: 0 }), duration: parado() ? 0 : duration })
     }
-    controle.current.centralizar = () => { if (areas.length) enquadrar(900) }
-    const chave = areas.map((a) => a.id).join()
-    if (areas.length && enquadrou.current !== chave) {
-      enquadrar(enquadrou.current ? 600 : 0)
+    controle.current.centralizar = () => { if (alvos.length) enquadrar(900) }
+    const chave = alvos.map((a) => a.id).join()
+    if (alvos.length && enquadrou.current !== chave) {
+      enquadrar(vitrine ? 1600 : enquadrou.current ? 600 : 0)
       enquadrou.current = chave
     }
-  }, [pronto, areas, rotulos, cena, desenho, margem])
+  }, [pronto, areas, rotulos, cena, desenho, margem, vitrine && selecionada])
   useEffect(() => {
     const m = mapa.current, sede = areas.find((a) => a.tipo === 'instalacao')
     if (!pronto || !m) return
@@ -158,7 +169,7 @@ export default function Mapa({ areas, rotulos, selecionada, selecionar, cena, oc
     if (!pronto || !m) return
     for (const c of ['marcada', 'brilho']) m.setFilter(c, ['==', ['get', 'id'], selecionada ?? ''])
     m.getSource<GeoJSONSource>('cortina')!.setData({ ...VAZIO, features: a && em3d ? cortina(a.geometria) : [] })
-    if (!a) return
+    if (!a || vitrine) return
     const p = m.project(centro(a.geometria)), { clientWidth: w, clientHeight: h } = m.getContainer()
     if (p.x > margem.left && p.x < w - margem.right && p.y > margem.top && p.y < h - margem.bottom) return
     const [x0, y0, x1, y1] = turfBbox(a.geometria)
@@ -169,7 +180,7 @@ export default function Mapa({ areas, rotulos, selecionada, selecionar, cena, oc
   useEffect(() => {
     const m = mapa.current
     if (!pronto || !m || desenho) return
-    const ts = areas.filter((a) => a.tipo === 'talhao' || rotulos[a.id]?.extra), mostra = ts.length <= 80 ? ts : ts.filter((t) => t.id === selecionada)
+    const ts = areas.filter((a) => (a.tipo === 'talhao' || rotulos[a.id]?.extra) && !(vitrine && a.id === selecionada)), mostra = ts.length <= 80 ? ts : ts.filter((t) => t.id === selecionada)
     const peso = (a: Area) => (a.id === selecionada ? 1e9 : rotulos[a.id]?.agora ? 1e6 : 0) + a.areaHa
     const itens = [...mostra].sort((a, b) => peso(b) - peso(a)).map((a) => {
       const r = rotulos[a.id], b = document.createElement('button'), s = document.createElement('span'), cor = document.createElement('u')
@@ -241,7 +252,7 @@ export default function Mapa({ areas, rotulos, selecionada, selecionar, cena, oc
   useEffect(() => {
     const m = mapa.current
     if (!pronto || !m) return
-    m.setPaintProperty('mascara', 'fill-opacity', cena ? 0.74 : SOMBRA)
+    m.setPaintProperty('mascara', 'fill-opacity', cena ? 0.74 : vitrine ? 0.62 : SOMBRA)
     if (!cena) return
     m.addSource('ndvi', { type: 'raster', tiles: [`${location.origin}/api/ndvi/${cena}/{z}/{x}/{y}`], tileSize: 512, minzoom: 9, maxzoom: 15, attribution: 'Copernicus Sentinel-2' })
     m.addLayer({ id: 'ndvi', type: 'raster', source: 'ndvi' }, 'mascara')
@@ -286,8 +297,8 @@ export default function Mapa({ areas, rotulos, selecionada, selecionar, cena, oc
   }, [pronto, desenho])
 
   return (
-    <div ref={el} className="mapa" role="region" aria-label="Mapa da fazenda">
-      {semMapa && <p className="mapa-falhou">Este aparelho não conseguiu abrir o mapa. O restante do sistema funciona normalmente.</p>}
+    <div ref={el} className="mapa" data-visto={visto || undefined} role="region" aria-label={vitrine ? 'Talhão visto do satélite' : 'Mapa da fazenda'}>
+      {semMapa && !vitrine && <p className="mapa-falhou">Este aparelho não conseguiu abrir o mapa. O restante do sistema funciona normalmente.</p>}
     </div>
   )
 }

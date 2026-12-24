@@ -389,13 +389,19 @@ button.cartao-foto:hover > .foto-cartao img {
   position: relative;
   font-size: 13px;
 }
+/* A altura desconta os rótulos, senão o flex espreme as colunas altas e todas ficam iguais. */
 .barras i {
+  flex: none;
+  height: calc(var(--p) * (100% - 50px));
   width: min(100%, 40px);
   border-radius: 6px 6px 0 0;
   display: flex;
   flex-direction: column-reverse;
   gap: 2px;
   overflow: hidden;
+}
+.barras.sem-rotulo i {
+  height: calc(var(--p) * (100% - 27px));
 }
 .barras u {
   flex-basis: 0;

@@ -11,6 +11,8 @@ const CULTURAS: [string, RegExp][] = [
   ['batata', /batata|mandioca|cenoura|beterraba/], ['uva', /uva|videira/], ['pastagem', /past(o|agem)|capim|braquiaria|gado|tifton/], ['laranja', /laranja|citr|limao|tangerina|bergamota/], ['tomate', /tomate|pimentao/], ['horta', /horta|alface|repolho|couve|brocolis|cebola|verdura/],
 ]
 export const fotoCultura = (nome = '') => `cultura-${CULTURAS.find(([, r]) => r.test(semAcento(nome)))?.[0] ?? 'outra'}`
+/** Fundo de página com a lavoura da cultura. */
+export const fotoLavoura = (nome = '') => (/milho|sorgo/.test(semAcento(nome)) ? 'lavoura-milho' : /trigo|aveia|cevada|centeio/.test(semAcento(nome)) ? 'lavoura-trigo' : /canola|colza/.test(semAcento(nome)) ? 'lavoura-canola' : 'talhao')
 const GRAOS: [string, RegExp][] = [['soja', /soja/], ['milho', /milho/], ['canola', /canola|colza|mostarda/], ['casca', /aveia|arroz|cevada/], ['feijao', /feijao|ervilha|lentilha|grao.de.bico/]]
 /** Textura do grão solto, para encher o silo. */
 export const fotoGrao = (nome = '') => `/fotos/grao-${GRAOS.find(([, r]) => r.test(semAcento(nome)))?.[0] ?? 'trigo'}.webp`

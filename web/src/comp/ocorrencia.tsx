@@ -10,7 +10,7 @@ const GRAVIDADE = ['', 'leve', 'moderada', 'grave']
 export const SeloOcorrencia = ({ o }: { o: Ocorrencia }) =>
   o.situacao === 'resolvida' ? <Selo tipo="bom">resolvida</Selo> : <Selo tipo={o.severidade === 3 ? 'ruim' : o.severidade === 2 ? 'atencao' : ''}>{GRAVIDADE[o.severidade]}</Selo>
 
-export function NovaOcorrencia({ areaId, fechar }: { areaId?: string; fechar(): void }) {
+export function NovaOcorrencia({ areaId, vista, fechar }: { areaId?: string; /** O que a pessoa encontrou seguindo o roteiro da fase. */ vista?: { tipo: string; nome: string }; fechar(): void }) {
   const ix = useIndice()
   return (
     <Formulario
@@ -20,7 +20,7 @@ export function NovaOcorrencia({ areaId, fechar }: { areaId?: string; fechar(): 
       botao="Registrar ocorrência"
       feito="Ocorrência registrada no mapa."
       fechar={fechar}
-      inicial={{ areaId: areaId ?? '', severidade: '2', tipo: 'praga' }}
+      inicial={{ areaId: areaId ?? '', severidade: '2', tipo: vista?.tipo ?? 'praga', descricao: vista ? `${vista.nome}: ` : '' }}
       montar={(v) => ({ ...v, severidade: Number(v.severidade), foto: v.foto || null, em: new Date().toISOString() })}
       campos={[
         { k: 'areaId', rotulo: 'Talhão', tipo: 'escolha', opcoes: ix.talhoes.map((t) => [t.id, t.nome]), quando: () => !areaId },

@@ -576,6 +576,12 @@ select.pilula {
 .duas.iguais > .secao {
   align-self: stretch;
 }
+.duas.estica > .secao {
+  align-self: stretch;
+}
+.duas.iguais > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
 .duas > * {
   min-width: 0;
   display: grid;
@@ -788,6 +794,10 @@ select.pilula {
 .recado.erro {
   background: var(--ruim-f);
   color: var(--ruim);
+}
+.recado.bom {
+  background: var(--bom-f);
+  color: var(--bom);
 }
 .recado.atencao {
   background: var(--atencao-f);

@@ -28,7 +28,7 @@ export function useAgua(): LinhaAgua[] {
   }, [r, ix, c])
 }
 
-const nivel = (p: number) => (p < 0.3 ? 'seco' : p < LIMITE_AGUA ? 'baixo' : p < 0.75 ? 'medio' : 'cheio')
+export const nivel = (p: number) => (p < 0.3 ? 'seco' : p < LIMITE_AGUA ? 'baixo' : p < 0.75 ? 'medio' : 'cheio')
 export const NIVEIS_AGUA: [string, string][] = [['cheio', 'cheio, acima de 75%'], ['medio', 'confortável'], ['baixo', 'planta começa a sentir'], ['seco', 'falta água']]
 
 export function fraseAgua(a: AguaTalhao, hoje: string) {

@@ -8,6 +8,16 @@ export function areaHa(geo: GeoJSON.Polygon | GeoJSON.MultiPolygon): number {
   return r2(turfArea(geo) / 10_000)
 }
 
+/** Volta completa do contorno, em metros. Serve para cerca, bordadura e caminhada de monitoramento. */
+export function perimetroM(geo: GeoJSON.Polygon | GeoJSON.MultiPolygon): number {
+  const R = 6_371_008.8, rad = Math.PI / 180
+  const passo = ([x0, y0]: number[], [x1, y1]: number[]) => {
+    const h = Math.sin(((y1 - y0) * rad) / 2) ** 2 + Math.cos(y0 * rad) * Math.cos(y1 * rad) * Math.sin(((x1 - x0) * rad) / 2) ** 2
+    return 2 * R * Math.asin(Math.sqrt(h))
+  }
+  return (geo.type === 'Polygon' ? [geo.coordinates] : geo.coordinates).reduce((s, p) => s + p[0].slice(1).reduce((t, c, i) => t + passo(p[0][i], c), 0), 0)
+}
+
 // ───────────── Pesagem e classificação ─────────────
 export interface Pesagem { pesoBruto: number; tara: number; umidade: number; impureza: number }
 /**

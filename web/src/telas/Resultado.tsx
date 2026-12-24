@@ -2,14 +2,14 @@ import { Download, Plus } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { csv, Faixa, Opcoes, Pilha, Secao, Selo, Silhueta, useDica, Vazio } from '../comp/base.tsx'
+import { useCustos } from '../comp/custos.ts'
 import { Formulario } from '../comp/formulario.tsx'
 import { corArea, custoDireto, type Indice, useAgir, useDados, useIndice } from '../dados.tsx'
 import { data, dataAno, mes, n0, n1, plural, quando, reais, reaisCurto } from '../formato.ts'
 import type { Area, Cultivo, Cultura, Lancamento } from '../tipos.ts'
-import { partesCusto } from './Talhao.tsx'
 
 export default function Resultado() {
-  const { r, safra, fazenda } = useDados(), ix = useIndice(), { hash } = useLocation()
+  const { r, safra, fazenda } = useDados(), ix = useIndice(), custos = useCustos(), { hash } = useLocation()
   // O aviso do mapa abre direto nas contas.
   useEffect(() => {
     if (hash !== '#contas') return
@@ -129,7 +129,7 @@ export default function Resultado() {
           <Secao titulo="Para onde foi o dinheiro" sub={`${reais(gasto)} já lançados em operações e contas da lavoura.`}>
             {gasto > 0 ? (
               <div className="folha pilha-v">
-                <Pilha partes={partesCusto(r.cultivos)} fmt={(v) => reais(v)} />
+                <Pilha partes={custos(r.cultivos)} fmt={(v) => reais(v)} />
                 {!!r.rateioHa && (
                   <p className="fraco">
                     Além disso, {reais(r.rateioHa, 2)} por hectare de custos gerais são divididos entre todos os cultivos.

@@ -161,6 +161,9 @@ export default function Fazenda() {
 
   return (
     <div className={`tela-mapa escuro ${desenho ? 'desenhando' : ''}`}>
+      <div className="mapa-espera" aria-hidden>
+        <Foto nome="entrada" />
+      </div>
       <Mapa areas={r.areas} rotulos={rotulos} selecionada={(area ?? foco)?.id ?? null} selecionar={selecionar} cena={cena} ocorrencias={abertas} aoOcorrencia={setOc} desenho={desenho} aoDesenhar={aoDesenhar} controle={controle} margem={margem} tres={tres} silos={silos} />
       <div className="mapa-sombra" />
 

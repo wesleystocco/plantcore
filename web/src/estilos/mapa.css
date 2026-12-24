@@ -10,6 +10,23 @@
   position: absolute;
   inset: 0;
 }
+.mapa {
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+.mapa[data-visto] {
+  opacity: 1;
+}
+.mapa-espera {
+  position: absolute;
+  inset: 0;
+}
+.mapa-espera img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.62);
+}
 .mapa .maplibregl-canvas {
   outline-offset: -4px;
 }
