@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { classificarCarga, diasEntre, somarDias } from '../../../shared/regras.ts'
 import { BotaoSeguro, Colunas, csv, Faixa, Gaveta, Secao, Selo, Silhueta, useDica, Vazio } from '../comp/base.tsx'
+import { Comeco } from '../comp/comeco.tsx'
 import { EncerrarCultivo } from '../comp/cultivo.tsx'
 import { Formulario } from '../comp/formulario.tsx'
 import { DesenhoSilo } from '../comp/silo.tsx'
@@ -25,6 +26,7 @@ export default function Colheita() {
   const desconto = r.cargas.reduce((s, c) => s + c.pesoLiquido - c.pesoFinal, 0), liquido = r.cargas.reduce((s, c) => s + c.pesoLiquido, 0)
   const podePesar = mexe && r.silos.length > 0 && r.cultivos.some((k) => k.situacao === 'em_campo' || k.situacao === 'colhido')
   const naFrente = r.cultivos.filter((k) => k.situacao === 'em_campo').sort((a, b) => a.colheitaPrevista.localeCompare(b.colheitaPrevista))
+  const novata = !r.silos.length && !r.cargas.length && !r.contratos.length
   const baixar = () =>
     csv(`cargas-${safra?.nome.replace('/', '-') ?? ''}`, [
       ['Romaneio', 'Data', 'Talhão', 'Cultura', 'Silo', 'Placa', 'Motorista', 'Peso bruto (kg)', 'Tara (kg)', 'Peso líquido (kg)', 'Umidade (%)', 'Impureza (%)', 'Peso final (kg)'],
@@ -47,6 +49,26 @@ export default function Colheita() {
         ]}
       />
       <div className="conteudo">
+        {novata ? (
+          <Comeco
+            titulo="Da balança ao contrato"
+            texto="Comece pelo destino da colheita. Cada carga pesada mostra na hora quantas sacas o talhão deu, o que está guardado e o que falta vender."
+            itens={[
+              { titulo: 'Silo ou cooperativa', foto: 'silos', texto: 'Para onde a colheita vai e quanto ainda cabe.', tocar: mexe ? () => setAbrir({ que: 'silo' }) : undefined },
+              { titulo: 'Contrato de venda', foto: 'cultura-soja', texto: 'Sacas, preço e prazo de entrega.', tocar: vende && r.safraId ? () => setAbrir({ que: 'contrato' }) : undefined },
+              { titulo: 'Carga na balança', foto: 'maquina-caminhao', texto: 'Peso, umidade e impureza, depois de cadastrar o silo.' },
+            ]}
+            acao={
+              mexe && (
+                <button className="bt" onClick={() => setAbrir({ que: 'silo' })}>
+                  <Plus size={16} />
+                  Cadastrar silo
+                </button>
+              )
+            }
+          />
+        ) : (
+        <>
         <div className={naFrente.length ? 'duas' : undefined}>
           <Secao
             titulo="Silos"
@@ -68,6 +90,7 @@ export default function Colheita() {
               </div>
             ) : (
               <Vazio
+                foto="silos"
                 titulo="Nenhum silo cadastrado"
                 acao={
                   mexe && (
@@ -192,7 +215,7 @@ export default function Colheita() {
               )}
             </>
           ) : (
-            <Vazio titulo="Nenhuma carga pesada nesta safra">
+            <Vazio foto="maquina-caminhao" titulo="Nenhuma carga pesada nesta safra">
               {r.silos.length ? 'Informe peso bruto, tara, umidade e impureza. O desconto e as sacas são calculados na hora.' : 'Cadastre primeiro um silo ou destino.'}
             </Vazio>
           )}
@@ -204,6 +227,8 @@ export default function Colheita() {
           </Secao>
         )}
         {vende && <Vendas abrir={setAbrir} />}
+        </>
+        )}
       </div>
 
       {abrir?.que === 'carga' && <FormCarga fechar={() => setAbrir(null)} />}
@@ -516,7 +541,7 @@ function Vendas({ abrir }: { abrir(a: Abrir): void }) {
             })}
           </div>
         ) : (
-          <Vazio titulo="Nenhum contrato nesta safra">Registre a venda antecipada ou da colheita. O preço médio dos contratos passa a valer no resultado de cada talhão.</Vazio>
+          <Vazio foto="cultura-soja" titulo="Nenhum contrato nesta safra">Registre a venda antecipada ou da colheita. O preço médio dos contratos passa a valer no resultado de cada talhão.</Vazio>
         )}
       </Secao>
       {linhas.length > 0 && (
@@ -559,9 +584,9 @@ function Vendas({ abrir }: { abrir(a: Abrir): void }) {
   )
 }
 function Entregas({ t, fechar }: { t: Contrato; fechar(): void }) {
-  const { r } = useDados(), { agir } = useAgir()
+  const { r } = useDados(), ix = useIndice(), { agir } = useAgir()
   return (
-    <Gaveta titulo={t.comprador} sub={`${n0(t.entregue)} de ${n0(t.sacas)} sacas entregues`} fechar={fechar}>
+    <Gaveta foto={fotoCultura(ix.cultura.get(t.culturaId)?.nome)} titulo={t.comprador} sub={`${n0(t.entregue)} de ${n0(t.sacas)} sacas entregues`} fechar={fechar}>
       <div className="meio">
         <ul className="lista-simples">
           {t.entregas.map((e) => (

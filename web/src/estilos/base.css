@@ -900,6 +900,51 @@ dialog::backdrop {
   font-weight: 300;
   letter-spacing: -0.03em;
 }
+/* Foto do assunto atrás do título */
+.gaveta > header.com-foto {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 196px;
+  align-items: flex-end;
+  padding: 20px 24px;
+  color: #fff;
+}
+.gaveta > header.com-foto > .foto-cartao {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.gaveta > header.com-foto::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgb(7 20 12 / 0.34), rgb(7 20 12 / 0.06) 38%, rgb(7 20 12 / 0.86));
+}
+.gaveta > header.com-foto .fraco {
+  color: rgb(255 255 255 / 0.88);
+}
+.gaveta > header.com-foto > .redondo {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+.gaveta > header.com-foto + * .meio,
+.gaveta > header.com-foto + .meio {
+  padding-top: 20px;
+}
+@media (max-width: 720px) {
+  .gaveta > header.com-foto {
+    min-height: 146px;
+    padding: 16px 20px;
+  }
+}
+@media (max-height: 560px) {
+  .gaveta > header.com-foto {
+    min-height: 84px;
+  }
+}
 .gaveta .meio {
   flex: 1;
   overflow: auto;

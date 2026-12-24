@@ -1,15 +1,17 @@
 // A safra inteira em uma tela: dinheiro, área por cultura, equipe, lavouras de perto, tempo, tarefas e vendas.
 import { ArrowRight, Check, CloudRain, Droplets, Sprout, Tractor, Wind } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { condicaoPulverizar, diasEntre } from '../../../shared/regras.ts'
-import { ListaAvisos, useAvisos } from '../comp/avisos.tsx'
+import { ListaAvisos, PrimeirosPassos, useAvisos } from '../comp/avisos.tsx'
 import { Foto, Silhueta } from '../comp/base.tsx'
 import { Horas, IconeTempo, melhorJanela, proximas, useClima } from '../comp/clima.tsx'
+import { Comeco } from '../comp/comeco.tsx'
+import { DesenhoFazenda } from '../comp/desenho.tsx'
 import { V_ALVO } from '../comp/situacao.ts'
 import { Anel, Bussola, Cartao, CartaoFoto, Curvas, fotoCultura, fotoMaquina, Medida, Rosca, rumo, type Serie } from '../comp/vidro.tsx'
 import { corNdvi, ndviTxt } from '../comp/vigor.ts'
-import { corArea, custoDireto, useDados, useIndice } from '../dados.tsx'
+import { COR_TIPO, corArea, custoDireto, useDados, useIndice } from '../dados.tsx'
 import { data, n0, n1, plural, quando, reaisCurto, semana } from '../formato.ts'
 import type { Area, Cultivo } from '../tipos.ts'
 
@@ -33,23 +35,7 @@ export default function Painel() {
   const nome = fazenda?.nome ?? r.org.nome
   useEffect(() => { document.title = 'Painel | Plantcore' }, [])
 
-  if (!safra || !ix.talhoes.length)
-    return (
-      <>
-        <Topo titulo={nome} sub="O painel ganha vida com a primeira lavoura." />
-        <div className="conteudo">
-          <div className="vazio">
-            <b>Falta pouco para o painel aparecer</b>
-            {ix.talhoes.length ? 'Crie a safra e planeje o que vai plantar.' : 'Desenhe os talhões no mapa e crie a primeira safra.'}
-            <div>
-              <Link className="bt" to={ix.talhoes.length ? '/safra' : '/'}>
-                {ix.talhoes.length ? 'Criar safra' : 'Abrir o mapa'}
-              </Link>
-            </div>
-          </div>
-        </div>
-      </>
-    )
+  if (!safra || !ix.talhoes.length || !r.cultivos.length) return <Comecando nome={nome} />
   return (
     <>
       <Topo titulo={nome} sub={`Safra ${safra.nome}, ${data(safra.inicio)} a ${data(safra.fim)}`} />
@@ -72,6 +58,52 @@ export default function Painel() {
           <Tarefas />
           <Vendas />
         </div>
+      </div>
+    </>
+  )
+}
+
+/** Enquanto não há cultivo na safra: o que falta, a fazenda desenhada, o tempo e os cadastros que completam o painel. */
+function Comecando({ nome }: { nome: string }) {
+  const { r, safra, pode } = useDados(), ix = useIndice(), ir = useNavigate()
+  const ha = (t: Area['tipo']) => r.areas.filter((a) => a.tipo === t).reduce((s, a) => s + a.areaHa, 0), usos = ([['talhao', 'Lavoura'], ['preservacao', 'Preservação'], ['agua', 'Água'], ['instalacao', 'Instalações']] as const).filter(([t]) => ha(t))
+  const sub = !ix.talhoes.length ? 'Desenhe os talhões no mapa e o painel começa a aparecer.' : !safra ? 'O mapa está pronto. Agora crie a safra e escolha o que plantar.' : `Safra ${safra.nome} criada. Falta escolher o que vai em cada talhão.`
+  return (
+    <>
+      <Topo titulo={nome} sub={sub} />
+      <div className="conteudo">
+        <div className="quadro-tres">
+          <PrimeirosPassos cartao desenhar={() => ir('/')} />
+          {r.areas.length > 0 && (
+            <Cartao titulo="Sua terra" para="/" className="sua-terra">
+              <DesenhoFazenda areas={r.areas} cor={(a) => (a.tipo === 'talhao' ? '#3d9a5c' : COR_TIPO[a.tipo])} tocar={(a) => ir(`/talhao/${a.id}`)} />
+              <dl className="pares">
+                <div>
+                  <dt>{ix.talhoes.length === 1 ? 'Talhão' : 'Talhões'}</dt>
+                  <dd>{n0(ix.talhoes.length)}</dd>
+                </div>
+                {usos.map(([t, rotulo]) => (
+                  <div key={t}>
+                    <dt>{rotulo}</dt>
+                    <dd>{n1(ha(t))} ha</dd>
+                  </div>
+                ))}
+              </dl>
+            </Cartao>
+          )}
+          {r.areas.length > 0 && <Tempo />}
+        </div>
+        <Comeco
+          titulo="Complete a fazenda no seu ritmo"
+          texto="Cada cadastro liga uma parte do painel. Comece pelo que você já tem em mãos."
+          itens={[
+            { titulo: 'Safra', foto: 'safras', texto: 'O que vai em cada talhão, com meta e custo.', para: '/safra' },
+            { titulo: 'Estoque', foto: 'estoque', texto: 'Sementes, adubos e defensivos por lote.', para: '/estoque' },
+            { titulo: 'Máquinas', foto: 'maquinas', texto: 'Horas, diesel e a próxima revisão.', para: '/maquinas' },
+            ...(pode('equipe') ? [{ titulo: 'Equipe', foto: 'cadastros', texto: 'Quem faz o quê e o que cada um pode ver.', para: '/cadastros' }] : []),
+            ...(pode('documentos') ? [{ titulo: 'Documentos', foto: 'documentos', texto: 'CAR e matrícula com aviso antes de vencer.', para: '/documentos' }] : []),
+          ]}
+        />
       </div>
     </>
   )

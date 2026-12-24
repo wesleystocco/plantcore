@@ -119,6 +119,7 @@ export default function Documentos() {
               </ul>
             ) : (
               <Vazio
+                foto={docs.length ? undefined : 'safras'}
                 titulo={docs.length ? 'Nenhum documento aqui' : 'Nenhum documento guardado'}
                 acao={
                   <button className="bt" onClick={() => setAbrir({ novo: '' })}>

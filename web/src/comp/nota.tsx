@@ -88,7 +88,7 @@ export default function LerNota({ fechar }: { fechar(): void }) {
   )
   if (!nota)
     return (
-      <Gaveta titulo="Ler nota do fornecedor" sub="Lotes, validades, preços e parcelas entram sozinhos." fechar={fechar}>
+      <Gaveta foto="estoque" titulo="Ler nota do fornecedor" sub="Lotes, validades, preços e parcelas entram sozinhos." fechar={fechar}>
         <div className="meio pilha-v">
           <label
             className="solta-arquivo"

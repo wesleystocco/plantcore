@@ -2,8 +2,9 @@ import { Camera, Crosshair, FileUp, Plus, Trash2 } from 'lucide-react'
 import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { NomeAcao } from '../../../server/acoes.ts'
 import { corArea, useChave, useDados, useIndice } from '../dados.tsx'
-import { lerNumero, n1, qtd } from '../formato.ts'
+import { lerNumero, n1, plural, qtd } from '../formato.ts'
 import { BotaoSeguro, Gaveta, Silhueta } from './base.tsx'
+import { fotoCultura, fotoInsumo, fotoMaquina, fotoServico } from './vidro.tsx'
 
 type V = Record<string, any>
 export interface Campo {
@@ -14,10 +15,30 @@ interface Props { acao: NomeAcao; titulo: string; sub?: ReactNode; botao: string
   /** Botão de excluir, arquivar ou cancelar o que está sendo editado. */
   perigo?: { acao: NomeAcao; dados?: V; rotulo: string; confirmar: string; feito: string } }
 
+/** A foto no topo segue o que está sendo preenchido: trocar o tipo da máquina ou a cultura troca a imagem. */
+function fotoDoAssunto(acao: NomeAcao, v: V, ix: ReturnType<typeof useIndice>): string | undefined {
+  const daCultura = (id?: string) => { const c = ix.cultura.get(id ?? ''); return c ? fotoCultura(c.nome) : 'cultura-outra' }
+  const doInsumo = (id?: string) => fotoInsumo(ix.produto.get(id ?? '')?.categoria ?? 'Outros')
+  if (/^fazenda/.test(acao)) return 'entrada'
+  if (/^area/.test(acao)) return 'cadastros'
+  if (/^safra/.test(acao)) return 'safras'
+  if (/^cultivo/.test(acao)) return daCultura(v.culturaId)
+  if (acao === 'encerrarCultivo') return daCultura(ix.cultivo.get(v.id)?.culturaId)
+  if (/^operacao/.test(acao)) return fotoServico(v.tipo)
+  if (/^produto/.test(acao)) return fotoInsumo(v.categoria || 'Outros')
+  if (acao === 'entrada' || acao === 'ajuste') return doInsumo(v.produtoId)
+  if (/^maquina/.test(acao)) return fotoMaquina(v as { nome: string; tipo: string; modelo: string })
+  if (acao === 'abastecimento' || acao === 'manutencao') return fotoMaquina(ix.maquina.get(v.maquinaId))
+  if (/^silo/.test(acao)) return 'silos'
+  if (/^contrato/.test(acao)) return daCultura(v.culturaId)
+  if (/^cultura/.test(acao)) return fotoCultura(v.nome)
+  return ({ carga: 'maquina-caminhao', entrega: 'silos', chuva: 'clima', ocorrencia: 'talhao', solo: 'insumo-corretivos', pessoa: 'maquina-trator-2', pessoaEditar: 'maquina-trator-2', documento: 'documentos', documentoEditar: 'documentos', lancamento: 'resultado', lancamentoEditar: 'resultado' } as Record<string, string>)[acao]
+}
+
 /** Todos os cadastros usam este formulário: valida, envia, guarda sem sinal e mostra o erro no lugar certo. */
 export function Formulario({ acao, titulo, sub, botao, campos, inicial = {}, feito, fechar, montar = v => v, previa, apos, perigo }: Props) {
   const { enviar, avisar } = useDados(), [erro, setErro] = useState(''), [enviando, setEnviando] = useState(false), alerta = useRef<HTMLDivElement>(null), [mexeu, setMexeu] = useState(false)
-  const chave = useChave()
+  const chave = useChave(), ix = useIndice()
   const mostrar = (x: unknown) => { setErro((x as Error).message); requestAnimationFrame(() => alerta.current?.scrollIntoView({ block: 'nearest' })) }
   const [v, setV] = useState<V>(() => Object.fromEntries(campos.map(c => { const i = inicial[c.k]; return [c.k, c.tipo === 'numero' ? (i == null ? '' : typeof i === 'number' ? String(Math.round(i * 100) / 100).replace('.', ',') : i) : i ?? (c.tipo === 'talhoes' || c.tipo === 'insumos' ? [] : c.tipo === 'sim' ? false : c.tipo === 'local' ? null : '')] })))
   const visiveis = campos.filter(c => !c.quando || c.quando(v))
@@ -40,7 +61,7 @@ export function Formulario({ acao, titulo, sub, botao, campos, inicial = {}, fei
     try { const o = ler(), dados = montar({ ...inicial, ...o }), r = await enviar(acao, dados as any, titulo, chave(dados)); if (!r?.naFila && feito) avisar(typeof feito === 'string' ? feito : feito(r, o)); fechar(); apos?.(r) }
     catch (x) { mostrar(x); setEnviando(false) }
   }
-  return <Gaveta titulo={titulo} sub={sub} fechar={fechar} travada={mexeu}><form onSubmit={enviarForm} noValidate style={{ display: 'contents' }}>
+  return <Gaveta titulo={titulo} sub={sub} fechar={fechar} travada={mexeu} foto={fotoDoAssunto(acao, { ...inicial, ...v }, ix)}><form onSubmit={enviarForm} noValidate style={{ display: 'contents' }}>
     <div className="meio"><div className="campos">
       {visiveis.map(c => <CampoForm key={c.k} c={c} v={v[c.k]} mudar={x => { setMexeu(true); setV(a => ({ ...a, [c.k]: x })) }} todos={{ ...inicial, ...v }} />)}
       {previa?.(parcial)}
@@ -59,7 +80,7 @@ function CampoForm({ c, v, mudar, todos }: { c: Campo; v: any; mudar(x: any): vo
     const marca = (x: string) => mudar(c.multiplos === false ? [x] : v.includes(x) ? v.filter((y: string) => y !== x) : [...v, x])
     const ha = ix.talhoes.filter(t => v.includes(t.id)).reduce((s, t) => s + t.areaHa, 0)
     return <fieldset className={cls}><legend>{c.rotulo}</legend><div className="escolhe-talhao">{ix.talhoes.map(t => { const s = v.includes(t.id); return <button key={t.id} type="button" aria-pressed={s} onClick={() => marca(t.id)}><Silhueta area={t} cor={s ? '#f2cf3a' : corArea(t, ix)} tam={30} /><span>{t.nome}<small style={{ display: 'block' }}>{n1(t.areaHa)} ha</small></span></button> })}</div>
-      <small>{v.length ? `${v.length} escolhidos, ${n1(ha)} ha` : 'Toque nos talhões.'}{c.multiplos !== false && ix.talhoes.length > 1 && <> <button type="button" style={{ textDecoration: 'underline' }} onClick={() => mudar(v.length === ix.talhoes.length ? [] : ix.talhoes.map(t => t.id))}>{v.length === ix.talhoes.length ? 'Limpar' : 'Escolher todos'}</button></>}</small></fieldset>
+      <small>{v.length ? `${plural(v.length, 'escolhido', 'escolhidos')}, ${n1(ha)} ha` : 'Toque nos talhões.'}{c.multiplos !== false && ix.talhoes.length > 1 && <> <button type="button" style={{ textDecoration: 'underline' }} onClick={() => mudar(v.length === ix.talhoes.length ? [] : ix.talhoes.map(t => t.id))}>{v.length === ix.talhoes.length ? 'Limpar' : 'Escolher todos'}</button></>}</small></fieldset>
   }
   if (c.tipo === 'insumos') {
     const ha = ix.talhoes.filter(t => todos.areaIds?.includes(t.id)).reduce((s, t) => s + t.areaHa, 0)

@@ -46,7 +46,7 @@ export function VerOcorrencia({ o, fechar }: { o: Ocorrencia; fechar(): void }) 
     }
   }
   return (
-    <Gaveta titulo={nomeOcorrencia(o)} sub={`${ix.area.get(o.areaId)?.nome ?? 'Área arquivada'}, ${quando(o.em)}${o.usuario ? `, por ${o.usuario}` : ''}`} fechar={fechar}>
+    <Gaveta foto={foto ? undefined : 'talhao'} titulo={nomeOcorrencia(o)} sub={`${ix.area.get(o.areaId)?.nome ?? 'Área arquivada'}, ${quando(o.em)}${o.usuario ? `, por ${o.usuario}` : ''}`} fechar={fechar}>
       <div className="meio pilha-v">
         <div>
           <SeloOcorrencia o={o} />

@@ -55,7 +55,7 @@ export default function Cadastros() {
           {r.fazendas.length ? (
             r.fazendas.map((f) => <FichaFazenda key={f.id} f={f} editar={pode('areas') ? () => setAbrir({ que: 'fazenda', x: f }) : undefined} abrir={(id) => ir(`/talhao/${id}`)} />)
           ) : (
-            <Vazio titulo="Nenhuma fazenda cadastrada">Comece pelo nome e pelo município. Depois desenhe os talhões no mapa ou importe o arquivo do CAR.</Vazio>
+            <Vazio foto="entrada" titulo="Nenhuma fazenda cadastrada">Comece pelo nome e pelo município. Depois desenhe os talhões no mapa ou importe o arquivo do CAR.</Vazio>
           )}
         </Secao>
 
@@ -215,7 +215,7 @@ function FichaFazenda({ f, editar, abrir }: { f: Retrato['fazendas'][number]; ed
     <div className="ficha-fazenda">
       {areas.length > 0 && (
         <div>
-          <DesenhoFazenda areas={areas} cor={(a) => corArea(a, ix)} detalhe={(a) => (a.tipo === 'talhao' ? (ix.cultura.get(ix.atual.get(a.id)?.culturaId ?? '')?.nome ?? 'sem cultivo') : TIPOS_AREA[a.tipo])} tocar={(a) => abrir(a.id)} />
+          <DesenhoFazenda areas={areas} cor={(a) => (a.tipo === 'talhao' && !ix.atual.has(a.id) ? 'var(--folha)' : corArea(a, ix))} detalhe={(a) => (a.tipo === 'talhao' ? (ix.cultura.get(ix.atual.get(a.id)?.culturaId ?? '')?.nome ?? 'sem cultivo') : TIPOS_AREA[a.tipo])} tocar={(a) => abrir(a.id)} />
           <ul className="legenda deitada">
             {culturas.map((c) => (
               <li key={c.id}>

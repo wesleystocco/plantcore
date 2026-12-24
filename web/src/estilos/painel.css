@@ -779,3 +779,43 @@
     gap: 7px;
   }
 }
+
+/* ── Painel de uma conta nova ── */
+.sua-terra {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.sua-terra .desenho-fazenda {
+  flex: 1;
+  width: 100%;
+  min-height: 170px;
+  max-height: 300px;
+}
+.passos-cartao {
+  display: flex;
+  flex-direction: column;
+}
+.passos-cartao .passos {
+  flex: 1;
+  align-content: space-between;
+  gap: 16px;
+  margin-top: 6px;
+}
+.passos-cartao .passos li {
+  grid-template-columns: 36px 1fr;
+  align-items: start;
+  gap: 13px;
+  font-size: 16.5px;
+}
+.passos-cartao .passos i {
+  width: 36px;
+  height: 36px;
+  font-size: 15px;
+}
+.passos-cartao .passos small {
+  display: block;
+  margin-top: 1px;
+  font-size: 13.5px;
+  color: var(--tinta-2);
+}

@@ -357,6 +357,60 @@ button.medida:hover {
   text-underline-offset: 3px;
 }
 
+/* Achar a fazenda no mapa */
+.busca-lugar {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+.busca-lugar label {
+  font-size: 14px;
+  font-weight: 500;
+}
+.busca-lugar-campo {
+  position: relative;
+}
+.busca-lugar-campo .entrada {
+  padding-right: 48px;
+}
+.busca-lugar-campo button {
+  position: absolute;
+  inset: 4px 4px 4px auto;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+}
+.busca-lugar-campo button:hover {
+  background: var(--cartao-3);
+}
+.busca-lugar ul {
+  padding: 0;
+  list-style: none;
+}
+.busca-lugar li button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 6px;
+  text-align: left;
+  font-size: 14.5px;
+  border-radius: 10px;
+}
+.busca-lugar li button:hover {
+  background: var(--cartao-2);
+}
+.busca-lugar small {
+  display: block;
+  font-size: 13px;
+  color: var(--tinta-2);
+}
+/* O botão do GPS é nosso. O do mapa só guarda o estado. */
+.mapa .maplibregl-ctrl-bottom-left {
+  display: none;
+}
+
 /* Camadas, legenda e aproximação, embaixo no centro */
 .mapa-base {
   position: absolute;

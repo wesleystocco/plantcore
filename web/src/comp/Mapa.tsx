@@ -1,6 +1,5 @@
-import turfBbox from '@turf/bbox'
 import turfCentroid from '@turf/centroid'
-import { AttributionControl, type GeoJSONSource, Map as Mapa_, Marker, setWorkerUrl, type StyleSpecification } from 'maplibre-gl'
+import { AttributionControl, GeolocateControl, type GeoJSONSource, Map as Mapa_, Marker, setWorkerUrl, type StyleSpecification } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { type RefObject, useEffect, useRef, useState } from 'react'
@@ -8,7 +7,8 @@ import { TerraDraw, TerraDrawModeUndoRedo, TerraDrawPolygonMode, TerraDrawSelect
 import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter'
 import { areaHa } from '../../../shared/regras.ts'
 import type { Area, Ocorrencia } from '../tipos.ts'
-import { ALTURA_SILO, cortina, type Silo3D, silos3d } from './tres.ts'
+import { encaixar } from './camera.ts'
+import { cortina, type Silo3D, silos3d } from './tres.ts'
 
 setWorkerUrl(workerUrl)
 type Poli = GeoJSON.Polygon | GeoJSON.MultiPolygon
@@ -16,7 +16,7 @@ type Ponto = [number, number]
 export interface Rotulo { nome: string; extra?: string; cor: string; /** Tem operação acontecendo agora. */ agora?: boolean }
 export type Desenho = { modo: 'novo' } | { modo: 'editar'; area: Area } | null
 /** O que os botões de fora mandam o mapa fazer. */
-export interface Controle { aproximar(n: number): void; centralizar(): void; desfazer(): void }
+export interface Controle { aproximar(n: number): void; centralizar(): void; desfazer(): void; ir(lng: number, lat: number, zoom: number): void; /** Mostra onde a pessoa está e acompanha. */ gps(): void }
 
 // `blankTile=false`: onde não há imagem nítida no zoom pedido, o mapa segue com a anterior.
 const SATELITE = import.meta.env.VITE_SATELITE_URL ?? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false'
@@ -37,30 +37,47 @@ const estilo: StyleSpecification = {
   sky: { 'sky-color': '#0a1a11', 'horizon-color': '#1c3a28', 'fog-color': '#0b1d13', 'sky-horizon-blend': 0.7, 'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.62, 'atmosphere-blend': 0 },
   light: { anchor: 'viewport', color: '#ffffff', intensity: 0.32, position: [1.3, 200, 35] },
 }
-const VISTA = { pitch: 54, bearing: -18 }
-/** Inclinado, o contorno ocupa menos altura do que o cálculo plano supõe, então dá para chegar mais perto. */
-const PERTO = 0.42
+const VISTA = { pitch: 54, bearing: -18 }, DE_CIMA = { pitch: 0, bearing: 0 }
 const MUNDO = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]]
 const VAZIO = { type: 'FeatureCollection' as const, features: [] as GeoJSON.Feature[] }
-const limites = (areas: Area[]) => turfBbox({ type: 'FeatureCollection', features: areas.map((a) => ({ type: 'Feature', properties: {}, geometry: a.geometria })) } as GeoJSON.FeatureCollection) as [number, number, number, number]
 const cantos = (g: Poli) => (g.type === 'Polygon' ? [g.coordinates[0]] : g.coordinates.map((p) => p[0]))
 const centro = (g: Poli) => turfCentroid(g).geometry.coordinates as Ponto
 const parado = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const grande = () => innerWidth > 1080
 const nada = () => {}
+/** Chama `f` quando tudo o que está na tela tiver carregado, ou depois de `ate` milissegundos. Devolve como desistir. */
+function quandoAssentar(m: Mapa_, ate: number, f: () => void) {
+  const parar = () => { clearTimeout(t); m.off('idle', ir) }, ir = () => { parar(); f() }, t = setTimeout(ir, ate)
+  m.on('idle', ir)
+  m.triggerRepaint()
+  return parar
+}
 
-export default function Mapa({ areas, rotulos, selecionada, selecionar, cena, ocorrencias, aoOcorrencia, desenho = null, aoDesenhar = nada, controle, margem, tres, silos, vitrine }: {
+export default function Mapa({ areas, rotulos, selecionada, selecionar, cena, ocorrencias, aoOcorrencia, desenho = null, aoDesenhar = nada, semGps = nada, controle, margem, tres, silos, vitrine }: {
   areas: Area[]; rotulos: Record<string, Rotulo>; selecionada: string | null; selecionar(id: string | null): void; cena: string | null
-  ocorrencias: Ocorrencia[]; aoOcorrencia(o: Ocorrencia): void; desenho?: Desenho; aoDesenhar?(g: GeoJSON.Polygon | null, ha: number, pronto: boolean): void
+  ocorrencias: Ocorrencia[]; aoOcorrencia(o: Ocorrencia): void; desenho?: Desenho; aoDesenhar?(g: GeoJSON.Polygon | null, ha: number, pronto: boolean): void; semGps?(): void
   controle: RefObject<Controle>; margem: { left: number; right: number; top: number; bottom: number }; /** Com relevo e inclinação. */ tres: boolean; silos: Silo3D[]
   /** Retrato de um talhão: enquadra só o escolhido e não rouba a rolagem da página. */ vitrine?: boolean
 }) {
   const el = useRef<HTMLDivElement>(null), mapa = useRef<Mapa_ | null>(null), [pronto, setPronto] = useState(false), [semMapa, setSemMapa] = useState(false), [visto, setVisto] = useState(false), enquadrou = useRef('')
-  const cb = useRef({ selecionar, aoDesenhar, aoOcorrencia, desenho }), arrumar = useRef(() => {})
-  cb.current = { selecionar, aoDesenhar, aoOcorrencia, desenho }
-  const em3d = tres && !desenho, vista = useRef(em3d), alvos = vitrine ? areas.filter((a) => a.id === selecionada) : areas, perto = vitrine ? 0 : PERTO
+  const cb = useRef({ selecionar, aoDesenhar, aoOcorrencia, desenho, semGps }), arrumar = useRef(() => {})
+  cb.current = { selecionar, aoDesenhar, aoOcorrencia, desenho, semGps }
+  const em3d = tres && !desenho, vista = useRef(em3d), alvos = vitrine ? areas.filter((a) => a.id === selecionada) : areas
   vista.current = em3d
+  /** Câmera que mostra estas áreas inteiras no espaço que os painéis deixam livre. */
+  const camera = (quais: Area[], v: typeof VISTA, maxZoom = 17) => {
+    const { clientWidth: w, clientHeight: h } = el.current!
+    return { ...encaixar(quais.flatMap((a) => cantos(a.geometria).flat()) as Ponto[], { w, h, margem, maxZoom, ...v }), ...v }
+  }
+  // O relevo chega depois do mapa. Inclinar antes disso põe a câmera dentro do morro quando a fazenda é pequena.
+  const relevo = useRef(false), espera = useRef(nada)
+  const mover = (para: () => object, duration: number) => {
+    const m = mapa.current!, ir = () => void m.easeTo({ ...para(), duration: parado() ? 0 : duration, easing: (t) => 1 - (1 - t) ** 3 })
+    espera.current()
+    if (!vista.current || relevo.current) return ir()
+    espera.current = quandoAssentar(m, 5000, () => { relevo.current = true; ir() })
+  }
 
   useEffect(() => {
     let m: Mapa_
@@ -68,16 +85,13 @@ export default function Mapa({ areas, rotulos, selecionada, selecionar, cena, oc
       m = new Mapa_({
         container: el.current!, style: estilo, maxZoom: 18.5, maxPitch: 68, attributionControl: false, cooperativeGestures: !vitrine && !grande(),
         ...(vitrine && { scrollZoom: false, ...(!grande() && { dragPan: false, dragRotate: false, touchZoomRotate: false, touchPitch: false, doubleClickZoom: false }) }),
-        ...(alvos.length ? { bounds: limites(alvos), fitBoundsOptions: { padding: margem, ...(em3d ? VISTA : {}) } } : { center: [-52, -17] as Ponto, zoom: 3.6 }),
+        ...(alvos.length ? camera(alvos, DE_CIMA) : { center: [-52, -17] as Ponto, zoom: 3.6 }),
         locale: { 'CooperativeGesturesHandler.MobileHelpText': 'Use dois dedos para mover o mapa', 'CooperativeGesturesHandler.WindowsHelpText': 'Use Ctrl + rolagem para aproximar', 'AttributionControl.ToggleAttribution': 'Créditos das imagens' },
       })
     } catch {
       setVisto(true)
       return setSemMapa(true)
     }
-    // Só aparece com as imagens prontas. Até lá fica a foto de trás, em vez de uma tela escura.
-    const mostrar = () => setVisto(true), espera = setTimeout(mostrar, 8000)
-    m.once('idle', mostrar)
     m.addControl(new AttributionControl({ compact: false }), 'bottom-right')
     mapa.current = m
     enquadrou.current = alvos.map((a) => a.id).join()
@@ -93,10 +107,10 @@ export default function Mapa({ areas, rotulos, selecionada, selecionar, cena, oc
       m.addLayer({ id: 'marcada', type: 'line', source: 'areas', filter: ['==', ['get', 'id'], ''], paint: { 'line-color': VERDE_LUZ, 'line-width': 3 }, layout: { 'line-join': 'round' } })
       // A cortina de luz: quatro faixas, cada vez mais transparentes até o alto, e um fio aceso em cima.
       ;([[0, 14, 0.5], [14, 30, 0.34], [30, 48, 0.2], [48, 66, 0.1], [66, 68, 0.75]] as const).forEach(([de, ate, op], i) =>
-        m.addLayer({ id: `cortina-${i}`, type: 'fill-extrusion', source: 'cortina', paint: { 'fill-extrusion-color': VERDE_LUZ, 'fill-extrusion-base': de, 'fill-extrusion-height': ate, 'fill-extrusion-opacity': op, 'fill-extrusion-vertical-gradient': false } }),
+        m.addLayer({ id: `cortina-${i}`, type: 'fill-extrusion', source: 'cortina', paint: { 'fill-extrusion-color': VERDE_LUZ, 'fill-extrusion-base': ['*', de, ['get', 'f']], 'fill-extrusion-height': ['*', ate, ['get', 'f']], 'fill-extrusion-opacity': op, 'fill-extrusion-vertical-gradient': false } }),
       )
       m.addLayer({ id: 'silo-grao', type: 'fill-extrusion', source: 'silos', filter: ['==', ['get', 'parte'], 'grao'], paint: { 'fill-extrusion-color': ['get', 'cor'], 'fill-extrusion-height': ['get', 'alto'], 'fill-extrusion-opacity': 0.96 } })
-      m.addLayer({ id: 'silo-casca', type: 'fill-extrusion', source: 'silos', filter: ['==', ['get', 'parte'], 'casca'], paint: { 'fill-extrusion-color': ['get', 'cor'], 'fill-extrusion-height': ALTURA_SILO, 'fill-extrusion-opacity': 0.3 } })
+      m.addLayer({ id: 'silo-casca', type: 'fill-extrusion', source: 'silos', filter: ['==', ['get', 'parte'], 'casca'], paint: { 'fill-extrusion-color': ['get', 'cor'], 'fill-extrusion-height': ['get', 'alto'], 'fill-extrusion-opacity': 0.3 } })
       m.on('click', (e) => {
         if (!cb.current.desenho) cb.current.selecionar((m.queryRenderedFeatures(e.point, { layers: ['preenche'] })[0]?.properties.id as string) ?? null)
       })
@@ -105,8 +119,15 @@ export default function Mapa({ areas, rotulos, selecionada, selecionar, cena, oc
       setPronto(true)
     })
     controle.current.aproximar = (n) => m.zoomTo(m.getZoom() + n, { duration: 350 })
+    controle.current.ir = (lng, lat, zoom) => m.flyTo({ center: [lng, lat], zoom, duration: parado() ? 0 : 2600 })
+    if (!vitrine) {
+      const gps = new GeolocateControl({ positionOptions: { enableHighAccuracy: true, timeout: 12_000 }, trackUserLocation: true, fitBoundsOptions: { maxZoom: 16 } })
+      m.addControl(gps, 'bottom-left')
+      gps.on('error', () => cb.current.semGps())
+      controle.current.gps = () => void gps.trigger()
+    }
     return () => {
-      clearTimeout(espera)
+      espera.current()
       mapa.current = null
       m.remove()
     }
@@ -118,8 +139,8 @@ export default function Mapa({ areas, rotulos, selecionada, selecionar, cena, oc
     const m = mapa.current
     if (!pronto || !m) return
     m.setTerrain(em3d ? { source: 'relevo', exaggeration: 1.5 } : null)
-    if (vitrine && !grande()) return void (em3d && m.jumpTo(VISTA))
-    if (em3d) {
+    relevo.current = false
+    if (em3d && (!vitrine || grande())) {
       m.dragRotate.enable()
       m.touchPitch.enable()
       m.touchZoomRotate.enableRotation()
@@ -130,14 +151,12 @@ export default function Mapa({ areas, rotulos, selecionada, selecionar, cena, oc
     }
     if (primeira.current) {
       primeira.current = false
-      // Um único movimento de chegada, só no 3D.
-      if (em3d && areas.length && !parado()) {
-        const fim = { center: m.getCenter(), zoom: m.getZoom() + perto, ...VISTA }
-        m.jumpTo({ zoom: fim.zoom - 0.55, pitch: 24, bearing: fim.bearing - 26 })
-        m.easeTo({ ...fim, duration: 2600, easing: (t) => 1 - (1 - t) ** 3 })
-      }
-    } else m.easeTo({ ...(em3d ? VISTA : { pitch: 0, bearing: 0 }), zoom: m.getZoom() + (em3d ? PERTO : -PERTO), duration: parado() ? 0 : 900 })
+      // Um único movimento de chegada, só no 3D: de cima para a vista inclinada.
+      if (em3d && alvos.length) mover(() => camera(alvos, VISTA), 2600)
+    } else mover(() => (em3d ? VISTA : DE_CIMA), 900)
   }, [pronto, em3d])
+  // Só aparece com as imagens prontas. Até lá fica a foto de trás, em vez de uma tela escura.
+  useEffect(() => (pronto ? quandoAssentar(mapa.current!, 8000, () => setVisto(true)) : undefined), [pronto])
 
   // Áreas, cores e máscara
   useEffect(() => {
@@ -146,13 +165,11 @@ export default function Mapa({ areas, rotulos, selecionada, selecionar, cena, oc
     const vis = areas.filter((a) => !(desenho?.modo === 'editar' && desenho.area.id === a.id))
     m.getSource<GeoJSONSource>('areas')!.setData({ type: 'FeatureCollection', features: vis.map((a) => ({ type: 'Feature', geometry: a.geometria, properties: { id: a.id, cor: rotulos[a.id]?.cor ?? '#9aa79c', op: vitrine ? (a.id === selecionada ? 0 : 0.12) : a.tipo !== 'talhao' ? 0.26 : cena ? 0 : 0.4 } })) })
     m.getSource<GeoJSONSource>('mascara')!.setData({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [MUNDO, ...alvos.filter((a) => !cena || a.tipo === 'talhao').flatMap((a) => cantos(a.geometria))] } })
-    const enquadrar = (duration: number) => {
-      const c = m.cameraForBounds(limites(alvos), { padding: margem, ...(vista.current ? VISTA : { bearing: 0 }) })
-      if (c) m.easeTo({ ...c, ...(vista.current ? { ...VISTA, zoom: c.zoom! + perto } : { pitch: 0, bearing: 0 }), duration: parado() ? 0 : duration })
-    }
+    const enquadrar = (duration: number) => mover(() => camera(alvos, vista.current ? VISTA : DE_CIMA), duration)
     controle.current.centralizar = () => { if (alvos.length) enquadrar(900) }
     const chave = alvos.map((a) => a.id).join()
-    if (alvos.length && enquadrou.current !== chave) {
+    // Desenhando várias áreas seguidas, a vista fica onde a pessoa deixou. Ao terminar, mostra a fazenda toda.
+    if (alvos.length && !desenho && enquadrou.current !== chave) {
       enquadrar(vitrine ? 1600 : enquadrou.current ? 600 : 0)
       enquadrou.current = chave
     }
@@ -160,7 +177,7 @@ export default function Mapa({ areas, rotulos, selecionada, selecionar, cena, oc
   useEffect(() => {
     const m = mapa.current, sede = areas.find((a) => a.tipo === 'instalacao')
     if (!pronto || !m) return
-    m.getSource<GeoJSONSource>('silos')!.setData({ ...VAZIO, features: sede && !desenho ? silos3d(centro(sede.geometria), silos) : [] })
+    m.getSource<GeoJSONSource>('silos')!.setData({ ...VAZIO, features: sede && !desenho ? silos3d(centro(sede.geometria), silos, areas.reduce((s, a) => s + a.areaHa, 0)) : [] })
   }, [pronto, areas, silos, desenho])
 
   // Acende o talhão escolhido e, se ele estiver fora da vista, leva o mapa até lá.
@@ -168,12 +185,11 @@ export default function Mapa({ areas, rotulos, selecionada, selecionar, cena, oc
     const m = mapa.current, a = areas.find((x) => x.id === selecionada)
     if (!pronto || !m) return
     for (const c of ['marcada', 'brilho']) m.setFilter(c, ['==', ['get', 'id'], selecionada ?? ''])
-    m.getSource<GeoJSONSource>('cortina')!.setData({ ...VAZIO, features: a && em3d ? cortina(a.geometria) : [] })
+    m.getSource<GeoJSONSource>('cortina')!.setData({ ...VAZIO, features: a && em3d ? cortina(a.geometria, a.areaHa) : [] })
     if (!a || vitrine) return
     const p = m.project(centro(a.geometria)), { clientWidth: w, clientHeight: h } = m.getContainer()
     if (p.x > margem.left && p.x < w - margem.right && p.y > margem.top && p.y < h - margem.bottom) return
-    const [x0, y0, x1, y1] = turfBbox(a.geometria)
-    m.fitBounds([[x0, y0], [x1, y1]], { padding: margem, maxZoom: 15.5, ...(vista.current ? VISTA : {}), duration: parado() ? 0 : 900 })
+    mover(() => camera([a], vista.current ? VISTA : DE_CIMA, 15.5), 900)
   }, [pronto, selecionada, areas, margem, em3d])
 
   // Rótulos: um ponto na área e o nome ao lado, do lado que tiver espaço. Sem espaço, fica só o ponto.
@@ -208,6 +224,8 @@ export default function Mapa({ areas, rotulos, selecionada, selecionar, cena, oc
       }
       itens.forEach((t, i) => {
         const { x, y } = pos[i], w = t.w, h = 34
+        // No retrato de um talhão, o vizinho que cairia atrás do texto ou do cartão some.
+        if (vitrine) t.b.style.visibility = x < margem.left || x > f.width - margem.right || y < margem.top || y > f.height - margem.bottom ? 'hidden' : ''
         const lados: Record<string, number[]> = { dir: [x + 16, y - h / 2, x + 16 + w, y + h / 2], esq: [x - 16 - w, y - h / 2, x - 16, y + h / 2], cima: [x - w / 2, y - 16 - h, x + w / 2, y - 16], baixo: [x - w / 2, y + 16, x + w / 2, y + 16 + h] }
         const lado = Object.keys(lados).find((k) => !bate(lados[k])) ?? (t.b.dataset.sel === 'true' ? 'dir' : 'so')
         t.b.dataset.lado = lado
@@ -252,8 +270,12 @@ export default function Mapa({ areas, rotulos, selecionada, selecionar, cena, oc
   useEffect(() => {
     const m = mapa.current
     if (!pronto || !m) return
-    m.setPaintProperty('mascara', 'fill-opacity', cena ? 0.74 : vitrine ? 0.62 : SOMBRA)
-    if (!cena) return
+    // Quem está procurando ou desenhando precisa ver a terra em volta com a imagem clara.
+    m.setPaintProperty('mascara', 'fill-opacity', cena ? 0.74 : vitrine ? 0.62 : !areas.length ? 0 : desenho ? 0.14 : SOMBRA)
+  }, [pronto, cena, !areas.length, !!desenho])
+  useEffect(() => {
+    const m = mapa.current
+    if (!pronto || !m || !cena) return
     m.addSource('ndvi', { type: 'raster', tiles: [`${location.origin}/api/ndvi/${cena}/{z}/{x}/{y}`], tileSize: 512, minzoom: 9, maxzoom: 15, attribution: 'Copernicus Sentinel-2' })
     m.addLayer({ id: 'ndvi', type: 'raster', source: 'ndvi' }, 'mascara')
     return () => {

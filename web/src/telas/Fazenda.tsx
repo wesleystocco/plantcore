@@ -1,5 +1,6 @@
+import { useQuery } from '@tanstack/react-query'
 import turfIntersect from '@turf/intersect'
-import { AlertTriangle, Box, Bug, ChevronRight, ClipboardList, Crosshair, Download, FileUp, Grid3x3, LocateFixed, Minus, PencilLine, Plus, RefreshCw, Settings2, Spline, Sprout, Undo2, Warehouse, Wind, X } from 'lucide-react'
+import { AlertTriangle, Box, Bug, ChevronRight, ClipboardList, Crosshair, Download, Expand, FileUp, Grid3x3, LocateFixed, Minus, PencilLine, Plus, RefreshCw, Settings2, Spline, Sprout, Undo2, Warehouse, Wind, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { POSSES, TIPOS_AREA } from '../../../shared/esquemas.ts'
@@ -9,14 +10,16 @@ import { Foto, Gaveta, Opcoes, Pilha, Silhueta } from '../comp/base.tsx'
 import { CAMPOS_AREA, FormArea, FormFazenda } from '../comp/cadastro.tsx'
 import { IconeTempo, melhorJanela, proximas, useClima } from '../comp/clima.tsx'
 import { Formulario } from '../comp/formulario.tsx'
+import { DesenhoFazenda, MedidasArea } from '../comp/desenho.tsx'
 import { exportarMapa, lerArquivo } from '../comp/importar.ts'
+import { BuscaLugar, lugares } from '../comp/lugar.tsx'
 import Mapa, { type Controle, type Desenho, type Rotulo } from '../comp/Mapa.tsx'
 import { nomeOcorrencia, NovaOcorrencia, VerOcorrencia } from '../comp/ocorrencia.tsx'
 import { useSituacao } from '../comp/situacao.ts'
 import type { Silo3D } from '../comp/tres.ts'
 import { BarrasVivas, Cartao, CartaoFoto, Matriz, Medida } from '../comp/vidro.tsx'
 import { corNdvi, ndviTxt, tendencia } from '../comp/vigor.ts'
-import { api, COR_NEUTRA, corArea, useDados, useIndice } from '../dados.tsx'
+import { api, COR_NEUTRA, COR_TIPO, corArea, useDados, useIndice } from '../dados.tsx'
 import { data, n0, n1, plural, quando, reais } from '../formato.ts'
 import type { Area, Ocorrencia } from '../tipos.ts'
 
@@ -54,7 +57,7 @@ export default function Fazenda() {
   const [desenho, setDesenho] = useState<Desenho>(null), [traco, setTraco] = useState<{ g: GeoJSON.Polygon; ha: number } | null>(null), [sobre, setSobre] = useState<string[]>([])
   const [salvando, setSalvando] = useState(false), [salvas, setSalvas] = useState(0), [ocupado, setOcupado] = useState(false)
   const [oc, setOc] = useState<Ocorrencia | null>(null), [gaveta, setGaveta] = useState<'ocorrencia' | 'exportar' | null>(null), [importados, setImportados] = useState<Awaited<ReturnType<typeof lerArquivo>> | null>(null)
-  const arquivo = useRef<HTMLInputElement>(null), controle = useRef<Controle>({ aproximar() {}, centralizar() {}, desfazer() {} })
+  const arquivo = useRef<HTMLInputElement>(null), controle = useRef<Controle>({ aproximar() {}, centralizar() {}, desfazer() {}, ir() {}, gps() {} })
 
   const pedida = busca.get('t'), area = pedida ? ix.area.get(pedida) : undefined, ver = busca.get('ver')
   const selecionar = useCallback((id: string | null) => setBusca(id ? { t: id } : {}, { replace: true }), [setBusca])
@@ -104,7 +107,16 @@ export default function Fazenda() {
     }))
   }, [r.areas, r.ndvi, r.silos, ix, camada, diaSat, margens, passo])
   const abertas = useMemo(() => r.ocorrencias.filter((o) => o.situacao === 'aberta'), [r.ocorrencias])
+  const semGps = () => avisar('Não consegui a localização. Confira se o GPS está ligado e se o navegador pode usar.')
   const margem = useMemo(() => (innerWidth > 1080 ? { left: 370, right: 400, top: 105, bottom: 120 } : { left: 30, right: 30, top: 170, bottom: 70 }), [])
+
+  // Fazenda ainda sem desenho: o mapa vai até o município dela.
+  const semDesenho = fazenda ?? (r.fazendas.length === 1 ? r.fazendas[0] : undefined), procurar = !!semDesenho?.municipio && !r.areas.some((a) => a.fazendaId === semDesenho.id)
+  const { data: cidade } = useQuery({ queryKey: ['lugar', semDesenho?.municipio.toLowerCase()], queryFn: () => lugares(semDesenho!.municipio), enabled: procurar, staleTime: Infinity, retry: 1 })
+  useEffect(() => {
+    const l = procurar ? (cidade?.find((x) => x.uf === semDesenho!.uf) ?? (semDesenho!.uf ? undefined : cidade?.[0])) : undefined
+    if (l) controle.current.ir(l.lng, l.lat, 11.5)
+  }, [cidade, procurar, semDesenho?.id])
 
   if (!r.fazendas.length) return <Boasvindas />
 
@@ -156,6 +168,24 @@ export default function Fazenda() {
       arquivo.current!.value = ''
     }
   }
+  const zoom = (
+    <div className="vidro mapa-zoom">
+      <button aria-label="Afastar" onClick={() => controle.current.aproximar(-1)}>
+        <Minus size={18} strokeWidth={1.7} />
+      </button>
+      {!!r.areas.length && (
+        <button aria-label="Ver a fazenda inteira" title="Ver a fazenda inteira" onClick={() => controle.current.centralizar()}>
+          <Expand size={17} strokeWidth={1.7} />
+        </button>
+      )}
+      <button aria-label="Mostrar onde estou" title="Mostrar onde estou" onClick={() => controle.current.gps()}>
+        <LocateFixed size={18} strokeWidth={1.7} />
+      </button>
+      <button aria-label="Aproximar" onClick={() => controle.current.aproximar(1)}>
+        <Plus size={18} strokeWidth={1.7} />
+      </button>
+    </div>
+  )
   const vazia = !r.areas.length, onde = fazenda ? [fazenda.municipio, fazenda.uf].filter(Boolean).join(', ') : `${r.fazendas.length} fazendas`
   const campoFazenda = fazenda ? [] : [{ k: 'fazendaId', rotulo: 'Fazenda', tipo: 'escolha' as const, opcoes: r.fazendas.map((f): [string, string] => [f.id, f.nome]) }]
 
@@ -164,7 +194,7 @@ export default function Fazenda() {
       <div className="mapa-espera" aria-hidden>
         <Foto nome="entrada" />
       </div>
-      <Mapa areas={r.areas} rotulos={rotulos} selecionada={(area ?? foco)?.id ?? null} selecionar={selecionar} cena={cena} ocorrencias={abertas} aoOcorrencia={setOc} desenho={desenho} aoDesenhar={aoDesenhar} controle={controle} margem={margem} tres={tres} silos={silos} />
+      <Mapa areas={r.areas} rotulos={rotulos} selecionada={desenho ? null : ((area ?? foco)?.id ?? null)} selecionar={selecionar} cena={cena} ocorrencias={abertas} aoOcorrencia={setOc} desenho={desenho} aoDesenhar={aoDesenhar} semGps={semGps} controle={controle} margem={margem} tres={tres} silos={silos} />
       <div className="mapa-sombra" />
 
       {!desenho && (
@@ -240,20 +270,12 @@ export default function Fazenda() {
                 <div className="vidro mapa-camadas">
                   <Opcoes<Camada> rotulo="Camada do mapa" valor={camada} mudar={setCamada} itens={[['cultura', 'Cultura'], ['vigor', 'Vigor'], ['tarefas', 'Tarefas'], ...(r.veValores ? ([['margem', 'Margem']] as [Camada, string][]) : [])]} />
                 </div>
-                <div className="vidro mapa-zoom">
-                  <button aria-label="Afastar" onClick={() => controle.current.aproximar(-1)}>
-                    <Minus size={18} strokeWidth={1.7} />
-                  </button>
-                  <button aria-label="Ver a fazenda inteira" title="Ver a fazenda inteira" onClick={() => controle.current.centralizar()}>
-                    <LocateFixed size={18} strokeWidth={1.7} />
-                  </button>
-                  <button aria-label="Aproximar" onClick={() => controle.current.aproximar(1)}>
-                    <Plus size={18} strokeWidth={1.7} />
-                  </button>
-                </div>
+                {zoom}
               </div>
             </div>
           )}
+
+          {vazia && <div className="mapa-base">{zoom}</div>}
 
           {foco && (
             <PainelFoco key={foco.id} a={foco} escolhida={!!area} fechar={() => selecionar(null)} ajustar={() => { setTraco(null); setSobre([]); setDesenho({ modo: 'editar', area: foco }) }} ocorrencia={() => { selecionar(foco.id); setGaveta('ocorrencia') }} />
@@ -262,7 +284,8 @@ export default function Fazenda() {
           <aside className="mapa-dir" aria-label="Situação da fazenda">
             {vazia ? (
               <Cartao titulo="Coloque a fazenda no mapa" brilho="dourado">
-                <p className="fraco">Aproxime até a propriedade e desenhe os talhões, ou importe o arquivo do CAR, do Google Earth ou do seu agrônomo.</p>
+                <BuscaLugar ir={(lng, lat, zoom) => controle.current.ir(lng, lat, zoom)} gps={() => controle.current.gps()} />
+                <p className="fraco">Achou a propriedade? Desenhe os talhões sobre a imagem ou importe o arquivo do CAR, do Google Earth ou do seu agrônomo.</p>
                 {pode('areas') && (
                   <div className="linha quebra separa separa-baixo">
                     <button className="bt canola" onClick={desenhar}>
@@ -315,14 +338,19 @@ export default function Fazenda() {
           inicial={{ tipo: 'talhao', posse: 'propria', fazendaId: fazenda?.id }}
           campos={[...CAMPOS_AREA, ...campoFazenda]}
           montar={({ fazendaId, nome, tipo, posse }) => ({ fazendaId, areas: [{ nome, tipo, posse, geometria: traco.g }] })}
-          previa={() => <RecadoInvade l={sobre} />}
+          previa={(v) => (
+            <>
+              <RecadoInvade l={sobre} />
+              <MedidasArea nova={{ geometria: traco.g, areaHa: traco.ha, nome: v.nome || 'Nova área', tipo: v.tipo }} />
+            </>
+          )}
           fechar={() => { setSalvando(false); setTraco(null); setSobre([]); setDesenho({ modo: 'novo' }) }}
           apos={() => setSalvas((n) => n + 1)}
         />
       )}
       {importados && <Importar itens={importados} fechar={() => setImportados(null)} />}
       {gaveta === 'exportar' && (
-        <Gaveta titulo="Exportar mapa" sub={`${plural(r.areas.length, 'área', 'áreas')} com nome, tipo e hectares`} fechar={() => setGaveta(null)}>
+        <Gaveta foto="safras" titulo="Exportar mapa" sub={`${plural(r.areas.length, 'área', 'áreas')} com nome, tipo e hectares`} fechar={() => setGaveta(null)}>
           <div className="meio pilha-v">
             <button className="bt claro" onClick={() => exportarMapa(r.areas, 'kml')}>
               Baixar KML, para Google Earth
@@ -631,6 +659,11 @@ function Importar({ itens, fechar }: { itens: Awaited<ReturnType<typeof lerArqui
             </li>
           ))}
         </ul>
+        {usar.length > 0 && (
+          <div className="separa">
+            <DesenhoFazenda areas={[...r.areas.filter((a) => a.fazendaId === fazendaId), ...usar.map((l, i) => ({ id: `nova${i}`, nome: l.nome, tipo: l.tipo, areaHa: l.ha, geometria: l.geometria }) as Area)]} cor={(a) => (a.id.startsWith('nova') ? (a.tipo === 'talhao' ? '#f2cf3a' : COR_TIPO[a.tipo]) : 'var(--cartao-3)')} />
+          </div>
+        )}
         <div className="separa">
           <Pilha legenda={false} partes={usar.map((l, i) => ({ nome: l.nome, v: l.ha, cor: { talhao: COR_USO.propria, preservacao: COR_USO.preservacao, agua: COR_USO.agua, instalacao: COR_USO.instalacao }[l.tipo] ?? ['#8fc46a', '#f2cf3a'][i % 2] }))} fmt={(v) => `${n1(v)} ha`} />
         </div>
@@ -653,6 +686,7 @@ function Boasvindas() {
   return (
     <div className="porta escuro">
       <Foto nome="safras" />
+      <div className="porta-dentro porta-inicio">
       <div className="porta-aviso">
         <h1>Vamos cadastrar a primeira fazenda</h1>
         <p>Olá, {r.usuario.nome.split(' ')[0]}. Comece pelo nome da propriedade. Depois você desenha os talhões no mapa ou importa o arquivo que já tem.</p>
@@ -661,6 +695,23 @@ function Boasvindas() {
             Cadastrar fazenda
           </button>
         )}
+      </div>
+      <ol className="vidro porta-passos">
+        {[
+          ['Cadastre a fazenda', 'Nome, município e, se tiver à mão, o CAR.'],
+          ['Coloque os talhões no mapa', 'Desenhe sobre a imagem de satélite ou importe KML, KMZ, SHP ou GeoJSON. Os hectares saem do desenho.'],
+          ['Crie a safra e os cultivos', 'Cultura, data de plantio e meta de cada talhão.'],
+          ['Registre o dia a dia', 'Aplicações, chuva, cargas e contas. O custo por hectare e o lucro aparecem sozinhos.'],
+        ].map(([t, d], i) => (
+          <li key={t}>
+            <span aria-hidden>{i + 1}</span>
+            <div>
+              <b>{t}</b>
+              <p>{d}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
       </div>
       {abrir && <FormFazenda fechar={() => setAbrir(false)} />}
     </div>

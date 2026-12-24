@@ -4,14 +4,15 @@ import { Link } from 'react-router'
 import { CATEGORIAS, UNIDADES } from '../../../shared/esquemas.ts'
 import { diasEntre, somarDias } from '../../../shared/regras.ts'
 import { Colunas, csv, Faixa, Gaveta, Secao, Selo, Silhueta, useAbrirPorLink, useDica, Vazio } from '../comp/base.tsx'
+import { Comeco } from '../comp/comeco.tsx'
 import { Formulario } from '../comp/formulario.tsx'
-import { Anel, FotoCartao, Medida } from '../comp/vidro.tsx'
+import { Anel, FotoCartao, fotoInsumo, Medida } from '../comp/vidro.tsx'
 import { corArea, useDados, useIndice } from '../dados.tsx'
 import { data, dataAno, n0, n1, plural, qtd, quando, reais, reaisCurto } from '../formato.ts'
 import type { Lote, Produto } from '../tipos.ts'
 
 const LerNota = lazy(() => import('../comp/nota.tsx'))
-type Abrir = { que: 'produto' | 'entrada' | 'ver' | 'editar'; p?: Produto } | { que: 'ajuste'; p: Produto; lote: Lote | null } | { que: 'nota' } | null
+type Abrir = { que: 'produto' | 'entrada' | 'ver' | 'editar'; p?: Produto; /** Recém-cadastrado, ainda chegando do servidor. */ id?: string; categoria?: (typeof CATEGORIAS)[number] } | { que: 'ajuste'; p: Produto; lote: Lote | null } | { que: 'nota' } | null
 const MOTIVOS: Record<string, string> = { entrada: 'Entrada', aplicacao: 'Aplicação', ajuste: 'Ajuste' }
 /** Os cartões do topo juntam as categorias que o produtor pensa como uma coisa só. */
 const GRUPOS = [
@@ -20,6 +21,16 @@ const GRUPOS = [
   { nome: 'Defensivos', foto: 'insumo-defensivos', cats: ['Herbicidas', 'Fungicidas', 'Inseticidas', 'Adjuvantes'] },
   { nome: 'Corretivos e outros', foto: 'insumo-corretivos', cats: ['Corretivos', 'Outros'] },
 ]
+
+/** Conta nova: cada foto abre o cadastro já na categoria certa. */
+const COMECO: [string, string, (typeof CATEGORIAS)[number], string][] = [
+  ['Sementes', 'insumo-sementes', 'Sementes', 'Variedade, lote e validade.'],
+  ['Fertilizantes', 'insumo-fertilizantes', 'Fertilizantes', 'Fórmula, dose e saldo em quilos.'],
+  ['Defensivos', 'insumo-defensivos', 'Herbicidas', 'Carência e vencimento sempre à vista.'],
+  ['Corretivos', 'insumo-corretivos', 'Corretivos', 'Calcário e gesso por tonelada.'],
+  ['Outros', 'insumo-outros', 'Outros', 'Inoculante, óleo e o que mais usar.'],
+]
+const UNIDADE_USUAL: Record<string, string> = { Sementes: 'kg', Fertilizantes: 'kg', Corretivos: 't' }
 
 function Validade({ v }: { v: string | null }) {
   const ix = useIndice()
@@ -244,6 +255,21 @@ export default function Estoque() {
           </div>
         )}
 
+        {!r.produtos.length ? (
+          <Comeco
+            titulo={mexe ? 'O que já tem no galpão?' : 'Nenhum produto cadastrado ainda'}
+            texto="Comece pelo que você já comprou. Cada operação concluída baixa o estoque sozinha, pelo lote que vence primeiro."
+            itens={COMECO.map(([titulo, foto, categoria, texto]) => ({ titulo, foto, texto, tocar: mexe ? () => setAbrir({ que: 'produto', categoria }) : undefined }))}
+            acao={
+              mexe && (
+                <button className="bt" onClick={() => setAbrir({ que: 'nota' })}>
+                  <FileUp size={16} />
+                  Ler nota (XML)
+                </button>
+              )
+            }
+          />
+        ) : (
         <Secao
           titulo={grupo || 'Produtos'}
           sub="A marca na barra mostra quanto as operações planejadas vão usar."
@@ -276,8 +302,6 @@ export default function Estoque() {
             </div>
           }
         >
-          {r.produtos.length ? (
-            <>
               <div className="linha quebra filtros">
                 <input className="filtro" type="search" placeholder="Buscar produto" aria-label="Buscar produto" value={busca} onChange={(e) => setBusca(e.target.value)} />
                 <select className="filtro" aria-label="Categoria" value={categoria} onChange={(e) => setCategoria(e.target.value)}>
@@ -341,11 +365,8 @@ export default function Estoque() {
               ) : (
                 <Vazio titulo="Nenhum produto encontrado">Confira a busca ou escolha outra categoria.</Vazio>
               )}
-            </>
-          ) : (
-            <Vazio titulo="Nenhum produto cadastrado">Cadastre sementes, fertilizantes e defensivos. Cada operação concluída baixa o estoque sozinha, pelo lote que vence primeiro.</Vazio>
-          )}
         </Secao>
+        )}
 
         {r.movimentos.length > 0 && (
           <Secao titulo="Últimos movimentos">
@@ -354,9 +375,9 @@ export default function Estoque() {
         )}
       </div>
 
-      {abrir?.que === 'produto' && <FormProduto fechar={() => setAbrir(null)} />}
+      {abrir?.que === 'produto' && <FormProduto categoria={abrir.categoria} fechar={() => setAbrir(null)} depois={(id) => setAbrir({ que: 'entrada', id })} />}
       {abrir?.que === 'editar' && <FormProduto p={abrir.p} fechar={() => setAbrir(null)} />}
-      {abrir?.que === 'entrada' && <FormEntrada p={abrir.p} fechar={() => setAbrir(null)} />}
+      {abrir?.que === 'entrada' && (!abrir.id || ix.produto.has(abrir.id)) && <FormEntrada p={abrir.p ?? ix.produto.get(abrir.id ?? '')} fechar={() => setAbrir(null)} />}
       {abrir?.que === 'ajuste' && <FormAjuste p={abrir.p} lote={abrir.lote} fechar={() => setAbrir(null)} />}
       {abrir?.que === 'nota' && (
         <Suspense fallback={null}>
@@ -439,7 +460,7 @@ function VerProduto({ p, abrir }: { p: Produto; abrir(a: Abrir): void }) {
   const { r, pode } = useDados(), ix = useIndice(), lotes = r.lotes.filter((l) => l.produtoId === p.id), semLote = p.saldo - lotes.reduce((s, l) => s + l.saldo, 0)
   const usos = ix.abertas.filter((o) => o.insumos.some((i) => i.produtoId === p.id)).slice(0, 5), movimentos = r.movimentos.filter((m) => m.produtoId === p.id).slice(0, 10), mexe = pode('estoque')
   return (
-    <Gaveta titulo={p.nome} sub={[p.categoria, p.principioAtivo].filter(Boolean).join(', ')} fechar={() => abrir(null)}>
+    <Gaveta foto={fotoInsumo(p.categoria)} titulo={p.nome} sub={[p.categoria, p.principioAtivo].filter(Boolean).join(', ')} fechar={() => abrir(null)}>
       <div className="meio pilha-v">
         <dl className="pares">
           <div>
@@ -544,7 +565,7 @@ function VerProduto({ p, abrir }: { p: Produto; abrir(a: Abrir): void }) {
   )
 }
 
-function FormProduto({ p, fechar }: { p?: Produto; fechar(): void }) {
+function FormProduto({ p, categoria, fechar, depois }: { p?: Produto; categoria?: string; fechar(): void; /** Com o produto novo, para já dar entrada. */ depois?(id: string): void }) {
   return (
     <Formulario
       acao={p ? 'produtoEditar' : 'produto'}
@@ -552,7 +573,8 @@ function FormProduto({ p, fechar }: { p?: Produto; fechar(): void }) {
       botao={p ? 'Salvar' : 'Cadastrar produto'}
       feito={p ? 'Produto salvo.' : 'Produto cadastrado. Agora dê entrada na primeira compra.'}
       fechar={fechar}
-      inicial={p ?? { unidade: 'L', estoqueMinimo: 0 }}
+      apos={(x) => x?.id && depois?.(x.id)}
+      inicial={p ?? { categoria, unidade: UNIDADE_USUAL[categoria ?? ''] ?? 'L', estoqueMinimo: 0 }}
       campos={[
         { k: 'nome', rotulo: 'Nome comercial' },
         { k: 'categoria', rotulo: 'Categoria', tipo: 'escolha', opcoes: CATEGORIAS.map((c) => [c, c]), meia: true },
@@ -576,7 +598,7 @@ function FormEntrada({ p, fechar }: { p?: Produto; fechar(): void }) {
       botao="Dar entrada"
       feito="Entrada registrada."
       fechar={fechar}
-      inicial={{ produtoId: p?.id ?? '', custoUnit: p?.custoMedio ?? undefined, local: r.lotes.find((l) => l.produtoId === p?.id)?.local ?? '' }}
+      inicial={{ produtoId: p?.id ?? '', custoUnit: p?.custoMedio || undefined, local: r.lotes.find((l) => l.produtoId === p?.id)?.local ?? '' }}
       montar={(v) => ({ ...v, codigo: v.codigo || 'Sem lote', custoUnit: v.custoUnit ?? 0 })}
       campos={[
         { k: 'produtoId', rotulo: 'Produto', tipo: 'escolha', opcoes: r.produtos.map((x) => [x.id, `${x.nome} (${x.unidade})`]), quando: () => !p },
@@ -590,13 +612,34 @@ function FormEntrada({ p, fechar }: { p?: Produto; fechar(): void }) {
         { k: 'pagarEm', rotulo: 'Vencimento do pagamento', tipo: 'data', opcional: true, dica: 'Preencha para lançar a compra nas contas a pagar.' },
       ]}
       previa={(v) => {
-        const total = (v.quantidade || 0) * (v.custoUnit || 0), un = (p ?? ix.produto.get(v.produtoId))?.unidade
-        return total > 0 ? (
-          <p className="recado">
-            {n1(v.quantidade)} {un} por {reais(total, 2)}
-            {v.pagarEm ? `, a pagar em ${dataAno(v.pagarEm)}` : ''}.
-          </p>
-        ) : null
+        const x = p ?? ix.produto.get(v.produtoId)
+        if (!x || !(v.quantidade > 0)) return null
+        const total = v.quantidade * (v.custoUnit || 0), saldo = x.saldo + v.quantidade, usa = ix.necessidade.find((n) => n.produtoId === x.id)?.necessario ?? 0
+        return (
+          <div className="previa-plano">
+            <p className="numero-grande">
+              {n1(saldo)}
+              <small>{x.unidade} no estoque</small>
+            </p>
+            <p className="fraco">
+              depois desta entrada.{usa > 0 && (saldo >= usa ? ' Cobre tudo o que já está planejado.' : ` Ainda faltam ${qtd(usa - saldo, x.unidade)} para o que está planejado.`)}
+            </p>
+            {total > 0 && (
+              <dl className="pares">
+                <div>
+                  <dt>Total da compra</dt>
+                  <dd>{reais(total, 2)}</dd>
+                </div>
+                {v.pagarEm && (
+                  <div>
+                    <dt>Conta a pagar em</dt>
+                    <dd>{dataAno(v.pagarEm)}</dd>
+                  </div>
+                )}
+              </dl>
+            )}
+          </div>
+        )
       }}
     />
   )

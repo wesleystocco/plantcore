@@ -915,3 +915,179 @@ button.cartao-foto:hover > .foto-cartao img {
     opacity: 0.6;
   }
 }
+
+/* ── O começo de uma tela, com fotos no lugar do aviso vazio ── */
+.comeco {
+  display: grid;
+  gap: 18px;
+}
+.comeco > header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+}
+.comeco h2 {
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 280;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+.comeco > header p {
+  margin-top: 6px;
+  max-width: 64ch;
+  color: var(--tinta-2);
+}
+.comeco ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(196px, 1fr));
+  gap: 14px;
+  padding: 0;
+  list-style: none;
+}
+.comeco .cartao-foto {
+  width: 100%;
+  height: clamp(270px, 44vh, 430px);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  text-align: left;
+}
+.comeco-sinal {
+  align-self: flex-end;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(9 26 16 / 0.5);
+  border: 1px solid rgb(255 255 255 / 0.24);
+  transition: background 0.18s, color 0.18s;
+}
+.comeco .cartao-foto:hover .comeco-sinal {
+  background: var(--canola);
+  color: #12281b;
+}
+.comeco-legenda {
+  margin-top: auto;
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: rgb(255 255 255 / 0.9);
+}
+.comeco-legenda b {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 21px;
+  font-weight: 350;
+  letter-spacing: -0.025em;
+  color: #fff;
+}
+@media (max-width: 720px) {
+  .comeco ul {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .comeco .cartao-foto {
+    height: 212px;
+    padding: 13px;
+  }
+  .comeco-legenda {
+    font-size: 13px;
+  }
+  .comeco-legenda b {
+    font-size: 17.5px;
+  }
+  .comeco li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+/* Aviso com foto: imagem de um lado, convite do outro; empilha quando falta largura. */
+.vazio.com-foto {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+}
+.vazio.com-foto > .foto-cartao {
+  flex: 1 1 260px;
+  min-height: 210px;
+  height: auto;
+  position: relative;
+}
+.vazio.com-foto > .foto-cartao img {
+  position: absolute;
+  inset: 0;
+}
+.vazio.com-foto > div {
+  flex: 1.25 1 280px;
+  align-self: center;
+  padding: 26px 30px;
+}
+.vazio.com-foto b {
+  font-size: 22px;
+  font-weight: 320;
+  letter-spacing: -0.028em;
+  margin-bottom: 6px;
+}
+.vazio.com-foto p {
+  max-width: 46ch;
+}
+/* Meses da safra no formulário */
+.meses-safra {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 12px;
+}
+.meses-safra ol {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 7px;
+  padding: 0;
+  list-style: none;
+}
+.meses-safra li {
+  padding: 11px 4px 9px;
+  text-align: center;
+  font-size: 15.5px;
+  line-height: 1.2;
+  border-radius: 13px;
+  background: var(--cartao-3);
+}
+.meses-safra li small {
+  display: block;
+  font-size: 12px;
+  color: var(--tinta-2);
+}
+.meses-safra li[data-passou] {
+  background: color-mix(in srgb, var(--folha) 24%, transparent);
+}
+.meses-safra li[aria-current] {
+  background: var(--canola);
+  color: #12281b;
+}
+.meses-safra li[aria-current] small {
+  color: inherit;
+}
+.meses-safra p {
+  font-size: 14px;
+}
+/* O que o plano dá, ao vivo no formulário de cultivo */
+.previa-plano {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px;
+  border-radius: var(--raio);
+  border: 1px solid var(--borda);
+  background: var(--cartao-3);
+}
+.previa-plano .numero-grande + .fraco {
+  margin-top: -8px;
+}
+.previa-plano .ponto {
+  margin-right: 7px;
+}

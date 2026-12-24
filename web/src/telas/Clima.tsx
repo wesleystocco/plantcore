@@ -55,7 +55,7 @@ export default function Clima() {
             </Secao>
           </>
         ) : (
-          <Vazio titulo={error ? 'A previsão não respondeu' : r.areas.length ? 'Carregando a previsão' : 'Marque a fazenda no mapa'} acao={!r.areas.length && <Link className="bt" to="/">Abrir o mapa</Link>}>
+          <Vazio foto="clima" titulo={error ? 'A previsão não respondeu' : r.areas.length ? 'Carregando a previsão' : 'Marque a fazenda no mapa'} acao={!r.areas.length && <Link className="bt" to="/">Abrir o mapa</Link>}>
             {error ? 'Confira a internet. Tentaremos de novo em instantes.' : !r.areas.length ? 'A previsão usa a localização do primeiro talhão.' : undefined}
           </Vazio>
         )}
@@ -222,7 +222,7 @@ function Chuvas({ hoje }: { hoje: string }) {
           </ul>
         </div>
       ) : (
-        <Vazio titulo="Nenhuma chuva registrada">Anote a leitura do pluviômetro. Funciona sem sinal e entra no caderno de campo.</Vazio>
+        <Vazio foto="clima" titulo="Nenhuma chuva registrada">Anote a leitura do pluviômetro. Funciona sem sinal e entra no caderno de campo.</Vazio>
       )}
       {abrir && (
         <Formulario

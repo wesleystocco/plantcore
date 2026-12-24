@@ -64,11 +64,11 @@ export const ListaAvisos = ({ l }: { l: Aviso[] }) => (
 export function PrimeirosPassos({ desenhar, cartao }: { desenhar(): void; /** Em um cartão próprio, com título. */ cartao?: boolean }) {
   const { r, pode } = useDados(), ix = useIndice()
   const passos = [
-    { feito: ix.talhoes.length > 0, texto: 'Desenhe os talhões no mapa', fazer: desenhar },
-    { feito: r.safras.length > 0, texto: 'Crie a safra', para: '/safra' },
-    { feito: r.historico.length > 0, texto: 'Planeje o que vai plantar', para: '/safra' },
-    { feito: r.produtos.length > 0, texto: 'Cadastre os insumos em estoque', para: '/estoque' },
-    { feito: r.operacoes.length > 0 || r.historico.some((h) => h.operacoes > 0), texto: 'Planeje a primeira operação', para: '/operacoes' },
+    { feito: ix.talhoes.length > 0, texto: 'Desenhe os talhões no mapa', porque: 'Os hectares saem do próprio desenho.', fazer: desenhar },
+    { feito: r.safras.length > 0, texto: 'Crie a safra', porque: 'O ano agrícola que junta plantio, custo e colheita.', para: '/safra' },
+    { feito: r.historico.length > 0, texto: 'Planeje o que vai plantar', porque: 'Cultura, datas e meta de cada talhão.', para: '/safra' },
+    { feito: r.produtos.length > 0, texto: 'Cadastre os insumos em estoque', porque: 'À mão ou lendo o XML da nota de compra.', para: '/estoque' },
+    { feito: r.operacoes.length > 0 || r.historico.some((h) => h.operacoes > 0), texto: 'Planeje a primeira operação', porque: 'Com máquina, insumos e responsável.', para: '/operacoes' },
   ]
   if (!pode('planejar') || !pode('estoque') || passos.every((p) => p.feito)) return null
   const vez = passos.findIndex((p) => !p.feito)
@@ -77,22 +77,25 @@ export function PrimeirosPassos({ desenhar, cartao }: { desenhar(): void; /** Em
         {passos.map((p, i) => (
           <li key={p.texto} data-feito={p.feito || undefined} aria-current={i === vez ? 'step' : undefined}>
             <i aria-hidden>{p.feito ? <Check size={15} strokeWidth={2.4} /> : i + 1}</i>
-            {p.feito ? (
-              <span>
-                {p.texto}
-                <span className="so-leitor">, feito</span>
-              </span>
-            ) : p.para ? (
-              <Link to={p.para}>{p.texto}</Link>
-            ) : (
-              <button onClick={p.fazer}>{p.texto}</button>
-            )}
+            <div>
+              {p.feito ? (
+                <span>
+                  {p.texto}
+                  <span className="so-leitor">, feito</span>
+                </span>
+              ) : p.para ? (
+                <Link to={p.para}>{p.texto}</Link>
+              ) : (
+                <button onClick={p.fazer}>{p.texto}</button>
+              )}
+              {cartao && <small>{p.porque}</small>}
+            </div>
           </li>
         ))}
       </ol>
   )
   return cartao ? (
-    <Cartao titulo="Primeiros passos" brilho="dourado">
+    <Cartao titulo="Primeiros passos" brilho="dourado" className="passos-cartao">
       {lista}
     </Cartao>
   ) : (

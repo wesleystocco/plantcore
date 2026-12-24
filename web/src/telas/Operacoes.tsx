@@ -1,9 +1,10 @@
 import { Clock, Download, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { TIPOS_OPERACAO } from '../../../shared/esquemas.ts'
 import { somarDias } from '../../../shared/regras.ts'
 import { csv, Faixa, Opcoes, Secao, Silhueta, useAbrirPorLink, Vazio } from '../comp/base.tsx'
+import { Comeco } from '../comp/comeco.tsx'
 import { Horas, IconeTempo, janelaDoDia, melhorJanela, proximas, useClima } from '../comp/clima.tsx'
 import { LinhaOcorrencia, NovaOcorrencia, VerOcorrencia } from '../comp/ocorrencia.tsx'
 import { AcoesOperacao, custoOperacao, foiFeita, LinhaOperacao, NovaOperacao, VerOperacao } from '../comp/operacao.tsx'
@@ -14,13 +15,20 @@ import type { Ocorrencia, Operacao } from '../tipos.ts'
 
 type Ver = 'abertas' | 'validar' | 'feitas' | 'ocorrencias'
 const POR_VEZ = 40
+const COMECO: [string, string, string, string][] = [
+  ['Preparo de solo', 'maquinas', 'preparo', 'Gradagem, descompactação e correção.'],
+  ['Plantio', 'maquina-plantadeira', 'plantio', 'Semente, adubo na linha e população.'],
+  ['Adubação', 'maquina-distribuidor', 'adubacao', 'Cobertura na dose de cada talhão.'],
+  ['Pulverização', 'maquina-pulverizador', 'pulverizacao', 'Com o melhor horário para aplicar.'],
+  ['Colheita', 'maquina-colheitadeira', 'colheita', 'Área colhida, horas e diesel.'],
+]
 
 export default function Operacoes() {
   const { r, safra, pode } = useDados(), ix = useIndice(), [busca, setBusca] = useSearchParams()
   const ver = (busca.get('ver') as Ver) || 'abertas', [pessoa, setPessoa] = useState(r.usuario.papel === 'operador' ? r.usuario.id : ''), [tipo, setTipo] = useState('')
-  const [nova, setNova] = useState<'operacao' | 'ocorrencia' | null>(null), [oc, setOc] = useState<Ocorrencia | null>(null), [mostrar, setMostrar] = useState(POR_VEZ), [dia, setDia] = useState(''), [aberta, setAberta] = useState('')
+  const [nova, setNova] = useState<keyof typeof TIPOS_OPERACAO | 'operacao' | 'ocorrencia' | null>(null), [oc, setOc] = useState<Ocorrencia | null>(null), [mostrar, setMostrar] = useState(POR_VEZ), [dia, setDia] = useState(''), [aberta, setAberta] = useState('')
   useAbrirPorLink('op', setAberta)
-  const daBusca = r.operacoes.find((o) => o.id === aberta)
+  const daBusca = r.operacoes.find((o) => o.id === aberta), novata = !r.operacoes.length, falta = !ix.talhoes.length ? 'talhoes' : !r.safraId ? 'safra' : ''
 
   const passa = (o: Operacao) => (!pessoa || o.operadorId === pessoa || (pessoa === r.usuario.id && !o.operadorId)) && (!tipo || o.tipo === tipo)
   const abertas = ix.abertas.filter((o) => passa(o) && (!dia || diaDe(o, ix.hoje) === dia)), agora = ix.abertas.filter((o) => o.situacao === 'em_andamento'), semana = somarDias(ix.hoje, 7), quinzena = somarDias(ix.hoje, 14)
@@ -59,7 +67,7 @@ export default function Operacoes() {
       />
       {daBusca && <VerOperacao o={daBusca} fechar={() => setAberta('')} />}
       <div className="conteudo">
-        {r.safraId && ix.talhoes.length > 0 && (
+        {r.safraId && ix.talhoes.length > 0 && !novata && (
           <div className="ao-vivo">
             <AoVivo o={agora[0] ?? ix.abertas.find((o) => o.situacao === 'planejada')} planejar={() => setNova('operacao')} />
             <Semana dia={dia} mudar={(d) => { setDia(d); setBusca({}, { replace: true }) }} />
@@ -73,7 +81,7 @@ export default function Operacoes() {
             itens={[['abertas', 'Em aberto'], ['validar', `Para validar${validar.length ? ` (${validar.length})` : ''}`], ['feitas', 'Validadas'], ['ocorrencias', `Ocorrências${ocAbertas.length ? ` (${ocAbertas.length})` : ''}`]]}
           />
           <div className="linha quebra">
-            {ver !== 'ocorrencias' && (
+            {ver !== 'ocorrencias' && !novata && (
               <>
                 <select className="filtro" aria-label="Responsável" value={pessoa} onChange={(e) => setPessoa(e.target.value)}>
                   <option value="">Toda a equipe</option>
@@ -104,8 +112,8 @@ export default function Operacoes() {
                     Registrar ocorrência
                   </button>
                 )
-              : pode('operar') && (
-                  <button className="bt" onClick={() => setNova('operacao')} disabled={!ix.talhoes.length || !r.safraId}>
+              : pode('operar') && !falta && (
+                  <button className="bt" onClick={() => setNova('operacao')}>
                     <Plus size={17} />
                     Planejar operação
                   </button>
@@ -121,7 +129,15 @@ export default function Operacoes() {
             </button>
           </p>
         )}
-        {ver === 'abertas' &&
+        {novata && ver !== 'ocorrencias' && (
+          <Comeco
+            titulo={falta === 'talhoes' ? 'Desenhe os talhões e planeje o primeiro serviço' : falta ? 'Crie a safra e planeje o primeiro serviço' : pode('operar') ? 'Qual serviço vem primeiro?' : 'Nenhum serviço planejado ainda'}
+            texto="Cada serviço guarda talhão, máquina, insumos e horas. Quando termina, o estoque baixa e o custo entra no talhão sozinho."
+            itens={COMECO.map(([titulo, foto, tipo, texto]) => ({ titulo, foto, texto, tocar: pode('operar') && !falta ? () => setNova(tipo as keyof typeof TIPOS_OPERACAO) : undefined }))}
+            acao={falta === 'talhoes' ? <Link className="bt" to="/">Abrir o mapa</Link> : falta ? <Link className="bt" to="/safra">Criar safra</Link> : undefined}
+          />
+        )}
+        {ver === 'abertas' && !novata &&
           (abertas.length > (agora.length === 1 && abertas.includes(agora[0]) ? 1 : 0) ? (
             grupos
               .filter(([, l]) => l.length)
@@ -149,12 +165,12 @@ export default function Operacoes() {
             </Vazio>
           ))}
 
-        {ver === 'validar' && (
+        {ver === 'validar' && !novata && (
           <Secao titulo="Para validar" sub="Confira área, insumos e horas antes de fechar o custo do talhão. Toque no nome para ver os detalhes ou corrigir.">
             <Lista l={validar} vazio="Tudo conferido" />
           </Secao>
         )}
-        {ver === 'feitas' && (
+        {ver === 'feitas' && !novata && (
           <Secao titulo="Validadas" sub={plural(validadas.length, 'operação nesta safra', 'operações nesta safra')}>
             <Lista l={validadas.slice(0, mostrar)} vazio="Nenhuma operação validada com estes filtros" />
             {validadas.length > mostrar && (
@@ -173,12 +189,12 @@ export default function Operacoes() {
                 ))}
               </ul>
             ) : (
-              <Vazio titulo="Nenhuma ocorrência registrada">Pragas, doenças, falhas de plantio e danos do clima aparecem aqui e no mapa.</Vazio>
+              <Vazio foto="talhao" titulo="Nenhuma ocorrência registrada">Pragas, doenças, falhas de plantio e danos do clima aparecem aqui e no mapa.</Vazio>
             )}
           </Secao>
         )}
       </div>
-      {nova === 'operacao' && <NovaOperacao fechar={() => setNova(null)} />}
+      {nova && nova !== 'ocorrencia' && <NovaOperacao tipo={nova === 'operacao' ? undefined : nova} fechar={() => setNova(null)} />}
       {nova === 'ocorrencia' && <NovaOcorrencia fechar={() => setNova(null)} />}
       {oc && <VerOcorrencia o={oc} fechar={() => setOc(null)} />}
     </>

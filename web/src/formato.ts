@@ -13,6 +13,8 @@ const limpar = (s: string) => s.replace(/\./g, '').replace(/ de /g, ' ')
 export const data = (d: string) => limpar(dCurta.format(local(d)))
 export const dataAno = (d: string) => limpar(dLonga.format(local(d)))
 export const semana = (d: string) => limpar(dSem.format(local(d)))
+/** Hectares: com uma casa em área pequena, sem casas em área grande. */
+export const ha = (v: number) => (v < 100 ? n1(v) : n0(v))
 export const mes = (d: string) => limpar(dMes.format(local(d)))
 export function quando(d: string) {
   const n = Math.round((Date.parse(d.slice(0, 10)) - Date.parse(hojeISO())) / 86_400_000)

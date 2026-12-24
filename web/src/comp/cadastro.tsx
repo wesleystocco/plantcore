@@ -1,6 +1,7 @@
 // Formulários de cadastro usados em mais de uma tela.
 import { POSSES, TIPOS_AREA } from '../../../shared/esquemas.ts'
-import { useDados } from '../dados.tsx'
+import { useDados, useIndice } from '../dados.tsx'
+import { mes, plural } from '../formato.ts'
 import type { Area, Retrato } from '../tipos.ts'
 import { type Campo, Formulario } from './formulario.tsx'
 
@@ -49,7 +50,35 @@ export function FormArea({ a, fechar }: { a: Area; fechar(): void }) {
   )
 }
 
-export function FormSafra({ s, fechar }: { s?: Retrato['safras'][number]; fechar(): void }) {
+/** Os meses que a safra cobre, com o de hoje marcado. */
+function Meses({ inicio, fim }: { inicio: string; fim: string }) {
+  const { hoje } = useIndice(), certa = (d: string) => /^\d{4}-\d\d-\d\d$/.test(d)
+  if (!certa(inicio) || !certa(fim) || fim <= inicio) return null
+  const meses: string[] = []
+  for (let [a, m] = inicio.split('-').map(Number); meses.length < 24; m === 12 ? (a++, (m = 1)) : m++) {
+    const k = `${a}-${String(m).padStart(2, '0')}`
+    if (k > fim.slice(0, 7)) break
+    meses.push(k)
+  }
+  const agora = meses.indexOf(hoje.slice(0, 7))
+  return (
+    <div className="meses-safra">
+      <ol>
+        {meses.map((k, i) => (
+          <li key={k} aria-current={i === agora ? 'date' : undefined} data-passou={(agora >= 0 && i < agora) || undefined}>
+            {mes(`${k}-01`)}
+            <small>{k.slice(0, 4)}</small>
+          </li>
+        ))}
+      </ol>
+      <p className="fraco">
+        {plural(meses.length, 'mês', 'meses')} de safra.{agora >= 0 && ` Hoje ela estaria no ${agora + 1}º mês.`} Os cultivos de inverno e de verão entram todos aqui.
+      </p>
+    </div>
+  )
+}
+
+export function FormSafra({ s, fechar, apos }: { s?: Retrato['safras'][number]; fechar(): void; /** Depois de criar. */ apos?(): void }) {
   const { mudarSafra } = useDados(), hoje = new Date(), ano = hoje.getFullYear() - (hoje.getMonth() < 4 ? 1 : 0)
   return (
     <Formulario
@@ -59,13 +88,18 @@ export function FormSafra({ s, fechar }: { s?: Retrato['safras'][number]; fechar
       botao={s ? 'Salvar' : 'Criar safra'}
       feito={s ? 'Safra salva.' : 'Safra criada.'}
       fechar={fechar}
-      apos={(x) => !s && x?.id && mudarSafra(x.id)}
+      apos={(x) => {
+        if (s || !x?.id) return
+        mudarSafra(x.id)
+        apos?.()
+      }}
       inicial={s ?? { nome: `${ano}/${String(ano + 1).slice(2)}`, inicio: `${ano}-05-01`, fim: `${ano + 1}-04-30` }}
       campos={[
         { k: 'nome', rotulo: 'Nome' },
         { k: 'inicio', rotulo: 'Início', tipo: 'data', meia: true },
         { k: 'fim', rotulo: 'Fim', tipo: 'data', meia: true },
       ]}
+      previa={(v) => <Meses inicio={v.inicio ?? ''} fim={v.fim ?? ''} />}
       perigo={s && { acao: 'safraExcluir', rotulo: 'Excluir safra', confirmar: 'Tocar de novo para excluir', feito: 'Safra excluída.' }}
     />
   )

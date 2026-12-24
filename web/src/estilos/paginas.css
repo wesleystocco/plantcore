@@ -1948,3 +1948,20 @@ dialog.busca[open] {
   font-size: 15px;
   letter-spacing: 0;
 }
+
+/* Medidas da área que está sendo salva */
+.medidas-area {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 18px;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--cartao-2);
+}
+.medidas-area .desenho-fazenda {
+  max-height: 300px;
+}
+.medidas-area .marcada {
+  stroke: #fff;
+  stroke-width: 2.4;
+}

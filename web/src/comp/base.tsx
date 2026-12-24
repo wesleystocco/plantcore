@@ -51,7 +51,7 @@ export const Marca = () => (
 )
 
 /** A forma real do talhão, usada como identidade em todas as telas. */
-export function Silhueta({ area, cor, tam = 38, contorno }: { area?: Area; cor: string; tam?: number; contorno?: string }) {
+export function Silhueta({ area, cor, tam = 38, contorno }: { area?: Pick<Area, 'geometria'>; cor: string; tam?: number; contorno?: string }) {
   const d = useMemo(() => {
     if (!area) return ''
     const polis = area.geometria.type === 'Polygon' ? [area.geometria.coordinates] : area.geometria.coordinates
@@ -75,18 +75,32 @@ export function Faixa({ foto, foco, titulo, sub, numeros, children }: { foto: st
 export function Secao({ titulo, sub, acao, children, solta }: { titulo: string; sub?: ReactNode; acao?: ReactNode; children: ReactNode; solta?: boolean }) {
   return <section className={solta ? 'secao solta' : 'secao'}><header><div><h2>{titulo}</h2>{sub && <p>{sub}</p>}</div>{acao}</header>{children}</section>
 }
-export const Vazio = ({ titulo, children, acao }: { titulo: string; children?: ReactNode; acao?: ReactNode }) => <div className="vazio"><b>{titulo}</b>{children}{acao && <div>{acao}</div>}</div>
+/** O que ainda não tem nada: com `foto`, a imagem do assunto acompanha o convite. */
+export const Vazio = ({ titulo, children, acao, foto }: { titulo: string; children?: ReactNode; acao?: ReactNode; foto?: string }) => foto
+  ? <div className="vazio com-foto"><FotoCartao nome={foto} sizes="(max-width: 720px) 100vw, 620px" /><div><b>{titulo}</b><p>{children}</p>{acao}</div></div>
+  : <div className="vazio"><b>{titulo}</b>{children}{acao && <div>{acao}</div>}</div>
+
+/** Foto de cartão, até 1280 px. Os fundos de página usam `Foto`, que vai até 3840, e também servem aqui. */
+export const FotoCartao = ({ nome, sizes = '420px', alt = '' }: { nome: string; sizes?: string; alt?: string }) => {
+  const [a, b] = /^(cultura|insumo|maquina)-/.test(nome) ? [640, 1280] : [1280, 2560]
+  return (
+    <picture className="foto-cartao" style={tomDaFoto(nome)}>
+      <source type="image/avif" srcSet={`/fotos/${nome}-${a}.avif ${a}w, /fotos/${nome}-${b}.avif ${b}w`} sizes={sizes} />
+      <img src={`/fotos/${nome}-${b}.webp`} alt={alt} loading="lazy" decoding="async" />
+    </picture>
+  )
+}
 export const Selo = ({ tipo = '', children }: { tipo?: '' | 'bom' | 'atencao' | 'ruim'; children: ReactNode }) => <span className={`selo ${tipo}`}>{children}</span>
 export function Opcoes<T extends string>({ valor, mudar, itens, rotulo }: { valor: T; mudar(v: T): void; itens: [T, string][]; rotulo: string }) {
   return <div className="opcoes" role="group" aria-label={rotulo}>{itens.map(([v, r]) => <button key={v} type="button" aria-pressed={v === valor} onClick={() => mudar(v)}>{r}</button>)}</div>
 }
 
 /** Painel lateral para formulários (sobe da base no celular). */
-export function Gaveta({ titulo, sub, fechar, children, travada }: { titulo: string; sub?: ReactNode; fechar(): void; children: ReactNode; /** Com algo digitado, tocar fora não descarta. */ travada?: boolean }) {
+export function Gaveta({ titulo, sub, fechar, children, travada, foto }: { titulo: string; sub?: ReactNode; fechar(): void; children: ReactNode; /** Com algo digitado, tocar fora não descarta. */ travada?: boolean; /** Foto do assunto atrás do título. */ foto?: string }) {
   const ref = useRef<HTMLDialogElement>(null), id = useId()
   useEffect(() => { const d = ref.current!; d.showModal(); return () => d.close() }, [])
   return <dialog ref={ref} aria-labelledby={id} onCancel={e => { e.preventDefault(); fechar() }} onMouseDown={e => { if (e.target === ref.current && !travada) fechar() }}>
-    <div className="gaveta"><header><div><h2 id={id}>{titulo}</h2>{sub && <p className="fraco">{sub}</p>}</div><button type="button" className="redondo neutro" onClick={fechar} aria-label="Fechar"><X size={19} /></button></header>{children}</div>
+    <div className="gaveta"><header className={foto ? 'com-foto escuro' : undefined}>{foto && <FotoCartao key={foto} nome={foto} sizes="560px" />}<div><h2 id={id}>{titulo}</h2>{sub && <p className="fraco">{sub}</p>}</div><button type="button" className="redondo neutro" onClick={fechar} aria-label="Fechar"><X size={19} /></button></header>{children}</div>
   </dialog>
 }
 

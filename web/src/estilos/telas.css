@@ -430,6 +430,7 @@
   color: #fff;
   background: var(--mata);
 }
+.porta > picture,
 .porta > picture img {
   position: absolute;
   inset: 0;
@@ -527,6 +528,43 @@
 }
 .porta-espera {
   place-items: center;
+}
+.porta-dentro.porta-inicio {
+  grid-template-rows: 1fr;
+  align-items: center;
+}
+.porta-inicio .porta-aviso {
+  padding: 0;
+}
+.porta-passos {
+  display: grid;
+  gap: 20px;
+  padding: 26px 28px;
+  list-style: none;
+}
+.porta-passos li {
+  display: flex;
+  gap: 16px;
+}
+.porta-passos li > span {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 500;
+  color: #12281b;
+  background: var(--canola);
+}
+.porta-passos b {
+  font-size: 17px;
+  font-weight: 500;
+}
+.porta-passos p {
+  margin-top: 2px;
+  font-size: 14.5px;
+  color: rgb(255 255 255 / 0.88);
 }
 
 /* Caderno de campo: sempre em papel branco, pronto para imprimir */

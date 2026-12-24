@@ -7,8 +7,10 @@ const forma = (anel: Ponto[], properties: object): GeoJSON.Feature => ({ type: '
 /**
  * Paredes finas sobre o contorno, em trechos curtos. Cada trecho é uma forma separada porque o mapa
  * apoia cada uma na altura do terreno embaixo dela, e assim a cortina acompanha o relevo.
+ * Em talhão pequeno ela fica mais baixa e mais fina, na mesma proporção.
  */
-export function cortina(g: Poli, properties: object = {}, trecho = 34, largura = 5): GeoJSON.Feature[] {
+export function cortina(g: Poli, ha: number): GeoJSON.Feature[] {
+  const f = Math.min(1, Math.max(0.1, Math.sqrt(ha * 10_000) / 800)), trecho = 34 * f, largura = Math.max(1, 5 * f), properties = { f }
   const aneis = (g.type === 'Polygon' ? g.coordinates : g.coordinates.flat()) as Ponto[][], ky = METROS_GRAU, saida: GeoJSON.Feature[] = []
   for (const anel of aneis) {
     const kx = METROS_GRAU * Math.cos((anel[0][1] * Math.PI) / 180)
@@ -26,16 +28,17 @@ export function cortina(g: Poli, properties: object = {}, trecho = 34, largura =
 }
 
 export interface Silo3D { id: string; cheio: number; cor: string }
-export const ALTURA_SILO = 170
-/** Silos enfileirados no centro da área de instalações, com o nível real de grão. São maiores que os de verdade, para aparecer de longe. */
-export function silos3d(centro: Ponto, l: Silo3D[], raio = 50): GeoJSON.Feature[] {
+const ALTURA_SILO = 170
+/** Silos enfileirados no centro da área de instalações, com o nível real de grão. Em fazenda grande são maiores que os de verdade, para aparecer de longe. */
+export function silos3d(centro: Ponto, l: Silo3D[], haFazenda: number): GeoJSON.Feature[] {
+  const f = Math.min(1, Math.max(0.12, Math.sqrt(haFazenda * 10_000) / 3000)), raio = 50 * f, topo = ALTURA_SILO * f
   const kx = METROS_GRAU * Math.cos((centro[1] * Math.PI) / 180), passo = raio * 2.5
   return l.flatMap((s, i) => {
     const cx = (i - (l.length - 1) / 2) * passo
     const circulo = (r: number) => Array.from({ length: 28 }, (_, k): Ponto => [centro[0] + (cx + Math.cos((k / 28) * 2 * Math.PI) * r) / kx, centro[1] + (Math.sin((k / 28) * 2 * Math.PI) * r) / METROS_GRAU])
     return [
-      forma(circulo(raio * 0.86), { parte: 'grao', cor: s.cor, alto: Math.max(2, s.cheio * ALTURA_SILO) }),
-      forma(circulo(raio), { parte: 'casca', cor: '#e8f2ea', alto: ALTURA_SILO }),
+      forma(circulo(raio * 0.86), { parte: 'grao', cor: s.cor, alto: Math.max(1, s.cheio * topo) }),
+      forma(circulo(raio), { parte: 'casca', cor: '#e8f2ea', alto: topo }),
     ]
   })
 }

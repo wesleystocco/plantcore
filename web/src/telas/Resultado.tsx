@@ -3,6 +3,7 @@ import { type CSSProperties, useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { somarDias } from '../../../shared/regras.ts'
 import { csv, Faixa, Opcoes, Pilha, Secao, Selo, Silhueta, useDica, Vazio } from '../comp/base.tsx'
+import { Comeco } from '../comp/comeco.tsx'
 import { useCustos } from '../comp/custos.ts'
 import { Formulario } from '../comp/formulario.tsx'
 import { CartaoFoto, fotoCultura, Rosca } from '../comp/vidro.tsx'
@@ -25,9 +26,17 @@ export default function Resultado() {
       <>
         <Faixa foto="resultado" titulo="Resultado" sub="Custo, receita e margem de cada talhão." />
         <div className="conteudo">
-          <Vazio titulo="Ainda não há cultivos nesta safra" acao={<Link className="bt" to="/safra">Planejar cultivo</Link>}>
-            O resultado aparece assim que um cultivo tem meta e orçamento.
-          </Vazio>
+          <Comeco
+            titulo="O resultado se monta com o que você registra"
+            texto="Planeje o primeiro cultivo com meta e orçamento. A margem de cada talhão aparece na hora e fica mais exata a cada serviço, compra e venda."
+            itens={[
+              { titulo: 'Cultivos', foto: 'cultura-soja', texto: 'Meta de sacas e orçamento por hectare.', para: '/safra' },
+              { titulo: 'Insumos', foto: 'insumo-fertilizantes', texto: 'Quanto custou o que foi para a terra.', para: '/estoque' },
+              { titulo: 'Máquinas', foto: 'maquina-colheitadeira', texto: 'Hora de máquina e diesel de cada serviço.', para: '/maquinas' },
+              { titulo: 'Vendas', foto: 'cultura-milho', texto: 'Contratos, entregas e preço médio.', para: '/colheita' },
+            ]}
+            acao={<Link className="bt" to="/safra">Planejar cultivo</Link>}
+          />
           {contas}
         </div>
       </>

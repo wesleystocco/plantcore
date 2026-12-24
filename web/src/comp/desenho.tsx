@@ -1,4 +1,6 @@
 import { useMemo } from 'react'
+import { alqueires, perimetroM } from '../../../shared/regras.ts'
+import { corArea, useDados, useIndice } from '../dados.tsx'
 import { n1 } from '../formato.ts'
 import type { Area } from '../tipos.ts'
 import { useDica } from './base.tsx'
@@ -24,5 +26,47 @@ export function DesenhoFazenda({ areas, cor, detalhe, tocar, marcada }: { areas:
         <path key={a.id} d={d} fill={cor(a)} fillRule="evenodd" className={marcada === a.id ? 'marcada' : undefined} {...dica(`${a.nome}, ${n1(a.areaHa)} ha${detalhe ? `\n${detalhe(a)}` : ''}`)} style={tocar && a.tipo === 'talhao' ? { cursor: 'pointer' } : undefined} onClick={tocar && a.tipo === 'talhao' ? () => tocar(a) : undefined} />
       ))}
     </svg>
+  )
+}
+
+/** A mesma área em alqueires, nos estados que usam essa medida. */
+export function EmAlqueires({ ha, fazendaId }: { ha: number; fazendaId?: string }) {
+  const { r, fazenda } = useDados(), a = alqueires(ha, (r.fazendas.find((f) => f.id === fazendaId) ?? fazenda)?.uf)
+  return a ? (
+    <div>
+      <dt>
+        Alqueire {a.nome}, de {String(a.ha).replace('.', ',')} ha
+      </dt>
+      <dd>{n1(a.v)}</dd>
+    </div>
+  ) : null
+}
+
+/** A área recém-desenhada no lugar dela, junto das vizinhas, com as medidas. */
+export function MedidasArea({ nova }: { nova: Pick<Area, 'geometria' | 'areaHa' | 'nome' | 'tipo'> }) {
+  const { r, fazenda } = useDados(), ix = useIndice()
+  const outras = r.areas.filter((a) => !fazenda || a.fazendaId === fazenda.id), total = outras.reduce((s, a) => s + a.areaHa, 0)
+  const areas = useMemo(() => [...outras, { ...nova, id: 'nova' } as Area], [outras.length, nova.geometria, nova.nome, nova.tipo])
+  return (
+    <div className="medidas-area">
+      <DesenhoFazenda areas={areas} cor={(a) => (a.id === 'nova' ? '#f2cf3a' : `color-mix(in srgb, ${corArea(a, ix)} 55%, transparent)`)} marcada="nova" />
+      <dl className="pares">
+        <div>
+          <dt>Área</dt>
+          <dd>{n1(nova.areaHa)} ha</dd>
+        </div>
+        <div>
+          <dt>Volta completa</dt>
+          <dd>{n1(perimetroM(nova.geometria) / 1000)} km</dd>
+        </div>
+        <EmAlqueires ha={nova.areaHa} />
+        {total > 0 && (
+          <div>
+            <dt>Fazenda com esta área</dt>
+            <dd>{n1(total + nova.areaHa)} ha</dd>
+          </div>
+        )}
+      </dl>
+    </div>
   )
 }

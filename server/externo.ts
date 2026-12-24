@@ -37,6 +37,17 @@ export async function clima(lat: number, lng: number) {
   })
 }
 
+const ESTADOS: Record<string, string> = { Acre: 'AC', Alagoas: 'AL', Amapá: 'AP', Amazonas: 'AM', Bahia: 'BA', Ceará: 'CE', 'Distrito Federal': 'DF', 'Espírito Santo': 'ES', Goiás: 'GO', Maranhão: 'MA', 'Mato Grosso': 'MT', 'Mato Grosso do Sul': 'MS', 'Minas Gerais': 'MG', Pará: 'PA', Paraíba: 'PB', Paraná: 'PR', Pernambuco: 'PE', Piauí: 'PI', 'Rio de Janeiro': 'RJ', 'Rio Grande do Norte': 'RN', 'Rio Grande do Sul': 'RS', Rondônia: 'RO', Roraima: 'RR', 'Santa Catarina': 'SC', 'São Paulo': 'SP', Sergipe: 'SE', Tocantins: 'TO' }
+export interface Lugar { nome: string; uf: string; municipio: string; lat: number; lng: number }
+/** Cidades e localidades do Brasil pelo nome, as maiores primeiro. */
+export async function buscarLugar(nome: string) {
+  return guardar(`lugar${nome.toLowerCase()}`, 1440, async () => {
+    const chave = process.env.OPENMETEO_CHAVE, p = new URLSearchParams({ name: nome, count: '12', language: 'pt', format: 'json', countryCode: 'BR', ...(chave && { apikey: chave }) })
+    const j = (await (await pedir(`${chave ? 'https://customer-geocoding-api.open-meteo.com' : 'https://geocoding-api.open-meteo.com'}/v1/search?${p}`)).json()) as any
+    return ((j.results ?? []) as any[]).filter((x) => /^(PPL|ADM)/.test(x.feature_code)).map((x): Lugar => ({ nome: x.name, uf: ESTADOS[x.admin1] ?? '', municipio: x.admin2 && x.admin2 !== x.name ? x.admin2 : '', lat: x.latitude, lng: x.longitude }))
+  })
+}
+
 const PC = 'https://planetarycomputer.microsoft.com/api'
 // Desde 2022 (processamento 04.00) as bandas L2A têm +1000 somados; o −2000 no divisor corrige isso.
 const NDVI = '(B08-B04)/(B08+B04-2000)'

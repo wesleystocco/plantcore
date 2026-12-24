@@ -10,7 +10,7 @@ import { type Papel, pode } from '../shared/regras.ts'
 import { acoes, CONTRATO, type Ctx, type NomeAcao, Recusa } from './acoes.ts'
 import type { Banco, Db } from './db/banco.ts'
 import { apagarConta, exportarConta } from './conta.ts'
-import { atualizarNdvi, CENA, clima, ladrilhoNdvi } from './externo.ts'
+import { atualizarNdvi, buscarLugar, CENA, clima, ladrilhoNdvi } from './externo.ts'
 import { retrato, versaoRetrato } from './retrato.ts'
 import { conferir, gerarHash, hashToken, novoToken } from './senha.ts'
 
@@ -160,6 +160,10 @@ export function criarApp(b: Banco, opc: { demo?: (b: Banco) => Promise<string>; 
     const lat = Number(c.req.query('lat')), lng = Number(c.req.query('lng'))
     if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) return c.json({ erro: 'Local inválido.' }, 400)
     try { return c.json(await clima(lat, lng)) } catch (e) { console.warn(e); return c.json({ erro: 'A previsão do tempo não respondeu.' }, 502) }
+  })
+  app.get('/lugar', async c => {
+    const q = (c.req.query('q') ?? '').trim().slice(0, 80); if (q.length < 3) return c.json([])
+    try { return c.json(await buscarLugar(q)) } catch (e) { console.warn(e); return c.json({ erro: 'A busca de lugares não respondeu. Tente a coordenada.' }, 502) }
   })
   app.post('/ndvi/:fazenda', async c => {
     const f = c.req.param('fazenda'); if (!/^[0-9a-f-]{36}$/i.test(f)) return c.notFound()

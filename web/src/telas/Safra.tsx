@@ -5,41 +5,53 @@ import { diasEntre } from '../../../shared/regras.ts'
 import { cobertura, repeticao, trocaBoa } from '../../../shared/rotacao.ts'
 import { csv, Faixa, Secao, Selo, Silhueta, useDica, Vazio } from '../comp/base.tsx'
 import { FormSafra } from '../comp/cadastro.tsx'
+import { Comeco, type Entrada } from '../comp/comeco.tsx'
 import { EditarCultivo, EncerrarCultivo, PlanejarCultivo, SeloCultivo } from '../comp/cultivo.tsx'
 import { Anel, FotoCartao, fotoCultura, Medida } from '../comp/vidro.tsx'
 import { corArea, useDados, useIndice } from '../dados.tsx'
-import { data, mes, n0, n1, plural, quando, reais } from '../formato.ts'
+import { data, ha as txtHa, mes, n0, n1, plural, quando, reais } from '../formato.ts'
 import type { Cultivo, Cultura } from '../tipos.ts'
 
 export default function Safra() {
   const { r, safra, pode } = useDados(), ix = useIndice()
-  const [abrir, setAbrir] = useState<'cultivo' | 'safra' | 'editar' | null>(null), [editar, setEditar] = useState<Cultivo | null>(null), [encerrar, setEncerrar] = useState<Cultivo | null>(null), [so, setSo] = useState('')
+  const [abrir, setAbrir] = useState<'cultivo' | 'safra' | 'editar' | null>(null), [editar, setEditar] = useState<Cultivo | null>(null), [encerrar, setEncerrar] = useState<Cultivo | null>(null), [so, setSo] = useState(''), [cultura, setCultura] = useState('')
   const formularios = (
     <>
-      {abrir === 'cultivo' && <PlanejarCultivo fechar={() => setAbrir(null)} />}
-      {abrir === 'safra' && <FormSafra fechar={() => setAbrir(null)} />}
+      {abrir === 'cultivo' && safra && <PlanejarCultivo culturaId={cultura} fechar={() => setAbrir(null)} />}
+      {abrir === 'safra' && <FormSafra fechar={() => setAbrir(null)} apos={() => cultura && setAbrir('cultivo')} />}
       {abrir === 'editar' && safra && <FormSafra s={safra} fechar={() => setAbrir(null)} />}
       {editar && <EditarCultivo k={editar} fechar={() => setEditar(null)} />}
       {encerrar && <EncerrarCultivo k={encerrar} fechar={() => setEncerrar(null)} />}
     </>
   )
+  // Tocar numa cultura já leva ao plantio dela, criando antes a safra se ainda não houver.
+  const mexe = pode('planejar'), plantar = (id: string) => { setCultura(id); setAbrir(safra ? 'cultivo' : 'safra') }
+  const culturas: Entrada[] = [
+    ...r.culturas.slice(0, 5).map((c) => ({ titulo: c.nome, foto: fotoCultura(c.nome), texto: r.veValores && c.precoRef ? `Saca de ${n0(c.kgSaca)} kg, a ${reais(c.precoRef)} de referência.` : `Saca de ${n0(c.kgSaca)} kg.`, tocar: mexe && ix.talhoes.length ? () => plantar(c.id) : undefined })),
+    ...(r.culturas.length < 6 ? [{ titulo: 'Outra cultura', foto: 'cultura-cafe', texto: 'Café, feijão, arroz, hortaliças e o que mais plantar.', para: pode('areas') ? '/cadastros' : undefined }] : []),
+  ]
   if (!safra)
     return (
       <>
         <Faixa foto="safras" titulo="Safra" sub="Um ano agrícola pode ter vários cultivos no mesmo talhão, como trigo no inverno e soja no verão." />
         <div className="conteudo">
-          <Vazio
-            titulo="Nenhuma safra cadastrada"
+          <Comeco
+            titulo={ix.talhoes.length ? 'O que você vai plantar neste ano?' : 'Desenhe os talhões e escolha o que plantar'}
+            texto="A safra junta os cultivos, os custos e a colheita do ano agrícola. Escolha uma cultura e siga para os talhões."
+            itens={culturas}
             acao={
-              pode('planejar') && (
-                <button className="bt" onClick={() => setAbrir('safra')}>
-                  Criar safra
-                </button>
+              !ix.talhoes.length ? (
+                <Link className="bt" to="/">Abrir o mapa</Link>
+              ) : (
+                mexe && (
+                  <button className="bt" onClick={() => { setCultura(''); setAbrir('safra') }}>
+                    <CalendarPlus size={16} />
+                    Criar safra
+                  </button>
+                )
               )
             }
-          >
-            Crie a safra para planejar cultivos, operações e custos.
-          </Vazio>
+          />
         </div>
         {formularios}
       </>
@@ -79,6 +91,7 @@ export default function Safra() {
             ))}
           </div>
         )}
+        {!r.cultivos.length && ix.talhoes.length > 0 && <Comeco titulo="O que você vai plantar?" texto="Escolha a cultura, os talhões e as datas. Se já tem uma safra feita, dá para repetir o manejo dela." itens={culturas} />}
         <Secao
           titulo="Ocupação dos talhões"
           sub="Cada barra é um cultivo. Listrado é o que ainda está no plano."
@@ -89,11 +102,11 @@ export default function Safra() {
                   <Pencil size={15} />
                   Editar safra
                 </button>
-                <button className="bt claro" onClick={() => setAbrir('safra')}>
+                <button className="bt claro" onClick={() => { setCultura(''); setAbrir('safra') }}>
                   <CalendarPlus size={16} />
                   Nova safra
                 </button>
-                <button className="bt" onClick={() => setAbrir('cultivo')} disabled={!ix.talhoes.length || !r.culturas.length}>
+                <button className="bt" onClick={() => { setCultura(''); setAbrir('cultivo') }} disabled={!ix.talhoes.length || !r.culturas.length}>
                   <Plus size={17} />
                   Planejar cultivo
                 </button>
@@ -101,7 +114,7 @@ export default function Safra() {
             ) : undefined
           }
         >
-          {ix.talhoes.length ? <Ritmo so={so} /> : <Vazio titulo="Nenhum talhão no mapa" acao={<Link className="bt" to="/">Abrir o mapa</Link>}>Desenhe ou importe os talhões para planejar a safra.</Vazio>}
+          {ix.talhoes.length ? <Ritmo so={so} /> : <Vazio foto="entrada" titulo="Nenhum talhão no mapa" acao={<Link className="bt" to="/">Abrir o mapa</Link>}>Desenhe ou importe os talhões para planejar a safra.</Vazio>}
         </Secao>
 
         {ix.talhoes.length > 0 && r.cultivos.length > 0 && (
@@ -111,6 +124,7 @@ export default function Safra() {
           </div>
         )}
 
+        {r.cultivos.length > 0 && (
         <Secao
           titulo="Cultivos"
           sub={ordem.length ? `${plural(ordem.length, 'cultivo', 'cultivos')}${so ? ` de ${ix.cultura.get(so)?.nome.toLowerCase()}` : ''} nesta safra` : undefined}
@@ -164,7 +178,7 @@ export default function Safra() {
                           <div className="trilho">
                             <i style={{ width: `${(k.situacao === 'colhido' ? 1 : k.situacao === 'em_campo' ? g.p : 0) * 100}%`, background: c.cor }} />
                           </div>
-                          <small>{k.situacao === 'em_campo' ? (g.dia > g.total ? 'passou do ciclo' : `dia ${g.dia} de ${g.total}`) : k.situacao === 'planejado' ? `planta ${quando(k.plantioPrevisto)}` : `${g.total} dias`}</small>
+                          <small>{k.situacao === 'em_campo' ? (g.dia > g.total ? 'passou do ciclo' : `dia ${g.dia} de ${g.total}`) : k.situacao === 'planejado' ? plantioEm(k.plantioPrevisto, ix.hoje) : `${g.total} dias`}</small>
                         </td>
                         <td data-r="Meta" className="n">
                           {n1(k.metaScHa)} sc/ha
@@ -205,15 +219,17 @@ export default function Safra() {
                 </tbody>
               </table>
             </div>
-          ) : (
-            <Vazio titulo="Nenhum cultivo planejado">Escolha os talhões, a cultura e as datas. Se já tem uma safra feita, repita o manejo dela.</Vazio>
-          )}
+          ) : null}
         </Secao>
+        )}
       </div>
       {formularios}
     </>
   )
 }
+
+/** Quando o plantio está marcado, dizendo se já passou da data. */
+const plantioEm = (d: string, hoje: string) => (d < hoje ? `plantio atrasado ${plural(diasEntre(d, hoje), 'dia', 'dias')}` : `planta ${quando(d)}`)
 
 /** Cultura da safra com foto, avanço e o que falta. Tocar filtra a tela inteira. */
 function CartaoCultura({ c, ks, ativo, apagado, tocar }: { c: Cultura; ks: Cultivo[]; ativo: boolean; apagado: boolean; tocar(): void }) {
@@ -231,12 +247,12 @@ function CartaoCultura({ c, ks, ativo, apagado, tocar }: { c: Cultura; ks: Culti
       </span>
       <span className="cultura-pe">
         <span className="numero-grande">
-          {n0(ha)}
+          {txtHa(ha)}
           <small>ha</small>
         </span>
         <span className="linha quebra">
           <Medida>{plural(new Set(ks.map((k) => k.areaId)).size, 'talhão', 'talhões')}</Medida>
-          {proxima ? <Medida>{`colhe ${quando(proxima)}`}</Medida> : plantio ? <Medida>{`planta ${quando(plantio)}`}</Medida> : null}
+          {proxima ? <Medida>{`colhe ${quando(proxima)}`}</Medida> : plantio ? <Medida>{plantioEm(plantio, ix.hoje)}</Medida> : null}
           {colhidos.length > 0 && <Medida cor={sc >= meta ? '#7ddb7a' : '#f2cf3a'}>{`${n1(sc)} sc/ha, ${n0((sc / (meta || 1)) * 100)}% da meta`}</Medida>}
           {!colhidos.length && ks.length > 0 && <Medida>{`meta de ${n0(ks.reduce((s, k) => s + k.metaScHa * k.areaHa, 0) / (ha || 1))} sc/ha`}</Medida>}
         </span>
@@ -361,7 +377,7 @@ function Rotacao() {
                     </td>
                   )
                 })}
-                <td>{rep ? <Selo tipo={rep.vezes > 2 ? 'atencao' : undefined}>{`${ix.cultura.get(rep.culturaId)?.nome.toLowerCase()} há ${rep.vezes} safras`}</Selo> : l.length ? <Selo tipo="bom">rodou</Selo> : null}</td>
+                <td>{rep ? <Selo tipo={rep.vezes > 2 ? 'atencao' : undefined}>{`${ix.cultura.get(rep.culturaId)?.nome.toLowerCase()} há ${rep.vezes} safras`}</Selo> : l.length > 1 ? <Selo tipo="bom">rodou</Selo> : l.length ? <Selo>primeiro registro</Selo> : null}</td>
               </tr>
             ))}
           </tbody>

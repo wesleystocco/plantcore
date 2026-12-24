@@ -8,6 +8,14 @@ export function areaHa(geo: GeoJSON.Polygon | GeoJSON.MultiPolygon): number {
   return r2(turfArea(geo) / 10_000)
 }
 
+const PAULISTA = { nome: 'paulista', ha: 2.42 }, MINEIRO = { nome: 'mineiro', ha: 4.84 }, GOIANO = { nome: 'goiano', ha: 4.84 }
+/** O alqueire muda de tamanho conforme a região. Só os estados com medida bem definida entram, e a tela sempre mostra o valor em hectares ao lado. */
+const ALQUEIRE: Record<string, { nome: string; ha: number }> = { SP: PAULISTA, PR: PAULISTA, MG: MINEIRO, ES: MINEIRO, RJ: MINEIRO, GO: GOIANO, DF: GOIANO, TO: GOIANO }
+export function alqueires(ha: number, uf?: string | null) {
+  const a = ALQUEIRE[uf ?? '']
+  return a ? { ...a, v: ha / a.ha } : null
+}
+
 /** Volta completa do contorno, em metros. Serve para cerca, bordadura e caminhada de monitoramento. */
 export function perimetroM(geo: GeoJSON.Polygon | GeoJSON.MultiPolygon): number {
   const R = 6_371_008.8, rad = Math.PI / 180

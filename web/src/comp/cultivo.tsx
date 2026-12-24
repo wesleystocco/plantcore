@@ -1,9 +1,9 @@
 // Formulários de cultivo, usados na safra e na página do talhão.
-import { somarDias } from '../../../shared/regras.ts'
+import { diasEntre, somarDias } from '../../../shared/regras.ts'
 import { useDados, useIndice } from '../dados.tsx'
-import { data, n1, plural } from '../formato.ts'
+import { data, n0, n1, plural, reais } from '../formato.ts'
 import type { Cultivo } from '../tipos.ts'
-import { Selo } from './base.tsx'
+import { Pilha, Selo } from './base.tsx'
 import { type Campo, Formulario } from './formulario.tsx'
 
 export function SeloCultivo({ k }: { k: Cultivo }) {
@@ -24,7 +24,62 @@ function useCampos(): Campo[] {
   ]
 }
 
-export function PlanejarCultivo({ fechar, areaIds = [] }: { fechar(): void; areaIds?: string[] }) {
+/** O que o plano dá, enquanto a pessoa preenche: sacas, receita, sobra e a produtividade que paga a conta. */
+function Projecao({ v, ha: fixa }: { v: any; ha?: number }) {
+  const { r } = useDados(), ix = useIndice()
+  const ha = fixa ?? ((v.areaIds ?? []) as string[]).reduce((s, id) => s + (ix.area.get(id)?.areaHa ?? 0), 0)
+  const meta = v.metaScHa > 0 ? v.metaScHa : 0, custoHa = v.orcamentoHa > 0 ? v.orcamentoHa : 0, preco = v.culturaId ? ix.preco(v.culturaId) : 0
+  const dias = v.plantioPrevisto && v.colheitaPrevista ? diasEntre(v.plantioPrevisto, v.colheitaPrevista) : 0
+  if (!ha || !meta || !v.culturaId) return <p className="previa-plano fraco">Escolha talhão, cultura e meta para ver quantas sacas o plano dá{r.veValores ? ' e quanto sobra' : ''}.</p>
+  const sacas = ha * meta, receita = sacas * preco, custo = ha * custoHa, sobra = receita - custo
+  return (
+    <div className="previa-plano">
+      <p className="numero-grande">
+        {n0(sacas)}
+        <small>sacas</small>
+      </p>
+      <p className="fraco">
+        em {n1(ha)} ha{dias > 0 && `, ${dias} dias depois do plantio`}
+      </p>
+      {r.veValores && preco > 0 && (
+        <>
+          {custo > 0 && sobra > 0 && <Pilha legenda={false} partes={[{ nome: 'Custo', v: custo, cor: '#cc5c33' }, { nome: 'Sobra', v: sobra, cor: 'var(--folha)' }]} fmt={(x) => reais(x)} />}
+          <dl className="pares">
+            <div>
+              <dt>Receita, a {reais(preco)} a saca</dt>
+              <dd>{reais(receita)}</dd>
+            </div>
+            {custo > 0 && (
+              <>
+                <div>
+                  <dt>
+                    <i className="ponto" style={{ background: '#cc5c33' }} />
+                    Custo do plano
+                  </dt>
+                  <dd>{reais(custo)}</dd>
+                </div>
+                <div>
+                  <dt>
+                    {sobra > 0 && <i className="ponto" style={{ background: 'var(--folha)' }} />}
+                    {sobra >= 0 ? 'Sobra' : 'Falta'}
+                  </dt>
+                  <dd className={sobra < 0 ? 'neg' : ''}>{reais(Math.abs(sobra))}</dd>
+                </div>
+                <div>
+                  <dt>Paga o custo com</dt>
+                  <dd>{n1(custoHa / preco)} sc/ha</dd>
+                </div>
+              </>
+            )}
+          </dl>
+          {custo > 0 && <small className="fraco">Antes de arrendamento e despesas gerais da fazenda.</small>}
+        </>
+      )}
+    </div>
+  )
+}
+
+export function PlanejarCultivo({ fechar, areaIds = [], culturaId }: { fechar(): void; areaIds?: string[]; culturaId?: string }) {
   const { r, safra } = useDados(), ix = useIndice(), campos = useCampos()
   // Cultivos de qualquer safra que já têm operações e podem servir de modelo.
   const modelos = r.historico.filter((h) => h.operacoes > 0).map((h): [string, string] => [h.id, `${ix.cultura.get(h.culturaId)?.nome}, ${ix.area.get(h.areaId)?.nome}, ${h.safra}: ${plural(h.operacoes, 'operação', 'operações')}`])
@@ -36,13 +91,14 @@ export function PlanejarCultivo({ fechar, areaIds = [] }: { fechar(): void; area
       botao="Planejar cultivo"
       fechar={fechar}
       feito={(x) => (x.ids.length === 1 ? 'Cultivo planejado.' : `${x.ids.length} cultivos planejados.`)}
-      inicial={{ safraId: r.safraId, areaIds, plantioPrevisto: ix.hoje, colheitaPrevista: somarDias(ix.hoje, 130) }}
+      inicial={{ safraId: r.safraId, areaIds: areaIds.length || ix.talhoes.length > 1 ? areaIds : ix.talhoes.map((t) => t.id), culturaId, plantioPrevisto: ix.hoje, colheitaPrevista: somarDias(ix.hoje, 130) }}
       montar={(v) => ({ ...v, orcamentoHa: v.orcamentoHa ?? 0, copiarDe: v.copiarDe || null })}
       campos={[
         { k: 'areaIds', rotulo: 'Talhões', tipo: 'talhoes' },
         ...campos,
         ...(modelos.length ? [{ k: 'copiarDe', rotulo: 'Repetir o manejo de', tipo: 'escolha' as const, opcoes: modelos, opcional: true, dica: 'Cria as mesmas operações, com as datas contadas a partir do novo plantio.' }] : []),
       ]}
+      previa={(v) => <Projecao v={v} />}
     />
   )
 }
@@ -60,6 +116,7 @@ export function EditarCultivo({ k, fechar }: { k: Cultivo; fechar(): void }) {
       inicial={k}
       montar={(v) => ({ ...v, orcamentoHa: v.orcamentoHa ?? 0 })}
       campos={campos.filter((c) => c.k !== 'culturaId' || k.situacao === 'planejado')}
+      previa={(v) => <Projecao v={{ culturaId: k.culturaId, ...v }} ha={k.areaHa} />}
       perigo={k.situacao === 'planejado' ? { acao: 'cultivoExcluir', rotulo: 'Excluir cultivo', confirmar: 'Excluir com as operações planejadas?', feito: 'Cultivo excluído.' } : undefined}
     />
   )

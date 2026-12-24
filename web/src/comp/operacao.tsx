@@ -10,6 +10,7 @@ import type { Operacao } from '../tipos.ts'
 import { BotaoSeguro, Gaveta, Selo, Silhueta } from './base.tsx'
 import { janelaDoDia, useClima } from './clima.tsx'
 import { type Campo, Formulario } from './formulario.tsx'
+import { fotoServico } from './vidro.tsx'
 
 export const custoOperacao = (o: Operacao) => (o.custoInsumos ?? 0) + (o.custoMaquina ?? 0) + (o.custoCombustivel ?? 0) + (o.custoMaoObra ?? 0)
 export const foiFeita = (o: Operacao) => o.situacao === 'concluida' || o.situacao === 'validada'
@@ -136,7 +137,7 @@ export function VerOperacao({ o, fechar }: { o: Operacao; fechar(): void }) {
   if (feita) pares.push(['Trabalho', `${n1(o.horas ?? 0)} h, ${n1(o.combustivelL ?? 0)} L de diesel`])
   const custos: [string, number | null][] = [['Insumos', o.custoInsumos], ['Máquina', o.custoMaquina], ['Diesel', o.custoCombustivel], ['Mão de obra', o.custoMaoObra]]
   return (
-    <Gaveta titulo={o.titulo} sub={`Talhão ${a?.nome ?? 'arquivado'}`} fechar={fechar}>
+    <Gaveta foto={fotoServico(o.tipo)} titulo={o.titulo} sub={`Talhão ${a?.nome ?? 'arquivado'}`} fechar={fechar}>
       <div className="meio pilha-v">
         <dl className="pares pares-texto">
           {pares.map(([t, d]) => (
@@ -281,7 +282,7 @@ function Concluir({ o, fechar }: { o: Operacao; fechar(): void }) {
     </div>
   )
   return (
-    <Gaveta titulo="Concluir operação" sub={`${o.titulo}, talhão ${a?.nome}`} fechar={fechar} travada={mexeu}>
+    <Gaveta foto={fotoServico(o.tipo)} titulo="Concluir operação" sub={`${o.titulo}, talhão ${a?.nome}`} fechar={fechar} travada={mexeu}>
       <form className="sem-caixa" noValidate onSubmit={enviarForm} onChange={() => setMexeu(true)}>
         <div className="meio">
           <div className="campos">
@@ -379,7 +380,7 @@ function useCampos(): Campo[] {
 }
 const comTitulo = (v: any) => ({ ...v, titulo: v.titulo || TIPOS_OPERACAO[v.tipo as keyof typeof TIPOS_OPERACAO] })
 
-export function NovaOperacao({ fechar, areaIds = [] }: { fechar(): void; areaIds?: string[] }) {
+export function NovaOperacao({ fechar, areaIds = [], tipo = 'pulverizacao' }: { fechar(): void; areaIds?: string[]; tipo?: string }) {
   const { r } = useDados(), ix = useIndice(), campos = useCampos()
   return (
     <Formulario
@@ -388,7 +389,7 @@ export function NovaOperacao({ fechar, areaIds = [] }: { fechar(): void; areaIds
       sub="Cada talhão escolhido recebe a sua ordem de serviço."
       botao="Planejar operação"
       fechar={fechar}
-      inicial={{ safraId: r.safraId, areaIds, dataPrevista: ix.hoje, tipo: 'pulverizacao', prioridade: 'normal' }}
+      inicial={{ safraId: r.safraId, areaIds, dataPrevista: ix.hoje, tipo, prioridade: 'normal' }}
       montar={comTitulo}
       feito={(x) => (x.ids.length === 1 ? 'Operação planejada.' : `${x.ids.length} operações planejadas.`)}
       campos={[

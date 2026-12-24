@@ -2,8 +2,7 @@
 import { ArrowUpRight, type LucideIcon } from 'lucide-react'
 import { type CSSProperties, type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { useDica } from './base.tsx'
-import { tomDaFoto } from './tons.ts'
+import { FotoCartao, useDica } from './base.tsx'
 
 // ───────────── Fotos ─────────────
 const semAcento = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
@@ -25,16 +24,12 @@ export function fotoMaquina(m?: { nome?: string; tipo: string; modelo: string })
   // Dois tratores comuns não repetem a mesma foto.
   return f === 'trator' && Number((m?.nome ?? '').match(/\d+/)?.[0] ?? 1) % 2 === 0 ? 'maquina-trator-2' : `maquina-${f}`
 }
+/** Foto pelo tipo de operação. */
+export const fotoServico = (tipo = '') => ({ preparo: 'maquinas', plantio: 'maquina-plantadeira', adubacao: 'maquina-distribuidor', pulverizacao: 'maquina-pulverizador', irrigacao: 'clima', colheita: 'maquina-colheitadeira' })[tipo] ?? 'maquina-trator-2'
 export const fotoInsumo = (categoria: string) =>
   `insumo-${{ Sementes: 'sementes', Fertilizantes: 'fertilizantes', Corretivos: 'corretivos', Outros: 'outros' }[categoria] ?? 'defensivos'}`
 
-/** Foto de cartão, até 1280 px. Os fundos de página usam `Foto`, que vai até 3840. */
-export const FotoCartao = ({ nome, sizes = '420px', alt = '' }: { nome: string; sizes?: string; alt?: string }) => (
-  <picture className="foto-cartao" style={tomDaFoto(nome)}>
-    <source type="image/avif" srcSet={`/fotos/${nome}-640.avif 640w, /fotos/${nome}-1280.avif 1280w`} sizes={sizes} />
-    <img src={`/fotos/${nome}-1280.webp`} alt={alt} loading="lazy" decoding="async" />
-  </picture>
-)
+export { FotoCartao }
 
 // ───────────── Cartões ─────────────
 /** Cartão de vidro com título. O brilho na base indica o tom do assunto. */

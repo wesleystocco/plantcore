@@ -2,7 +2,8 @@ import { ChevronRight, Download, Fuel, Plus, Wrench } from 'lucide-react'
 import { useState } from 'react'
 import { TIPOS_OPERACAO } from '../../../shared/esquemas.ts'
 import { revisao } from '../../../shared/regras.ts'
-import { BotaoSeguro, Colunas, csv, Faixa, Gaveta, Opcoes, Secao, Selo, useAbrirPorLink, useDica, Vazio } from '../comp/base.tsx'
+import { BotaoSeguro, Colunas, csv, Faixa, Gaveta, Opcoes, Secao, Selo, useAbrirPorLink, useDica } from '../comp/base.tsx'
+import { Comeco } from '../comp/comeco.tsx'
 import { Formulario } from '../comp/formulario.tsx'
 import { foiFeita } from '../comp/operacao.tsx'
 import { FotoCartao, fotoMaquina, Medida } from '../comp/vidro.tsx'
@@ -11,8 +12,16 @@ import { data, mes, n0, n1, plural, reais } from '../formato.ts'
 import type { Maquina } from '../tipos.ts'
 
 type Modo = 'fichas' | 'tabela'
-type Abrir = { que: 'maquina' | 'editar' | 'ver' | 'abastecer' | 'manutencao'; m?: Maquina } | null
+type Abrir = { que: 'maquina' | 'editar' | 'ver' | 'abastecer' | 'manutencao'; m?: Maquina; tipo?: string } | null
 const TIPOS = ['Trator', 'Pulverizador', 'Colhedora', 'Plantadeira', 'Distribuidor', 'Caminhão', 'Implemento', 'Outro']
+const COMECO: [string, string, string][] = [
+  ['Trator', 'maquina-trator', 'Horas e diesel de cada serviço.'],
+  ['Plantadeira', 'maquina-plantadeira', 'Hectares por hora no plantio.'],
+  ['Pulverizador', 'maquina-pulverizador', 'Cada aplicação com a hora certa.'],
+  ['Colhedora', 'maquina-colheitadeira', 'Rendimento e revisão antes da safra.'],
+  ['Distribuidor', 'maquina-distribuidor', 'Calcário, adubo e ureia.'],
+  ['Caminhão', 'maquina-caminhao', 'O frete até o silo.'],
+]
 
 function SeloRevisao({ m }: { m: Maquina }) {
   const v = revisao(m.horimetro, m.revisaoUltima, m.revisaoIntervalo)
@@ -78,7 +87,11 @@ export default function Maquinas() {
           </div>
         </div>
         {!r.maquinas.length ? (
-          <Vazio titulo="Nenhuma máquina cadastrada">Com o horímetro e o custo por hora, cada operação já calcula o custo da máquina e avisa quando a revisão está perto.</Vazio>
+          <Comeco
+            titulo={mexe ? 'Qual máquina você quer cadastrar primeiro?' : 'Nenhuma máquina cadastrada ainda'}
+            texto="Com o horímetro e o custo por hora, cada operação já calcula o custo da máquina e o sistema avisa quando a revisão está perto."
+            itens={COMECO.map(([tipo, foto, texto]) => ({ foto, titulo: tipo, texto, tocar: mexe ? () => setAbrir({ que: 'maquina', tipo }) : undefined }))}
+          />
         ) : modo === 'fichas' ? (
           <div className="fichas">
             {r.maquinas.map((m) => (
@@ -181,7 +194,7 @@ export default function Maquinas() {
           </div>
         )}
       </div>
-      {abrir?.que === 'maquina' && <FormMaquina fechar={() => setAbrir(null)} />}
+      {abrir?.que === 'maquina' && <FormMaquina tipo={abrir.tipo} fechar={() => setAbrir(null)} />}
       {abrir?.que === 'editar' && <FormMaquina m={abrir.m} fechar={() => setAbrir(null)} />}
       {abrir?.que === 'ver' && <VerMaquina m={ix.maquina.get(abrir.m!.id) ?? abrir.m!} abrir={setAbrir} />}
       {abrir?.que === 'abastecer' && <FormAbastecer m={abrir.m} fechar={() => setAbrir(null)} />}
@@ -300,7 +313,7 @@ function VerMaquina({ m, abrir }: { m: Maquina; abrir(a: Abrir): void }) {
   const { r, pode } = useDados(), { agir } = useAgir(), mexe = pode('maquinas')
   const tanques = r.abastecimentos.filter((a) => a.maquinaId === m.id), oficina = r.manutencoes.filter((x) => x.maquinaId === m.id)
   return (
-    <Gaveta titulo={m.nome} sub={[m.tipo, m.modelo, m.ano].filter(Boolean).join(', ')} fechar={() => abrir(null)}>
+    <Gaveta foto={fotoMaquina(m)} titulo={m.nome} sub={[m.tipo, m.modelo, m.ano].filter(Boolean).join(', ')} fechar={() => abrir(null)}>
       <div className="meio pilha-v">
         <dl className="pares">
           <div>
@@ -393,7 +406,7 @@ function VerMaquina({ m, abrir }: { m: Maquina; abrir(a: Abrir): void }) {
   )
 }
 
-function FormMaquina({ m, fechar }: { m?: Maquina; fechar(): void }) {
+function FormMaquina({ m, tipo = 'Trator', fechar }: { m?: Maquina; tipo?: string; fechar(): void }) {
   return (
     <Formulario
       acao={m ? 'maquinaEditar' : 'maquina'}
@@ -401,7 +414,7 @@ function FormMaquina({ m, fechar }: { m?: Maquina; fechar(): void }) {
       botao={m ? 'Salvar' : 'Cadastrar máquina'}
       feito={m ? 'Máquina salva.' : 'Máquina cadastrada.'}
       fechar={fechar}
-      inicial={m ?? { tipo: 'Trator', revisaoIntervalo: 250, revisaoUltima: 0 }}
+      inicial={m ?? { tipo, revisaoIntervalo: 250, revisaoUltima: 0 }}
       montar={(v) => ({ ...v, custoHora: v.custoHora ?? 0, revisaoUltima: v.revisaoUltima ?? v.horimetro })}
       campos={[
         { k: 'nome', rotulo: 'Nome', dica: 'Como a equipe chama: Trator 2, Colhedora nova.' },

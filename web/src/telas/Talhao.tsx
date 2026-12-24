@@ -11,6 +11,7 @@ import { fraseAgua, type LinhaAgua, nivel, useAgua } from '../comp/agua.tsx'
 import { BotaoSeguro, Colunas, Faixa, Foto, Opcoes, Secao, Selo, Silhueta, useDica, Vazio } from '../comp/base.tsx'
 import { useCustos } from '../comp/custos.ts'
 import { EditarCultivo, EncerrarCultivo, PlanejarCultivo, SeloCultivo } from '../comp/cultivo.tsx'
+import { EmAlqueires } from '../comp/desenho.tsx'
 import { Formulario } from '../comp/formulario.tsx'
 import type { Controle, Rotulo } from '../comp/Mapa.tsx'
 import { LinhaOcorrencia, nomeOcorrencia, NovaOcorrencia, VerOcorrencia } from '../comp/ocorrencia.tsx'
@@ -151,7 +152,7 @@ export default function Talhao() {
             ) : undefined
           }
         >
-          {ciclos.length || ops.length ? <LinhaSafra ciclos={ciclos} ops={ops} ocorrencias={ocorrencias} verOp={setOp} verOc={setOc} editar={pode('planejar') ? setEditar : undefined} /> : <Vazio titulo="Nada plantado nem planejado nesta safra">Planeje o cultivo para acompanhar fases, custo e colheita deste talhão.</Vazio>}
+          {ciclos.length || ops.length ? <LinhaSafra ciclos={ciclos} ops={ops} ocorrencias={ocorrencias} verOp={setOp} verOc={setOc} editar={pode('planejar') ? setEditar : undefined} /> : <Vazio foto="cultura-outra" titulo="Nada plantado nem planejado nesta safra">Planeje o cultivo para acompanhar fases, custo e colheita deste talhão.</Vazio>}
           {carencia && (
             <div className="miolo encosta">
               <p className="recado atencao">
@@ -182,7 +183,7 @@ export default function Talhao() {
                 )}
               </>
             ) : (
-              <Vazio titulo="Nenhuma operação nesta safra">Planeje preparo, plantio, adubação ou aplicação para acompanhar custo e andamento.</Vazio>
+              <Vazio foto="maquina-pulverizador" titulo="Nenhuma operação nesta safra">Planeje preparo, plantio, adubação ou aplicação para acompanhar custo e andamento.</Vazio>
             )}
           </Secao>
           {res && k && <Custo k={k} res={res} />}
@@ -239,7 +240,7 @@ export default function Talhao() {
               </>
             )}
             {!roteiro && !ocorrencias.length && (
-              <Vazio titulo="Nenhuma ocorrência nesta safra">Viu praga, doença, mato ou falha de plantio? Registre com foto e localização na hora, mesmo sem sinal.</Vazio>
+              <Vazio foto="talhao" titulo="Nenhuma ocorrência nesta safra">Viu praga, doença, mato ou falha de plantio? Registre com foto e localização na hora, mesmo sem sinal.</Vazio>
             )}
           </Secao>
           {pode('documentos') && <Papeis a={a} guardar={() => setAbrir('documento')} />}
@@ -265,7 +266,7 @@ export default function Talhao() {
 
 /** O talhão de verdade, visto do satélite e com relevo. Os vizinhos levam às páginas deles. */
 function Retrato({ a, temVigor }: { a: Area; temVigor: boolean }) {
-  const { r } = useDados(), ix = useIndice(), ir = useNavigate(), controle = useRef<Controle>({ aproximar() {}, centralizar() {}, desfazer() {} }), [camada, setCamada] = useState<'foto' | 'vigor'>('foto')
+  const { r } = useDados(), ix = useIndice(), ir = useNavigate(), controle = useRef<Controle>({ aproximar() {}, centralizar() {}, desfazer() {}, ir() {}, gps() {} }), [camada, setCamada] = useState<'foto' | 'vigor'>('foto')
   const rotulos = useMemo(() => Object.fromEntries(r.areas.map((x): [string, Rotulo] => [x.id, { nome: x.nome, cor: corArea(x, ix) }])), [r.areas, ix])
   const margem = useMemo(() => (innerWidth > 1080 ? { left: 400, right: 400, top: 120, bottom: 190 } : { left: 26, right: 26, top: innerWidth > 700 ? 210 : 250, bottom: 70 }), [])
   const cena = camada === 'vigor' ? (ix.ndvi.get(a.id)?.at(-1)?.cena ?? null) : null
@@ -675,7 +676,7 @@ function Solo({ a, lancar }: { a: Area; lancar(): void }) {
           </div>
         </div>
       ) : (
-        <Vazio titulo="Nenhuma análise de solo">Lance os números do laudo para saber o que está baixo, acompanhar a evolução e calcular o calcário.</Vazio>
+        <Vazio foto="insumo-corretivos" titulo="Nenhuma análise de solo">Lance os números do laudo para saber o que está baixo, acompanhar a evolução e calcular o calcário.</Vazio>
       )}
     </Secao>
   )
@@ -732,6 +733,7 @@ function Contorno({ a }: { a: Area }) {
             <dt>Volta completa</dt>
             <dd>{n1(perimetroM(a.geometria) / 1000)} km</dd>
           </div>
+          <EmAlqueires ha={a.areaHa} fazendaId={a.fazendaId} />
           <div className="toda">
             <dt>Centro do talhão</dt>
             <dd>
@@ -809,7 +811,7 @@ function Papeis({ a, guardar }: { a: Area; guardar(): void }) {
           ))}
         </ul>
       ) : (
-        <Vazio titulo="Nenhum documento">Guarde aqui o laudo de solo, o receituário agronômico ou o contrato de arrendamento deste talhão.</Vazio>
+        <Vazio foto="documentos" titulo="Nenhum documento">Guarde aqui o laudo de solo, o receituário agronômico ou o contrato de arrendamento deste talhão.</Vazio>
       )}
     </Secao>
   )
