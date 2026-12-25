@@ -1,0 +1,5572 @@
+nome;uf;lat;lng
+São Paulo;SP;-23.550;-46.634
+Rio de Janeiro;RJ;-22.911;-43.206
+Brasília;DF;-15.794;-47.883
+Fortaleza;CE;-3.728;-38.528
+Salvador;BA;-12.983;-38.493
+Belo Horizonte;MG;-19.928;-43.942
+Manaus;AM;-3.119;-60.022
+Curitiba;PR;-25.430;-49.272
+Recife;PE;-8.054;-34.881
+Goiânia;GO;-16.681;-49.256
+Belém;PA;-1.456;-48.504
+Porto Alegre;RS;-30.033;-51.230
+Guarulhos;SP;-23.467;-46.533
+Campinas;SP;-22.901;-47.057
+São Luís;MA;-2.530;-44.303
+Maceió;AL;-9.666;-35.735
+Campo Grande;MS;-20.443;-54.646
+São Gonçalo;RJ;-22.827;-43.054
+Teresina;PI;-5.090;-42.817
+João Pessoa;PB;-7.120;-34.880
+Duque de Caxias;RJ;-22.786;-43.312
+Nova Iguaçu;RJ;-22.759;-43.451
+São Bernardo do Campo;SP;-23.694;-46.565
+Santo André;SP;-23.653;-46.528
+Natal;RN;-5.795;-35.209
+Uberlândia;MG;-18.919;-48.277
+Sorocaba;SP;-23.502;-47.458
+Osasco;SP;-23.533;-46.792
+Ribeirão Preto;SP;-21.178;-47.810
+São José dos Campos;SP;-23.179;-45.887
+Cuiabá;MT;-15.596;-56.097
+Jaboatão dos Guararapes;PE;-8.113;-35.015
+Joinville;SC;-26.304;-48.846
+Feira de Santana;BA;-12.267;-38.967
+Contagem;MG;-19.932;-44.054
+Aracaju;SE;-10.917;-37.050
+Florianópolis;SC;-27.593;-48.553
+Serra;ES;-20.129;-40.308
+Londrina;PR;-23.310;-51.163
+Juiz de Fora;MG;-21.750;-43.350
+Aparecida de Goiânia;GO;-16.822;-49.245
+Porto Velho;RO;-8.762;-63.904
+Campos dos Goytacazes;RJ;-21.754;-41.324
+Belford Roxo;RJ;-22.764;-43.399
+Niterói;RJ;-22.883;-43.104
+Ananindeua;PA;-1.366;-48.372
+Vila Velha;ES;-20.336;-40.294
+São José do Rio Preto;SP;-20.820;-49.379
+Boa Vista;RR;2.820;-60.672
+Macapá;AP;0.033;-51.065
+Caxias do Sul;RS;-29.168;-51.179
+Mogi das Cruzes;SP;-23.523;-46.193
+São João de Meriti;RJ;-22.804;-43.372
+Jundiaí;SP;-23.186;-46.884
+Campina Grande;PB;-7.231;-35.881
+Piracicaba;SP;-22.725;-47.649
+Montes Claros;MG;-16.732;-43.864
+Betim;MG;-19.968;-44.198
+Maringá;PR;-23.425;-51.939
+Santos;SP;-23.934;-46.329
+Mauá;SP;-23.668;-46.461
+Anápolis;GO;-16.327;-48.953
+Petrolina;PE;-9.393;-40.508
+Caruaru;PE;-8.283;-35.976
+Diadema;SP;-23.686;-46.623
+Vitória da Conquista;BA;-14.866;-40.839
+Carapicuíba;SP;-23.523;-46.836
+Bauru;SP;-22.315;-49.061
+Blumenau;SC;-26.919;-49.066
+Rio Branco;AC;-9.978;-67.812
+Itaquaquecetuba;SP;-23.486;-46.349
+Caucaia;CE;-3.733;-38.656
+Ponta Grossa;PR;-25.095;-50.162
+Cariacica;ES;-20.264;-40.420
+Cascavel;PR;-24.956;-53.455
+Praia Grande;SP;-24.009;-46.414
+Paulista;PE;-7.941;-34.873
+Franca;SP;-20.539;-47.401
+Santarém;PA;-2.443;-54.708
+Olinda;PE;-8.009;-34.855
+Canoas;RS;-29.920;-51.180
+Uberaba;MG;-19.748;-47.932
+São José dos Pinhais;PR;-25.535;-49.206
+Ribeirão das Neves;MG;-19.767;-44.087
+Vitória;ES;-20.311;-40.297
+São Vicente;SP;-23.966;-46.386
+Pelotas;RS;-31.772;-52.343
+Barueri;SP;-23.511;-46.876
+Palmas;TO;-10.184;-48.334
+Camaçari;BA;-12.698;-38.324
+Taubaté;SP;-23.033;-45.550
+Várzea Grande;MT;-15.647;-56.133
+Suzano;SP;-23.543;-46.311
+Parauapebas;PA;-6.068;-49.902
+Juazeiro do Norte;CE;-7.213;-39.315
+Itajaí;SC;-26.908;-48.662
+Limeira;SP;-22.565;-47.402
+São José;SC;-27.615;-48.628
+Foz do Iguaçu;PR;-25.540;-54.587
+Petrópolis;RJ;-22.505;-43.179
+Guarujá;SP;-23.994;-46.256
+Marabá;PA;-5.369;-49.118
+Sumaré;SP;-22.822;-47.267
+Cotia;SP;-23.604;-46.919
+Chapecó;SC;-27.096;-52.618
+Imperatriz;MA;-5.526;-47.476
+Taboão da Serra;SP;-23.618;-46.783
+Santa Maria;RS;-29.684;-53.807
+Volta Redonda;RJ;-22.523;-44.104
+Mossoró;RN;-5.188;-37.344
+Gravataí;RS;-29.943;-50.994
+Parnamirim;RN;-5.916;-35.263
+Indaiatuba;SP;-23.090;-47.218
+Rondonópolis;MT;-16.471;-54.636
+São Carlos;SP;-22.018;-47.891
+Dourados;MS;-22.221;-54.806
+Governador Valadares;MG;-18.851;-41.949
+Macaé;RJ;-22.371;-41.787
+Palhoça;SC;-27.644;-48.668
+São José de Ribamar;MA;-2.562;-44.054
+Embu das Artes;SP;-23.649;-46.852
+Juazeiro;BA;-9.414;-40.503
+Araraquara;SP;-21.794;-48.176
+Maracanaú;CE;-3.879;-38.625
+Jacareí;SP;-23.305;-45.966
+Hortolândia;SP;-22.858;-47.220
+Águas Lindas de Goiás;GO;-15.762;-48.282
+Americana;SP;-22.739;-47.331
+Marília;SP;-22.214;-49.946
+Rio Verde;GO;-17.798;-50.928
+Divinópolis;MG;-20.139;-44.884
+Magé;RJ;-22.653;-43.041
+Arapiraca;AL;-9.750;-36.650
+Itapevi;SP;-23.549;-46.934
+Colombo;PR;-25.292;-49.224
+Itaboraí;RJ;-22.747;-42.856
+Sete Lagoas;MG;-19.466;-44.247
+Cabo Frio;RJ;-22.879;-42.019
+Novo Hamburgo;RS;-29.678;-51.131
+Presidente Prudente;SP;-22.126;-51.389
+Ipatinga;MG;-19.468;-42.537
+Viamão;RS;-30.081;-51.023
+Santa Luzia;MG;-19.770;-43.851
+Sinop;MT;-11.864;-55.504
+Criciúma;SC;-28.677;-49.370
+São Leopoldo;RS;-29.760;-51.147
+Luziânia;GO;-16.253;-47.950
+Valparaíso de Goiás;GO;-16.066;-47.979
+Lauro de Freitas;BA;-12.894;-38.327
+Cabo de Santo Agostinho;PE;-8.287;-35.035
+Sobral;CE;-3.686;-40.344
+Passo Fundo;RS;-28.263;-52.407
+Maricá;RJ;-22.919;-42.819
+Rio Claro;SP;-22.411;-47.561
+Castanhal;PA;-1.297;-47.922
+Araçatuba;SP;-21.209;-50.433
+Nossa Senhora do Socorro;SE;-10.855;-37.126
+Nova Friburgo;RJ;-22.282;-42.531
+Jaraguá do Sul;SC;-26.486;-49.067
+Rio Grande;RS;-32.035;-52.099
+Cachoeiro de Itapemirim;ES;-20.849;-41.113
+Itabuna;BA;-14.786;-39.280
+Alvorada;RS;-29.990;-51.084
+Guarapuava;PR;-25.395;-51.458
+Santa Bárbara d'Oeste;SP;-22.754;-47.414
+Ilhéus;BA;-14.789;-39.049
+Ferraz de Vasconcelos;SP;-23.541;-46.369
+Bragança Paulista;SP;-22.919;-46.542
+Linhares;ES;-19.399;-40.065
+Araguaína;TO;-7.191;-48.207
+Porto Seguro;BA;-16.450;-39.065
+Timon;MA;-5.094;-42.837
+Barra Mansa;RJ;-22.544;-44.171
+Ibirité;MG;-20.022;-44.059
+Senador Canedo;GO;-16.708;-49.093
+Angra dos Reis;RJ;-23.007;-44.318
+Mesquita;RJ;-22.782;-43.429
+Teresópolis;RJ;-22.412;-42.966
+Itu;SP;-23.264;-47.299
+Abaetetuba;PA;-1.718;-48.883
+Lages;SC;-27.816;-50.326
+Pindamonhangaba;SP;-22.924;-45.462
+São Caetano do Sul;SP;-23.613;-46.571
+Poços de Caldas;MG;-21.788;-46.561
+Barreiras;BA;-12.153;-44.990
+Francisco Morato;SP;-23.282;-46.742
+Parnaíba;PI;-2.905;-41.777
+Patos de Minas;MG;-18.587;-46.515
+Fazenda Rio Grande;PR;-25.658;-49.308
+Jequié;BA;-13.858;-40.084
+Rio das Ostras;RJ;-22.527;-41.945
+Atibaia;SP;-23.117;-46.551
+Santana de Parnaíba;SP;-23.444;-46.918
+Itapetininga;SP;-23.592;-48.053
+Araucária;PR;-25.593;-49.410
+Caxias;MA;-4.859;-43.356
+Pouso Alegre;MG;-22.228;-45.934
+Itapecerica da Serra;SP;-23.717;-46.849
+Toledo;PR;-24.714;-53.743
+Santa Rita;PB;-7.114;-34.978
+Alagoinhas;BA;-12.136;-38.419
+Mogi Guaçu;SP;-22.372;-46.942
+Brusque;SC;-27.098;-48.918
+Camaragibe;PE;-8.022;-34.981
+Trindade;GO;-16.649;-49.489
+Nilópolis;RJ;-22.808;-43.414
+Balneário Camboriú;SC;-26.991;-48.635
+Teixeira de Freitas;BA;-17.535;-39.742
+Paço do Lumiar;MA;-2.532;-44.108
+Garanhuns;PE;-8.890;-36.493
+Botucatu;SP;-22.886;-48.445
+Franco da Rocha;SP;-23.329;-46.724
+Paranaguá;PR;-25.521;-48.509
+Queimados;RJ;-22.716;-43.555
+Campo Largo;PR;-25.459;-49.528
+Cametá;PA;-2.244;-49.496
+Três Lagoas;MS;-20.751;-51.678
+Varginha;MG;-21.551;-45.430
+Caraguatatuba;SP;-23.620;-45.413
+Teófilo Otoni;MG;-17.858;-41.505
+Vitória de Santo Antão;PE;-8.126;-35.307
+Salto;SP;-23.201;-47.287
+Cachoeirinha;RS;-29.951;-51.094
+Ji-Paraná;RO;-10.885;-61.952
+Barcarena;PA;-1.506;-48.626
+Altamira;PA;-3.203;-52.206
+Vespasiano;MG;-19.692;-43.923
+Conselheiro Lafaiete;MG;-20.660;-43.786
+Crato;CE;-7.234;-39.409
+Santa Cruz do Sul;RS;-29.718;-52.426
+Araruama;RJ;-22.873;-42.343
+Itapipoca;CE;-3.494;-39.579
+Resende;RJ;-22.469;-44.447
+Guarapari;ES;-20.658;-40.511
+Jaú;SP;-22.296;-48.558
+Itaituba;PA;-4.276;-55.984
+Sapucaia do Sul;RS;-29.839;-51.144
+Araras;SP;-22.357;-47.384
+Apucarana;PR;-23.551;-51.461
+São Mateus;ES;-18.716;-39.859
+Sabará;MG;-19.886;-43.807
+Votorantim;SP;-23.547;-47.438
+Bragança;PA;-1.063;-46.773
+Valinhos;SP;-22.971;-46.996
+Sertãozinho;SP;-21.138;-47.990
+Pinhais;PR;-25.445;-49.193
+Sarandi;PR;-23.444;-51.874
+Colatina;ES;-19.539;-40.631
+Barbacena;MG;-21.226;-43.774
+Tatuí;SP;-23.356;-47.857
+Piraquara;PR;-25.442;-49.063
+Sorriso;MT;-12.545;-55.711
+Bento Gonçalves;RS;-29.171;-51.519
+Itatiba;SP;-23.006;-46.839
+Barretos;SP;-20.557;-48.568
+Almirante Tamandaré;PR;-25.325;-49.310
+Arapongas;PR;-23.419;-51.424
+São Gonçalo do Amarante;RN;-5.793;-35.329
+Catalão;GO;-18.170;-47.942
+Umuarama;PR;-23.766;-53.325
+Itaguaí;RJ;-22.852;-43.775
+Araguari;MG;-18.649;-48.187
+Igarassu;PE;-7.834;-34.906
+Birigui;SP;-21.289;-50.340
+Nova Lima;MG;-19.986;-43.847
+Formosa;GO;-15.537;-47.334
+Guaratinguetá;SP;-22.817;-45.228
+Bagé;RS;-31.331;-54.107
+Jandira;SP;-23.528;-46.903
+Eunápolis;BA;-16.378;-39.580
+Camboriú;SC;-27.025;-48.654
+Uruguaiana;RS;-29.755;-57.088
+Simões Filho;BA;-12.784;-38.404
+Luís Eduardo Magalhães;BA;-12.092;-45.805
+Várzea Paulista;SP;-23.211;-46.828
+Marituba;PA;-1.355;-48.342
+Araxá;MG;-19.593;-46.941
+Paulo Afonso;BA;-9.408;-38.222
+Catanduva;SP;-21.138;-48.973
+Itanhaém;SP;-24.183;-46.790
+Santana;AP;-0.035;-51.175
+Ribeirão Pires;SP;-23.711;-46.413
+São Lourenço da Mata;PE;-8.002;-35.018
+Itabira;MG;-19.619;-43.227
+Codó;MA;-4.455;-43.886
+Tubarão;SC;-28.467;-49.007
+Paulínia;SP;-22.761;-47.154
+Passos;MG;-20.719;-46.610
+Breves;PA;-1.680;-50.479
+Tangará da Serra;MT;-14.619;-57.486
+Nova Serrana;MG;-19.876;-44.984
+Itacoatiara;AM;-3.143;-58.444
+Cubatão;SP;-23.895;-46.426
+Itumbiara;GO;-18.420;-49.218
+Paragominas;PA;-2.995;-47.353
+Planaltina;GO;-15.453;-47.614
+Manacapuru;AM;-3.300;-60.621
+Jataí;GO;-17.881;-51.714
+São Cristóvão;SE;-11.015;-37.206
+Cambé;PR;-23.276;-51.278
+Lavras;MG;-21.245;-45.000
+São Pedro da Aldeia;RJ;-22.839;-42.103
+Vilhena;RO;-12.741;-60.146
+Açailândia;MA;-4.947;-47.505
+Santo Antônio de Jesus;BA;-12.969;-39.261
+Itabaiana;SE;-10.685;-37.425
+Ariquemes;RO;-9.916;-63.041
+Erechim;RS;-27.634;-52.274
+Coronel Fabriciano;MG;-19.519;-42.629
+Caldas Novas;GO;-17.744;-48.626
+Muriaé;MG;-21.131;-42.366
+Patos;PB;-7.024;-37.280
+Maranguape;CE;-3.890;-38.686
+Novo Gama;GO;-16.059;-48.039
+Bacabal;MA;-4.225;-44.780
+Ubá;MG;-21.120;-42.943
+Ipojuca;PE;-8.400;-35.063
+Itaperuna;RJ;-21.205;-41.888
+Ituiutaba;MG;-18.969;-49.465
+Ourinhos;SP;-22.979;-49.871
+Balsas;MA;-7.533;-46.036
+Lagarto;SE;-10.917;-37.650
+Poá;SP;-23.529;-46.345
+Santa Cruz do Capibaribe;PE;-7.957;-36.205
+Assis;SP;-22.662;-50.412
+Campo Mourão;PR;-24.046;-52.383
+Abreu e Lima;PE;-7.912;-34.903
+Aracruz;ES;-19.820;-40.273
+Cidade Ocidental;GO;-16.077;-47.925
+Itaúna;MG;-20.075;-44.576
+Pará de Minas;MG;-19.860;-44.608
+Francisco Beltrão;PR;-26.081;-53.055
+Iguatu;CE;-6.359;-39.299
+Japeri;RJ;-22.643;-43.653
+Parintins;AM;-2.628;-56.736
+Leme;SP;-22.186;-47.390
+Votuporanga;SP;-20.423;-49.973
+Caçapava;SP;-23.101;-45.707
+Paracatu;MG;-17.222;-46.875
+Ponta Porã;MS;-22.536;-55.726
+Serra Talhada;PE;-7.986;-38.296
+Cruzeiro do Sul;AC;-7.631;-72.670
+Lucas do Rio Verde;MT;-13.050;-55.911
+Cajamar;SP;-23.356;-46.877
+Primavera do Leste;MT;-15.528;-54.346
+Pato Branco;PR;-26.229;-52.671
+Cacoal;RO;-11.439;-61.447
+Caieiras;SP;-23.364;-46.741
+Barra do Piraí;RJ;-22.470;-43.826
+Navegantes;SC;-26.899;-48.654
+Mairiporã;SP;-23.319;-46.587
+Manhuaçu;MG;-20.258;-42.034
+Rio Largo;AL;-9.478;-35.853
+Ubatuba;SP;-23.434;-45.071
+Itajubá;MG;-22.426;-45.453
+Lajeado;RS;-29.467;-51.961
+Paranavaí;PR;-23.073;-52.465
+Avaré;SP;-23.099;-48.926
+São João da Boa Vista;SP;-21.969;-46.798
+Corumbá;MS;-19.009;-57.653
+Tucuruí;PA;-3.768;-49.673
+Guaíba;RS;-30.114;-51.325
+Mogi Mirim;SP;-22.432;-46.958
+Saquarema;RJ;-22.920;-42.510
+São João del Rei;MG;-21.136;-44.262
+Patrocínio;MG;-18.944;-46.993
+Esmeraldas;MG;-19.763;-44.314
+Guanambi;BA;-14.223;-42.781
+Redenção;PA;-8.029;-50.031
+Gravatá;PE;-8.201;-35.565
+Moju;PA;-1.884;-48.769
+Itapeva;SP;-23.982;-48.876
+Canaã dos Carajás;PA;-6.497;-49.878
+Cáceres;MT;-16.071;-57.679
+Unaí;MG;-16.364;-46.894
+Caratinga;MG;-19.790;-42.139
+Araripina;PE;-7.550;-40.567
+Gurupi;TO;-11.729;-49.069
+Arujá;SP;-23.397;-46.321
+Valença;BA;-13.370;-39.073
+Quixadá;CE;-4.971;-39.015
+Itapema;SC;-27.090;-48.611
+Concórdia;SC;-27.234;-52.028
+São Bento do Sul;SC;-26.250;-49.379
+Santa Inês;MA;-3.667;-45.380
+Pinheiro;MA;-2.521;-45.083
+Ijuí;RS;-28.388;-53.915
+Barra do Corda;MA;-5.506;-45.243
+Tianguá;CE;-3.732;-40.992
+Macaíba;RN;-5.858;-35.354
+Lorena;SP;-22.731;-45.125
+Sant'Ana do Livramento;RS;-30.891;-55.533
+Pacatuba;CE;-3.984;-38.617
+Picos;PI;-7.077;-41.467
+Jacobina;BA;-11.181;-40.518
+Quixeramobim;CE;-5.199;-39.293
+Aquiraz;CE;-3.901;-38.391
+Goiana;PE;-7.561;-35.003
+Biguaçu;SC;-27.494;-48.656
+Serrinha;BA;-11.664;-39.008
+Seropédica;RJ;-22.744;-43.708
+Curvelo;MG;-18.756;-44.431
+Chapadinha;MA;-3.742;-43.360
+São Sebastião;SP;-23.804;-45.405
+Belo Jardim;PE;-8.336;-36.424
+Timóteo;MG;-19.583;-42.644
+João Monlevade;MG;-19.810;-43.174
+Goianira;GO;-16.496;-49.426
+Carpina;PE;-7.850;-35.250
+Ceará-Mirim;RN;-5.634;-35.426
+Eusébio;CE;-3.890;-38.451
+Cianorte;PR;-23.663;-52.605
+Bayeux;PB;-7.133;-34.933
+Arcoverde;PE;-8.419;-37.054
+Alfenas;MG;-21.429;-45.947
+Barbalha;CE;-7.305;-39.302
+Lagoa Santa;MG;-19.636;-43.897
+Três Rios;RJ;-22.117;-43.209
+Horizonte;CE;-4.099;-38.496
+Cachoeira do Sul;RS;-30.039;-52.895
+São Roque;SP;-23.529;-47.135
+Matão;SP;-21.603;-48.366
+Tefé;AM;-3.354;-64.711
+Crateús;CE;-5.178;-40.678
+Santa Izabel do Pará;PA;-1.299;-48.161
+Campo Limpo Paulista;SP;-23.206;-46.784
+Viçosa;MG;-20.754;-42.882
+Gaspar;SC;-26.931;-48.959
+Aracati;CE;-4.562;-37.770
+Viana;ES;-20.390;-40.496
+Indaial;SC;-26.898;-49.232
+Santa Rosa;RS;-27.871;-54.481
+Vinhedo;SP;-23.030;-46.975
+Santo Ângelo;RS;-28.299;-54.263
+Irecê;BA;-11.304;-41.856
+Goianésia;GO;-15.317;-49.117
+Rio do Sul;SC;-27.214;-49.643
+Três Corações;MG;-21.695;-45.255
+Bebedouro;SP;-20.949;-48.479
+Ouro Preto;MG;-20.385;-43.504
+Senhor do Bonfim;BA;-10.463;-40.191
+Esteio;RS;-29.861;-51.179
+Ibiúna;SP;-23.656;-47.222
+Sapiranga;RS;-29.638;-51.007
+Telêmaco Borba;PR;-24.324;-50.616
+Araranguá;SC;-28.935;-49.486
+Canindé;CE;-4.359;-39.312
+Cascavel;CE;-4.131;-38.236
+Lins;SP;-21.679;-49.742
+Alenquer;PA;-1.942;-54.738
+Rolândia;PR;-23.310;-51.369
+Caçador;SC;-26.775;-51.015
+Casa Nova;BA;-9.162;-40.971
+Cruzeiro;SP;-22.577;-44.958
+Mineiros;GO;-17.569;-52.551
+Pacajus;CE;-4.173;-38.461
+Castro;PR;-24.791;-50.012
+Santo Antônio do Descoberto;GO;-15.940;-48.255
+Capanema;PA;-1.196;-47.181
+Itupeva;SP;-23.153;-47.058
+Pirassununga;SP;-21.996;-47.426
+São Sebastião do Paraíso;MG;-20.917;-46.991
+Barra do Garças;MT;-15.890;-52.257
+Dias d'Ávila;BA;-12.613;-38.297
+Campo Formoso;BA;-10.509;-40.321
+Grajaú;MA;-5.819;-46.139
+Russas;CE;-4.940;-37.976
+Tailândia;PA;-2.947;-48.953
+Candeias;BA;-12.668;-38.551
+Brumado;BA;-14.204;-41.665
+Tabatinga;AM;-4.253;-69.938
+Alegrete;RS;-29.784;-55.791
+Itaitinga;CE;-3.969;-38.528
+Itapira;SP;-22.436;-46.822
+Janaúba;MG;-15.803;-43.309
+Tomé-Açu;PA;-2.419;-48.152
+Fernandópolis;SP;-20.284;-50.246
+Palmeira dos Índios;AL;-9.407;-36.628
+Jaboticabal;SP;-21.255;-48.322
+Coari;AM;-4.085;-63.141
+Oriximiná;PA;-1.766;-55.866
+Farroupilha;RS;-29.225;-51.348
+Conceição do Coité;BA;-11.564;-39.283
+Valença;RJ;-22.246;-43.700
+Cabedelo;PB;-6.981;-34.834
+Formiga;MG;-20.464;-45.426
+Peruíbe;SP;-24.310;-47.000
+Venâncio Aires;RS;-29.606;-52.192
+Porto Nacional;TO;-10.708;-48.417
+Extremoz;RN;-5.706;-35.307
+Iranduba;AM;-3.285;-60.189
+Sousa;PB;-6.761;-38.231
+Igarapé-Miri;PA;-1.975;-48.960
+Amparo;SP;-22.703;-46.765
+Acaraú;CE;-2.886;-40.120
+Benevides;PA;-1.361;-48.245
+Mococa;SP;-21.468;-47.005
+Embu-Guaçu;SP;-23.832;-46.811
+Bom Jesus da Lapa;BA;-13.255;-43.418
+Lençóis Paulista;SP;-22.599;-48.800
+Itapetinga;BA;-15.249;-40.248
+Ouricuri;PE;-7.883;-40.082
+Itaberaba;BA;-12.528;-40.307
+Barreirinhas;MA;-2.747;-42.826
+Monte Mor;SP;-22.947;-47.315
+Portel;PA;-1.936;-50.821
+Surubim;PE;-7.832;-35.756
+Piripiri;PI;-4.273;-41.777
+Bertioga;SP;-23.854;-46.139
+Cristalina;GO;-16.769;-47.614
+Cataguases;MG;-21.389;-42.697
+Januária;MG;-15.488;-44.362
+Estância;SE;-11.268;-37.438
+Maués;AM;-3.384;-57.719
+Cajazeiras;PB;-6.890;-38.562
+Montenegro;RS;-29.689;-51.461
+Capão da Canoa;RS;-29.761;-50.030
+Salgueiro;PE;-8.067;-39.122
+Vacaria;RS;-28.512;-50.934
+Mirassol;SP;-20.819;-49.521
+Nova Mutum;MT;-13.838;-56.084
+Pesqueira;PE;-8.362;-36.695
+Camocim;CE;-2.901;-40.843
+Morada Nova;CE;-5.107;-38.373
+Tupã;SP;-21.935;-50.514
+Pedro Leopoldo;MG;-19.618;-44.043
+Mongaguá;SP;-24.087;-46.629
+Bezerros;PE;-8.233;-35.750
+Tauá;CE;-6.003;-40.293
+Euclides da Cunha;BA;-10.508;-39.014
+Mariana;MG;-20.378;-43.416
+Nova Odessa;SP;-22.780;-47.296
+Campo Bom;RS;-29.679;-51.053
+Içara;SC;-28.713;-49.300
+Icó;CE;-6.401;-38.862
+Floriano;PI;-6.767;-43.023
+Humaitá;AM;-7.506;-63.021
+Monte Alegre;PA;-2.008;-54.069
+Boituva;SP;-23.283;-47.672
+Camaquã;RS;-30.853;-51.815
+Novo Repartimento;PA;-4.251;-49.947
+Carazinho;RS;-28.284;-52.786
+Penápolis;SP;-21.420;-50.078
+Acará;PA;-1.961;-48.197
+Cruz das Almas;BA;-12.670;-39.102
+São Félix do Xingu;PA;-6.645;-51.995
+Caicó;RN;-6.458;-37.098
+Rolim de Moura;RO;-11.725;-61.778
+Viçosa do Ceará;CE;-3.562;-41.092
+Dom Eliseu;PA;-4.285;-47.505
+Alta Floresta;MT;-9.876;-56.086
+Limoeiro do Norte;CE;-5.146;-38.098
+Jaguariúna;SP;-22.680;-46.990
+Marechal Deodoro;AL;-9.710;-35.895
+Trairi;CE;-3.278;-39.269
+Viseu;PA;-1.197;-46.140
+Ibitinga;SP;-21.758;-48.829
+Itapecuru Mirim;MA;-3.393;-44.359
+Escada;PE;-8.359;-35.224
+Registro;SP;-24.488;-47.844
+Itamaraju;BA;-17.039;-39.531
+Andradina;SP;-20.896;-51.379
+Frutal;MG;-20.025;-48.941
+Coroatá;MA;-4.130;-44.124
+São Borja;RS;-28.661;-56.004
+Cosmópolis;SP;-22.646;-47.196
+Irati;PR;-25.467;-50.651
+União dos Palmares;AL;-9.163;-36.032
+Extrema;MG;-22.855;-46.318
+Capitão Poço;PA;-1.745;-47.065
+Tijucas;SC;-27.241;-48.634
+Cruz Alta;RS;-28.639;-53.606
+Guarabira;PB;-6.855;-35.490
+Paudalho;PE;-7.897;-35.180
+Penedo;AL;-10.290;-36.586
+São Gabriel;RS;-30.336;-54.320
+Batatais;SP;-20.891;-47.585
+Cachoeiras de Macacu;RJ;-22.463;-42.653
+Videira;SC;-27.008;-51.152
+Ponte Nova;MG;-20.416;-42.909
+Marechal Cândido Rondon;PR;-24.556;-54.057
+Assú;RN;-5.577;-36.909
+Limoeiro;PE;-7.875;-35.450
+Ipirá;BA;-12.158;-39.737
+Rio Bonito;RJ;-22.708;-42.626
+São Gonçalo do Amarante;CE;-3.606;-38.969
+Porto Feliz;SP;-23.215;-47.524
+Medianeira;PR;-25.295;-54.094
+Santa Luzia;MA;-4.069;-45.690
+Manicoré;AM;-5.809;-61.300
+Xinguara;PA;-7.095;-49.946
+Santo Amaro;BA;-12.547;-38.712
+Imbituba;SC;-28.240;-48.670
+São Gabriel da Cachoeira;AM;-0.130;-67.089
+Pirapora;MG;-17.348;-44.944
+Baião;PA;-2.791;-49.672
+Moreno;PE;-8.119;-35.092
+São Francisco do Sul;SC;-26.243;-48.638
+Mafra;SC;-26.111;-49.805
+Rondon do Pará;PA;-4.776;-48.067
+Três Pontas;MG;-21.367;-45.513
+Canoinhas;SC;-26.177;-50.390
+Olímpia;SP;-20.737;-48.915
+Itabirito;MG;-20.253;-43.801
+Pontes e Lacerda;MT;-15.226;-59.335
+União da Vitória;PR;-26.230;-51.086
+Buriticupu;MA;-4.346;-46.401
+Ribeira do Pombal;BA;-10.834;-38.536
+Tramandaí;RS;-29.985;-50.134
+Palmares;PE;-8.683;-35.592
+Beberibe;CE;-4.180;-38.131
+Paraíso do Tocantins;TO;-10.176;-48.867
+São Miguel do Guamá;PA;-1.627;-47.483
+Granja;CE;-3.120;-40.826
+Jaru;RO;-10.439;-62.466
+Óbidos;PA;-1.918;-55.518
+Xanxerê;SC;-26.877;-52.404
+Congonhas;MG;-20.500;-43.858
+Santo Estêvão;BA;-12.430;-39.251
+Louveira;SP;-23.086;-46.951
+Tutóia;MA;-2.762;-42.274
+Morrinhos;GO;-17.732;-49.101
+Barra Velha;SC;-26.632;-48.685
+Caetité;BA;-14.069;-42.475
+Santa Isabel;SP;-23.316;-46.221
+Bom Despacho;MG;-19.736;-45.252
+Brejo Santo;CE;-7.493;-38.985
+Juruti;PA;-2.152;-56.092
+Taquara;RS;-29.651;-50.781
+Guapimirim;RJ;-22.537;-42.982
+Vigia;PA;-0.858;-48.142
+Piedade;SP;-23.712;-47.428
+Lagoa da Prata;MG;-20.023;-45.544
+São Francisco;MG;-15.949;-44.864
+Inhumas;GO;-16.358;-49.496
+Campo Belo;MG;-20.897;-45.277
+Porto Ferreira;SP;-21.854;-47.479
+Araquari;SC;-26.370;-48.722
+Barra;BA;-11.089;-43.142
+Tremembé;SP;-22.958;-45.549
+Artur Nogueira;SP;-22.573;-47.172
+Sapé;PB;-7.095;-35.233
+Parobé;RS;-29.629;-50.835
+Buíque;PE;-8.623;-37.156
+Ibiporã;PR;-23.269;-51.048
+São José do Rio Pardo;SP;-21.596;-46.889
+Campo Novo do Parecis;MT;-13.675;-57.892
+São Miguel dos Campos;AL;-9.781;-36.094
+Naviraí;MS;-23.065;-54.191
+Viana;MA;-3.220;-45.004
+Taquaritinga;SP;-21.406;-48.505
+Tobias Barreto;SE;-11.184;-37.998
+Guaxupé;MG;-21.305;-46.713
+Delmiro Gouveia;AL;-9.386;-37.996
+Leopoldina;MG;-21.532;-42.643
+Vargem Grande Paulista;SP;-23.603;-47.026
+Nova Venécia;ES;-18.711;-40.401
+Itupiranga;PA;-5.135;-49.327
+Boa Viagem;CE;-5.128;-39.732
+Guaramirim;SC;-26.473;-49.003
+Mairinque;SP;-23.546;-47.184
+Campo Verde;MT;-15.547;-55.169
+Coruripe;AL;-10.126;-36.176
+Brejo da Madre de Deus;PE;-8.146;-36.371
+Capivari;SP;-22.995;-47.508
+Queimadas;PB;-7.358;-35.898
+Campina Grande do Sul;PR;-25.306;-49.055
+Nova Andradina;MS;-22.233;-53.343
+São Bento do Una;PE;-8.523;-36.444
+Tucano;BA;-10.963;-38.787
+Prudentópolis;PR;-25.213;-50.978
+Canguçu;RS;-31.395;-52.676
+Poções;BA;-14.530;-40.365
+Canela;RS;-29.366;-50.816
+Quirinópolis;GO;-18.448;-50.452
+Timbó;SC;-26.823;-49.272
+Palmas;PR;-26.484;-51.991
+Altos;PI;-5.039;-42.461
+São José de Mipibu;RN;-6.075;-35.238
+Santiago;RS;-29.192;-54.867
+Muaná;PA;-1.528;-49.217
+Araci;BA;-11.333;-38.967
+São Benedito;CE;-4.049;-40.865
+Jales;SP;-20.269;-50.546
+Sidrolândia;MS;-20.932;-54.961
+Catu;BA;-12.350;-38.383
+Lábrea;AM;-7.259;-64.798
+Santana do Paraíso;MG;-19.365;-42.549
+São Joaquim da Barra;SP;-20.581;-47.855
+Bocaiúva;MG;-17.108;-43.815
+Barras;PI;-4.247;-42.296
+Monte Santo;BA;-10.438;-39.333
+Igarapé;MG;-20.070;-44.302
+Paiçandu;PR;-23.458;-52.049
+Monte Carmelo;MG;-18.725;-47.499
+Diamantina;MG;-18.249;-43.600
+Estância Velha;RS;-29.648;-51.174
+Salinópolis;PA;-0.629;-47.356
+Itapajé;CE;-3.687;-39.586
+Osório;RS;-29.887;-50.270
+Juína;MT;-11.378;-58.741
+João Pinheiro;MG;-17.744;-46.174
+Seabra;BA;-12.419;-41.770
+Cabreúva;SP;-23.308;-47.133
+Aquidauana;MS;-20.471;-55.787
+Monte Alto;SP;-21.261;-48.496
+Casimiro de Abreu;RJ;-22.481;-42.204
+Maracaju;MS;-21.614;-55.168
+São Miguel do Oeste;SC;-26.725;-53.518
+São Bento;MA;-2.696;-44.821
+Itaberaí;GO;-16.020;-49.810
+Augusto Corrêa;PA;-1.022;-46.645
+Dois Vizinhos;PR;-25.750;-53.057
+União;PI;-4.586;-42.864
+Campos do Jordão;SP;-22.739;-45.591
+Santa Cruz do Rio Pardo;SP;-22.899;-49.633
+Paraty;RJ;-23.219;-44.715
+Mauriti;CE;-7.389;-38.774
+Jaguaquara;BA;-13.531;-39.971
+Santana do Ipanema;AL;-9.378;-37.245
+Capão Bonito;SP;-24.006;-48.349
+São Francisco de Itabapoana;RJ;-21.470;-41.119
+Jardinópolis;SP;-21.018;-47.764
+Mamanguape;PB;-6.839;-35.126
+Conceição do Araguaia;PA;-8.258;-49.265
+Campo Maior;PI;-4.828;-42.169
+Tarauacá;AC;-8.161;-70.766
+São Lourenço;MG;-22.116;-45.054
+Timbaúba;PE;-7.505;-35.318
+Xique-Xique;BA;-10.823;-42.728
+Jaraguá;GO;-15.757;-49.334
+Dracena;SP;-21.483;-51.533
+Breu Branco;PA;-3.779;-49.568
+Marau;RS;-28.449;-52.200
+Autazes;AM;-3.586;-59.120
+Presidente Dutra;MA;-5.290;-44.490
+Cerquilho;SP;-23.165;-47.744
+Livramento de Nossa Senhora;BA;-13.643;-41.841
+Marataízes;ES;-21.043;-40.824
+Pederneiras;SP;-22.352;-48.775
+Itarema;CE;-2.920;-39.915
+Bom Conselho;PE;-9.170;-36.680
+Uruará;PA;-3.718;-53.737
+Santa Maria de Jetibá;ES;-20.026;-40.744
+Barra dos Coqueiros;SE;-10.909;-37.039
+Lapa;PR;-25.770;-49.716
+Lago da Pedra;MA;-4.570;-45.132
+Serrana;SP;-21.211;-47.596
+Santo Antônio da Platina;PR;-23.295;-50.077
+Acopiara;CE;-6.095;-39.453
+Porangatu;GO;-13.441;-49.149
+Cornélio Procópio;PR;-23.181;-50.647
+Barra de São Francisco;ES;-18.755;-40.891
+Guaratuba;PR;-25.883;-48.575
+Vera Cruz;BA;-12.960;-38.609
+Salto de Pirapora;SP;-23.649;-47.573
+Marialva;PR;-23.485;-51.792
+Rio Grande da Serra;SP;-23.744;-46.398
+Curuçá;PA;-0.734;-47.855
+Itararé;SP;-24.113;-49.332
+Panambi;RS;-28.293;-53.502
+Mata de São João;BA;-12.530;-38.299
+José de Freitas;PI;-4.756;-42.576
+Uruaçu;GO;-14.525;-49.141
+Guaraciaba do Norte;CE;-4.167;-40.748
+Amontada;CE;-3.361;-39.831
+Simão Dias;SE;-10.738;-37.811
+Itapemirim;ES;-21.011;-40.834
+Porto de Moz;PA;-1.748;-52.238
+Paraíba do Sul;RJ;-22.162;-43.293
+Pedreira;SP;-22.742;-46.901
+Santo Antônio da Patrulha;RS;-29.818;-50.520
+Armação dos Búzios;RJ;-22.747;-41.882
+São Gotardo;MG;-19.311;-46.049
+Vargem Grande;MA;-3.543;-43.916
+Toritama;PE;-8.007;-36.057
+Sena Madureira;AC;-9.066;-68.657
+Laguna;SC;-28.483;-48.781
+Nossa Senhora da Glória;SE;-10.218;-37.420
+Arcos;MG;-20.291;-45.540
+Águas Belas;PE;-9.117;-37.117
+Pacajá;PA;-3.838;-50.638
+Santo Antônio de Pádua;RJ;-21.539;-42.180
+Mangaratiba;RJ;-22.960;-44.041
+Guajará-Mirim;RO;-10.783;-65.339
+Macaúbas;BA;-13.019;-42.699
+São Mateus do Sul;PR;-25.874;-50.383
+Paracambi;RJ;-22.611;-43.709
+Torres;RS;-29.335;-49.727
+Santa Helena;MA;-2.231;-45.300
+São Lourenço do Sul;RS;-31.365;-51.978
+Tucumã;PA;-6.752;-51.154
+Ipu;CE;-4.322;-40.711
+Santos Dumont;MG;-21.457;-43.553
+Garça;SP;-22.215;-49.651
+Remanso;BA;-9.622;-42.081
+São Sebastião do Passé;BA;-12.513;-38.495
+Afogados da Ingazeira;PE;-7.751;-37.634
+Currais Novos;RN;-6.261;-36.515
+Santa Maria da Boa Vista;PE;-8.809;-39.825
+Esperantina;PI;-3.902;-42.234
+Coelho Neto;MA;-4.257;-43.013
+Paranaíba;MS;-19.677;-51.191
+Andradas;MG;-22.068;-46.569
+Santa Rita do Sapucaí;MG;-22.252;-45.703
+Matinhos;PR;-25.818;-48.543
+São Gonçalo dos Campos;BA;-12.433;-38.967
+Ipiaú;BA;-14.137;-39.734
+Itabaianinha;SE;-11.274;-37.790
+Paracuru;CE;-3.410;-39.031
+Pedra Branca;CE;-5.454;-39.717
+Capelinha;MG;-17.691;-42.516
+Almenara;MG;-16.183;-40.700
+Lajedo;PE;-8.664;-36.320
+Barreiros;PE;-8.817;-35.200
+Amambai;MS;-23.104;-55.226
+Paraguaçu Paulista;SP;-22.420;-50.580
+Curitibanos;SC;-27.283;-50.584
+Colinas;MA;-6.026;-44.249
+Salinas;MG;-16.119;-42.174
+Gramado;RS;-29.379;-50.874
+Zé Doca;MA;-3.243;-45.824
+Nova Viçosa;BA;-17.892;-39.372
+Socorro;SP;-22.591;-46.529
+Jacarezinho;PR;-23.161;-49.969
+Boa Esperança;MG;-21.090;-45.566
+Santa Quitéria;CE;-4.332;-40.157
+São Raimundo Nonato;PI;-9.015;-42.699
+Brumadinho;MG;-20.143;-44.200
+Mateus Leme;MG;-19.986;-44.428
+Vargem Grande do Sul;SP;-21.832;-46.894
+São Francisco do Conde;BA;-12.628;-38.680
+Benjamin Constant;AM;-4.376;-70.032
+São Fidélis;RJ;-21.646;-41.747
+Eldorado do Sul;RS;-30.084;-51.616
+Várzea Alegre;CE;-6.789;-39.296
+Rio Brilhante;MS;-21.802;-54.546
+Ouro Branco;MG;-20.521;-43.692
+Visconde do Rio Branco;MG;-21.010;-42.841
+Rio Branco do Sul;PR;-25.190;-49.314
+Afuá;PA;-0.157;-50.387
+Oliveira;MG;-20.696;-44.827
+Sarzedo;MG;-20.035;-44.145
+Espírito Santo do Pinhal;SP;-22.191;-46.741
+Guaíra;SP;-20.318;-48.311
+Iturama;MG;-19.728;-50.196
+Santa Maria da Vitória;BA;-13.398;-44.198
+Jarinu;SP;-23.101;-46.728
+Itápolis;SP;-21.596;-48.813
+Sento Sé;BA;-9.746;-41.885
+Presidente Epitácio;SP;-21.763;-52.116
+Mucuri;BA;-18.086;-39.551
+Santaluz;BA;-11.256;-39.375
+São Mateus do Maranhão;MA;-4.040;-44.470
+Araioses;MA;-2.890;-41.903
+Rio Negrinho;SC;-26.254;-49.518
+Pentecoste;CE;-3.793;-39.270
+São Pedro;SP;-22.549;-47.914
+Massapê;CE;-3.523;-40.343
+Jaíba;MG;-15.338;-43.674
+Entre Rios;BA;-11.942;-38.084
+Cansanção;BA;-10.671;-39.498
+Custódia;PE;-8.088;-37.643
+Rosário;MA;-2.934;-44.235
+Matozinhos;MG;-19.558;-44.081
+Castelo;ES;-20.604;-41.185
+Santa Helena de Goiás;GO;-17.814;-50.597
+Caeté;MG;-19.880;-43.670
+Jeremoabo;BA;-10.067;-38.350
+Novo Horizonte;SP;-21.468;-49.221
+Campos Novos;SC;-27.402;-51.225
+Pimenta Bueno;RO;-11.672;-61.194
+Confresa;MT;-10.644;-51.569
+São Caitano;PE;-8.326;-36.143
+Bom Jardim;PE;-7.796;-35.587
+Oeiras;PI;-7.025;-42.131
+Bonito;PE;-8.470;-35.729
+Missão Velha;CE;-7.250;-39.143
+Santa Cruz;RN;-6.229;-36.023
+Boca do Acre;AM;-8.752;-67.398
+Ulianópolis;PA;-3.756;-47.501
+Teotônio Vilela;AL;-9.906;-36.352
+Prainha;PA;-1.800;-53.480
+Sirinhaém;PE;-8.591;-35.116
+Orlândia;SP;-20.720;-47.887
+Agudos;SP;-22.474;-48.984
+Turiaçu;MA;-1.663;-45.372
+Pedro II;PI;-4.434;-41.453
+Rorainópolis;RR;0.946;-60.418
+Machado;MG;-21.675;-45.920
+São João da Barra;RJ;-21.640;-41.051
+Tietê;SP;-23.102;-47.715
+Guariba;SP;-21.360;-48.228
+Porteirinha;MG;-15.743;-43.028
+Ouro Preto do Oeste;RO;-10.748;-62.216
+Barra do Choça;BA;-14.881;-40.579
+Amargosa;BA;-13.030;-39.605
+Santa Rita;MA;-3.144;-44.326
+Assis Chateaubriand;PR;-24.420;-53.521
+Mandaguari;PR;-23.522;-51.679
+Iperó;SP;-23.350;-47.689
+Domingos Martins;ES;-20.363;-40.659
+Atalaia;AL;-9.502;-36.023
+Ituverava;SP;-20.337;-47.779
+Amarante do Maranhão;MA;-5.567;-46.742
+Ipueiras;CE;-4.542;-40.719
+Mombaça;CE;-5.743;-39.628
+Piumhi;MG;-20.465;-45.958
+Pedreiras;MA;-4.574;-44.597
+Pontal;SP;-21.023;-48.037
+José Bonifácio;SP;-21.053;-49.688
+São Manuel;SP;-22.731;-48.571
+Dom Pedrito;RS;-30.983;-54.673
+Bela Vista de Goiás;GO;-16.973;-48.953
+Igarapé-Açu;PA;-1.127;-47.618
+Mãe do Rio;PA;-2.060;-47.553
+Feijó;AC;-8.164;-70.354
+Conceição do Jacuípe;BA;-12.327;-38.765
+Laranjal do Jari;AP;-0.842;-52.516
+Penha;SC;-26.769;-48.646
+Prado;BA;-17.341;-39.221
+Padre Bernardo;GO;-15.160;-48.284
+Rosário do Sul;RS;-30.258;-54.914
+Pomerode;SC;-26.741;-49.177
+Iporá;GO;-16.442;-51.118
+Apodi;RN;-5.664;-37.799
+Novo Progresso;PA;-7.147;-55.382
+São Joaquim de Bicas;MG;-20.049;-44.274
+Pilão Arcado;BA;-10.002;-42.483
+Itapoá;SC;-26.117;-48.616
+Palotina;PR;-24.284;-53.840
+Girau do Ponciano;AL;-9.884;-36.829
+Tuntum;MA;-5.258;-44.649
+Aliança;PE;-7.603;-35.231
+Baturité;CE;-4.329;-38.885
+Goiatuba;GO;-18.013;-49.357
+Bom Jesus do Itabapoana;RJ;-21.134;-41.680
+Curralinho;PA;-1.814;-49.795
+Jacundá;PA;-4.451;-49.116
+Oeiras do Pará;PA;-2.003;-49.854
+Rurópolis;PA;-4.096;-54.910
+São José do Belmonte;PE;-7.861;-38.760
+Rio Real;BA;-11.483;-37.934
+Maragogipe;BA;-12.778;-38.919
+Itaqui;RS;-29.125;-56.553
+Ilhabela;SP;-23.847;-45.280
+Itambé;PE;-7.410;-35.113
+Jaguariaíva;PR;-24.251;-49.706
+Almeirim;PA;-1.523;-52.582
+Pilar;AL;-9.597;-35.957
+Posse;GO;-14.093;-46.369
+Serra do Ramalho;BA;-13.572;-43.598
+Santa Fé do Sul;SP;-20.211;-50.926
+Colinas do Tocantins;TO;-8.059;-48.475
+Braço do Norte;SC;-28.275;-49.166
+Anapu;PA;-3.472;-51.198
+Juara;MT;-11.255;-57.520
+Itaporanga d'Ajuda;SE;-10.998;-37.311
+Curaçá;BA;-8.992;-39.908
+Petrolândia;PE;-8.979;-38.219
+Bodocó;PE;-7.778;-39.941
+Charqueadas;RS;-29.955;-51.625
+Eirunepé;AM;-6.660;-69.874
+Promissão;SP;-21.537;-49.858
+São João Batista;SC;-27.276;-48.849
+Vassouras;RJ;-22.404;-43.663
+São Luiz Gonzaga;RS;-28.408;-54.961
+Presidente Venceslau;SP;-21.876;-51.844
+Adamantina;SP;-21.685;-51.073
+Rio Pardo;RS;-29.990;-52.378
+Bagre;PA;-1.900;-50.164
+Capim Grosso;BA;-11.381;-40.013
+São Paulo de Olivença;AM;-3.450;-68.950
+Ourilândia do Norte;PA;-6.755;-51.084
+Forquilhinha;SC;-28.747;-49.472
+Garibaldi;RS;-29.256;-51.534
+São Luís de Montes Belos;GO;-16.525;-50.372
+Nova Cruz;RN;-6.478;-35.434
+Itiúba;BA;-10.691;-39.853
+Chapadão do Sul;MS;-18.794;-52.623
+Inhambupe;BA;-11.784;-38.353
+Brejo;MA;-3.684;-42.750
+Portão;RS;-29.702;-51.242
+São Domingos do Maranhão;MA;-5.576;-44.385
+Mandaguaçu;PR;-23.347;-52.095
+Riachão do Jacuípe;BA;-11.810;-39.382
+Morro do Chapéu;BA;-11.550;-41.157
+Jaguaribe;CE;-5.891;-38.622
+São Desidério;BA;-12.363;-44.973
+Garopaba;SC;-28.051;-48.645
+Araçuaí;MG;-16.850;-42.070
+Barra Bonita;SP;-22.495;-48.558
+Xaxim;SC;-26.962;-52.535
+Palmeira;PR;-25.429;-50.006
+Nanuque;MG;-17.839;-40.354
+Palmeiras de Goiás;GO;-16.805;-49.926
+João Câmara;RN;-5.538;-35.820
+Borba;AM;-4.388;-59.594
+Nerópolis;GO;-16.406;-49.219
+Igrejinha;RS;-29.574;-50.790
+Bela Cruz;CE;-3.051;-40.168
+Taiobeiras;MG;-15.808;-42.233
+Nísia Floresta;RN;-6.091;-35.209
+Jaguarari;BA;-10.260;-40.196
+Pitanga;PR;-24.757;-51.761
+Ubajara;CE;-3.854;-40.921
+Várzea da Palma;MG;-17.598;-44.731
+Canavieiras;BA;-15.675;-38.947
+Touros;RN;-5.199;-35.461
+Itaíba;PE;-8.948;-37.423
+Cravinhos;SP;-21.340;-47.729
+Correntina;BA;-13.343;-44.637
+Gurupá;PA;-1.405;-51.640
+São Gabriel da Palha;ES;-19.017;-40.536
+Pitangueiras;SP;-21.009;-48.222
+Estreito;MA;-6.561;-47.451
+Itamarandiba;MG;-17.857;-42.859
+Sertânia;PE;-8.071;-37.266
+Paraipaba;CE;-3.439;-39.148
+Machadinho D'Oeste;RO;-9.444;-61.981
+Palmeira das Missões;RS;-27.899;-53.314
+Urbano Santos;MA;-3.208;-43.404
+Esplanada;BA;-11.796;-37.945
+Gandu;BA;-13.744;-39.487
+Barreirinha;AM;-2.803;-57.069
+Teutônia;RS;-29.448;-51.806
+Monteiro;PB;-7.889;-37.120
+Araçoiaba da Serra;SP;-23.505;-47.614
+São Bento;PB;-6.486;-37.451
+Pires do Rio;GO;-17.301;-48.280
+Fraiburgo;SC;-27.026;-50.921
+Pombal;PB;-6.770;-37.802
+Peixoto de Azevedo;MT;-10.242;-54.994
+Bom Jardim;MA;-3.565;-45.994
+Canindé de São Francisco;SE;-9.642;-37.788
+Itaperuçu;PR;-25.221;-49.346
+Juatuba;MG;-19.952;-44.343
+Pontal do Paraná;PR;-25.577;-48.358
+Frederico Westphalen;RS;-27.359;-53.394
+Américo Brasiliense;SP;-21.736;-48.111
+Porto União;SC;-26.238;-51.078
+Ivaiporã;PR;-24.248;-51.685
+Guanhães;MG;-18.775;-42.933
+Presidente Figueiredo;AM;-2.017;-60.025
+Pojuca;BA;-12.426;-38.327
+Exu;PE;-7.513;-39.724
+Sapezal;MT;-12.989;-58.764
+Caçapava do Sul;RS;-30.512;-53.491
+Coxim;MS;-18.507;-54.760
+Ribeirão;PE;-8.514;-35.378
+Penalva;MA;-3.294;-45.174
+Barrinha;SP;-21.194;-48.164
+Anchieta;ES;-20.806;-40.644
+Turilândia;MA;-2.201;-45.343
+Araguatins;TO;-5.651;-48.124
+Matões;MA;-5.519;-43.199
+Ouro Fino;MG;-22.283;-46.369
+Brasília de Minas;MG;-16.211;-44.431
+Niquelândia;GO;-14.474;-48.460
+Itapicuru;BA;-11.317;-38.233
+Maragogi;AL;-9.012;-35.222
+Laranjeiras do Sul;PR;-25.408;-52.416
+Estrela;RS;-29.502;-51.966
+Ibaté;SP;-21.955;-47.997
+Jaguaruana;CE;-4.834;-37.781
+Guaíra;PR;-24.080;-54.256
+Miguel Alves;PI;-4.166;-42.895
+Caarapó;MS;-22.634;-54.822
+Aparecida;SP;-22.852;-45.234
+Espigão D'Oeste;RO;-11.525;-61.013
+São Miguel Arcanjo;SP;-23.878;-47.997
+Baixo Guandu;ES;-19.519;-41.016
+Parambu;CE;-6.211;-40.694
+Catende;PE;-8.667;-35.717
+Aguaí;SP;-22.060;-46.974
+Água Boa;MT;-14.050;-52.159
+Tanguá;RJ;-22.730;-42.714
+Capela;SE;-10.503;-37.053
+Arraial do Cabo;RJ;-22.966;-42.028
+Guararema;SP;-23.415;-46.035
+Irituia;PA;-1.769;-47.439
+Itatiaia;RJ;-22.491;-44.559
+São Sebastião;AL;-9.934;-36.554
+Cruz;CE;-2.918;-40.172
+São Gabriel do Oeste;MS;-19.395;-54.566
+Descalvado;SP;-21.904;-47.619
+Esperança;PB;-7.033;-35.850
+São Domingos do Capim;PA;-1.675;-47.775
+Porto Belo;SC;-27.158;-48.553
+Campo Alegre de Lourdes;BA;-9.516;-43.011
+Cururupu;MA;-1.828;-44.868
+Cachoeira Paulista;SP;-22.665;-45.009
+Pompéu;MG;-19.224;-44.935
+Pindaré-Mirim;MA;-3.608;-45.343
+São José do Egito;PE;-7.473;-37.274
+Campo Alegre;AL;-9.782;-36.351
+Afonso Cláudio;ES;-20.074;-41.124
+Catolé do Rocha;PB;-6.344;-37.747
+Barão de Cocais;MG;-19.946;-43.487
+Trindade;PE;-7.762;-40.268
+Bariri;SP;-22.074;-48.740
+Limoeiro do Ajuru;PA;-1.895;-49.381
+Rio das Pedras;SP;-22.843;-47.606
+Querência;MT;-12.476;-52.378
+Cícero Dantas;BA;-10.600;-38.383
+Careiro;AM;-3.768;-60.369
+Pau dos Ferros;RN;-6.111;-38.209
+Raposa;MA;-2.423;-44.103
+Campo Magro;PR;-25.369;-49.451
+Santana do Acaraú;CE;-3.461;-40.212
+Parnarama;MA;-5.682;-43.093
+Nazaré da Mata;PE;-7.742;-35.228
+Lavras da Mangabeira;CE;-6.753;-38.972
+Tabuleiro do Norte;CE;-5.248;-38.130
+Cláudio;MG;-20.443;-44.766
+Osvaldo Cruz;SP;-21.797;-50.879
+Carangola;MG;-20.733;-42.029
+Joaçaba;SC;-27.178;-51.505
+Colíder;MT;-10.813;-55.455
+Nova Russas;CE;-4.700;-40.567
+Santa Bárbara;MG;-19.959;-43.415
+Sombrio;SC;-29.104;-49.629
+Riacho de Santana;BA;-13.609;-42.939
+Flores da Cunha;RS;-29.029;-51.182
+Luís Correia;PI;-2.879;-41.667
+Santa Vitória do Palmar;RS;-33.519;-53.368
+Rio Negro;PR;-26.106;-49.798
+Vitorino Freire;MA;-4.282;-45.251
+Guararapes;SP;-21.261;-50.643
+Vitória do Mearim;MA;-3.462;-44.871
+Jaguaré;ES;-18.906;-40.076
+Dois Irmãos;RS;-29.580;-51.085
+São Luís do Quitunde;AL;-9.318;-35.561
+Cabrobó;PE;-8.512;-39.307
+Floresta;PE;-8.601;-38.568
+Bandeirantes;PR;-23.110;-50.368
+Camamu;BA;-13.945;-39.104
+Balneário Piçarras;SC;-26.754;-48.748
+Carlos Barbosa;RS;-29.298;-51.504
+São José da Tapera;AL;-9.558;-37.381
+Pedras de Fogo;PB;-7.402;-35.116
+Guaçuí;ES;-20.776;-41.679
+Quedas do Iguaçu;PR;-25.450;-52.908
+Carauari;AM;-4.883;-66.896
+Paty do Alferes;RJ;-22.429;-43.419
+Espinosa;MG;-14.908;-42.810
+Hidrolândia;GO;-16.962;-49.229
+Maravilha;SC;-26.770;-53.217
+Cambuí;MG;-22.612;-46.058
+Serra Negra;SP;-22.612;-46.701
+Santa Cruz Cabrália;BA;-16.278;-39.025
+Poconé;MT;-16.264;-56.628
+Guarantã do Norte;MT;-9.788;-54.910
+Oiapoque;AP;3.843;-51.835
+Além Paraíba;MG;-21.888;-42.704
+Santo Antônio do Içá;AM;-3.102;-67.940
+Bom Jesus;PI;-9.074;-44.359
+Soledade;RS;-28.818;-52.510
+Imbituva;PR;-25.230;-50.604
+Buriti;MA;-3.942;-42.925
+Ipubi;PE;-7.652;-40.149
+Santo Amaro da Imperatriz;SC;-27.688;-48.779
+Canguaretama;RN;-6.380;-35.129
+Alegre;ES;-20.764;-41.533
+Caetés;PE;-8.773;-36.623
+Paratinga;BA;-12.691;-43.184
+Iúna;ES;-20.346;-41.536
+São Miguel do Iguaçu;PR;-25.348;-54.238
+Tracuateua;PA;-1.072;-46.897
+Biritiba Mirim;SP;-23.573;-46.039
+Conceição das Alagoas;MG;-19.915;-48.388
+Arari;MA;-3.454;-44.780
+Buritis;RO;-10.212;-63.829
+Carinhanha;BA;-14.305;-43.765
+Anajás;PA;-0.987;-49.940
+Glória do Goitá;PE;-7.999;-35.291
+Cachoeira;BA;-12.618;-38.956
+Conde;PB;-7.260;-34.908
+Pinhão;PR;-25.696;-51.660
+Ivinhema;MS;-22.305;-53.815
+Piraju;SP;-23.194;-49.384
+Melgaço;PA;-1.804;-50.712
+Muritiba;BA;-12.626;-38.990
+Coromandel;MG;-18.473;-47.200
+Nova Santa Rita;RS;-29.857;-51.274
+Aparecida do Taboado;MS;-20.087;-51.094
+Tupanatinga;PE;-8.753;-37.340
+Cândido Mota;SP;-22.746;-50.387
+Jaciara;MT;-15.965;-54.968
+Três Marias;MG;-18.206;-45.242
+Prata;MG;-19.307;-48.924
+Iguape;SP;-24.708;-47.555
+Carmo do Paranaíba;MG;-19.001;-46.316
+Itapissuma;PE;-7.776;-34.892
+Piracuruca;PI;-3.928;-41.709
+Candelária;RS;-29.669;-52.789
+Bom Jardim;RJ;-22.152;-42.419
+Passira;PE;-7.995;-35.581
+Bady Bassitt;SP;-20.918;-49.445
+Bombinhas;SC;-27.138;-48.517
+Iguaba Grande;RJ;-22.839;-42.229
+Itacaré;BA;-14.278;-38.997
+Irará;BA;-12.050;-38.767
+Presidente Tancredo Neves;BA;-13.449;-39.420
+Bom Jesus das Selvas;MA;-4.420;-46.765
+Itabela;BA;-16.575;-39.553
+Ruy Barbosa;BA;-12.284;-40.494
+Paranatinga;MT;-14.432;-54.051
+Ibaiti;PR;-23.849;-50.188
+Santa Cruz das Palmeiras;SP;-21.827;-47.249
+Maracás;BA;-13.441;-40.431
+Mandirituba;PR;-25.779;-49.326
+Cocal;PI;-3.471;-41.555
+Rancharia;SP;-22.229;-50.893
+Lagoa Seca;PB;-7.171;-35.854
+Poço Redondo;SE;-9.806;-37.685
+Santo Antônio do Tauá;PA;-1.152;-48.129
+Costa Rica;MS;-18.544;-53.138
+Santana do Araguaia;PA;-9.505;-50.625
+Cajati;SP;-24.736;-48.123
+Pombos;PE;-8.149;-35.401
+Tabira;PE;-7.591;-37.539
+Barra do Bugres;MT;-15.073;-57.181
+Conchal;SP;-22.330;-47.173
+Eldorado do Carajás;PA;-6.104;-49.355
+Novo Oriente;CE;-5.534;-40.774
+Rio Pardo de Minas;MG;-15.610;-42.540
+Piraí;RJ;-22.629;-43.898
+Canarana;MT;-13.550;-52.166
+Mocajuba;PA;-2.584;-49.507
+Santa Rita de Cássia;BA;-11.009;-44.519
+Ituporanga;SC;-27.414;-49.601
+Goioerê;PR;-24.185;-53.028
+Nova Mamoré;RO;-10.402;-65.327
+Conceição da Barra;ES;-18.593;-39.732
+Jardim;CE;-7.582;-39.298
+Sooretama;ES;-19.197;-40.098
+Mutum;MG;-19.800;-41.438
+João Alfredo;PE;-7.856;-35.588
+Casa Branca;SP;-21.774;-47.086
+Mirandópolis;SP;-21.134;-51.102
+Medicilândia;PA;-3.446;-52.889
+Jutaí;AM;-2.747;-66.767
+Jijoca de Jericoacoara;CE;-2.794;-40.513
+Lagoa Vermelha;RS;-28.209;-51.526
+Goianinha;RN;-6.267;-35.210
+Baraúna;RN;-5.080;-37.617
+Santo Antônio do Monte;MG;-20.087;-45.294
+Coração de Maria;BA;-12.233;-38.750
+Monção;MA;-3.492;-45.251
+Álvares Machado;SP;-22.079;-51.472
+Pilar do Sul;SP;-23.813;-47.716
+Fonte Boa;AM;-2.514;-66.092
+Morro Agudo;SP;-20.731;-48.058
+Corrente;PI;-10.443;-45.162
+Alexânia;GO;-16.082;-48.507
+Nazaré;BA;-13.035;-39.014
+São José da Lapa;MG;-19.701;-43.955
+Triunfo;RS;-29.943;-51.718
+Miracema;RJ;-21.412;-42.197
+Redenção;CE;-4.226;-38.731
+Ipixuna do Pará;PA;-2.558;-47.494
+Macau;RN;-5.115;-36.634
+Pirenópolis;GO;-15.853;-48.959
+Concórdia do Pará;PA;-1.991;-47.949
+Sacramento;MG;-19.865;-47.440
+Marapanim;PA;-0.714;-47.694
+Ibimirim;PE;-8.541;-37.690
+Brasiléia;AC;-11.010;-68.748
+Camanducaia;MG;-22.755;-46.145
+Miguel Pereira;RJ;-22.454;-43.469
+Imbé;RS;-29.975;-50.128
+Inajá;PE;-8.903;-37.827
+Nova Olinda do Norte;AM;-3.888;-59.094
+São Bernardo;MA;-3.361;-42.418
+Juquitiba;SP;-23.932;-47.069
+Pitangui;MG;-19.683;-44.890
+Barra da Estiva;BA;-13.626;-41.327
+Paripiranga;BA;-10.688;-37.862
+São Sebastião da Boa Vista;PA;-1.718;-49.541
+Arame;MA;-4.885;-46.010
+Ibotirama;BA;-12.185;-43.221
+Ibatiba;ES;-20.236;-41.509
+Mirassol d'Oeste;MT;-15.675;-58.096
+Solânea;PB;-6.778;-35.697
+Cocalzinho de Goiás;GO;-15.794;-48.776
+Formosa do Rio Preto;BA;-11.048;-45.193
+Vera Cruz;RS;-29.715;-52.506
+Brasil Novo;PA;-3.262;-52.668
+Caririaçu;CE;-7.042;-39.284
+Elói Mendes;MG;-21.610;-45.565
+Queimadas;BA;-10.978;-39.624
+Capão do Leão;RS;-31.763;-52.484
+Jaguarão;RS;-32.566;-53.376
+Porto da Folha;SE;-9.917;-37.278
+Mantena;MG;-18.782;-40.980
+Timbiras;MA;-4.255;-43.941
+Marco;CE;-3.124;-40.147
+Sobradinho;BA;-9.455;-40.823
+Guabiruba;SC;-27.086;-48.981
+Batalha;PI;-4.024;-42.078
+Propriá;SE;-10.211;-36.840
+Nova Esperança;PR;-23.184;-52.205
+Jacareacanga;PA;-6.224;-57.754
+São Joaquim;SC;-28.294;-49.932
+Aripuanã;MT;-10.167;-59.459
+Novo Cruzeiro;MG;-17.468;-41.875
+Laranjal Paulista;SP;-23.051;-47.837
+Jacutinga;MG;-22.286;-46.612
+Maracanã;PA;-0.765;-47.450
+Boa Vista do Ramos;AM;-2.970;-57.590
+Uruçuí;PI;-7.233;-44.550
+Ibirapitanga;BA;-14.164;-39.374
+Lapão;BA;-11.383;-41.832
+Piracaia;SP;-23.054;-46.358
+Aracoiaba;CE;-4.371;-38.814
+Milagres;CE;-7.313;-38.946
+Anagé;BA;-14.612;-41.136
+Água Preta;PE;-8.735;-35.499
+Campos Gerais;MG;-21.235;-45.759
+Tupaciguara;MG;-18.593;-48.705
+Igarapava;SP;-20.038;-47.747
+Nova Prata;RS;-28.784;-51.610
+Santa Helena;PR;-24.860;-54.333
+São João Nepomuceno;MG;-21.540;-43.011
+Humberto de Campos;MA;-2.598;-43.461
+Alagoa Grande;PB;-7.082;-35.600
+Miranda;MS;-20.241;-56.378
+Itapuranga;GO;-15.562;-49.949
+Vicência;PE;-7.657;-35.327
+Cândido Sales;BA;-15.505;-41.239
+Brodowski;SP;-20.991;-47.659
+Quijingue;BA;-10.753;-39.210
+Urucurituba;AM;-3.131;-58.155
+Goianésia do Pará;PA;-3.843;-49.097
+Nova Xavantina;MT;-14.673;-52.353
+São Lourenço do Oeste;SC;-26.359;-52.851
+Arapoti;PR;-24.158;-49.827
+Mojuí dos Campos;PA;-2.685;-54.640
+Três Passos;RS;-27.456;-53.932
+Minaçu;GO;-13.533;-48.220
+Ipameri;GO;-17.722;-48.160
+Anajatuba;MA;-3.264;-44.620
+Ilha Solteira;SP;-20.427;-51.344
+Astorga;PR;-23.233;-51.666
+Aimorés;MG;-19.496;-41.064
+São José do Norte;RS;-32.015;-52.042
+Alto Alegre do Pindaré;MA;-3.690;-45.903
+Luzilândia;PI;-3.458;-42.370
+Guaporé;RS;-28.846;-51.890
+Craíbas;AL;-9.618;-36.768
+Coração de Jesus;MG;-16.685;-44.365
+Pirapozinho;SP;-22.275;-51.500
+Tanabi;SP;-20.626;-49.649
+Itaí;SP;-23.418;-49.091
+Campos Sales;CE;-7.074;-40.376
+Manari;PE;-8.964;-37.628
+João Dourado;BA;-11.350;-41.664
+Guaraí;TO;-8.834;-48.510
+Maraú;BA;-14.103;-39.015
+Colniza;MT;-9.411;-59.023
+Taquari;RS;-29.800;-51.860
+Santa Maria do Pará;PA;-1.352;-47.576
+Ubiratã;PR;-24.545;-52.988
+São João dos Patos;MA;-6.495;-43.702
+Salvaterra;PA;-0.753;-48.517
+Murici;AL;-9.325;-35.970
+Wenceslau Guimarães;BA;-13.687;-39.479
+Ipixuna;AM;-7.051;-71.695
+Ilha de Itamaracá;PE;-7.748;-34.826
+Alcobaça;BA;-17.519;-39.196
+Nepomuceno;MG;-21.236;-45.236
+Itaporã;MS;-22.079;-54.789
+Ponta de Pedras;PA;-1.390;-48.871
+Cachoeira do Arari;PA;-1.011;-48.963
+Quatro Barras;PR;-25.366;-49.077
+Venda Nova do Imigrante;ES;-20.340;-41.135
+Poxoréu;MT;-15.837;-54.389
+Nossa Senhora das Dores;SE;-10.492;-37.193
+Rio Tinto;PB;-6.803;-35.081
+Garrafão do Norte;PA;-1.934;-47.053
+Santana;BA;-12.983;-44.051
+Taquaritinga do Norte;PE;-7.900;-36.050
+Senador José Porfírio;PA;-2.591;-51.954
+Santa Terezinha de Itaipu;PR;-25.447;-54.401
+Novo Aripuanã;AM;-5.121;-60.381
+Castro Alves;BA;-12.766;-39.428
+Três de Maio;RS;-27.773;-54.240
+Forquilha;CE;-3.798;-40.261
+Uauá;BA;-9.842;-39.482
+Condado;PE;-7.586;-35.106
+Piracanjuba;GO;-17.303;-49.018
+Soure;PA;-0.717;-48.523
+Cordeirópolis;SP;-22.482;-47.457
+Rio Preto da Eva;AM;-2.699;-59.700
+Icatu;MA;-2.776;-44.066
+João Lisboa;MA;-5.448;-47.401
+Ocara;CE;-4.491;-38.597
+Tamboril;CE;-4.832;-40.321
+Iaçu;BA;-12.767;-40.212
+Bonito;MS;-21.133;-56.483
+Santo Antônio do Sudoeste;PR;-26.070;-53.723
+Monte Sião;MG;-22.433;-46.573
+Martinópolis;SP;-22.146;-51.171
+Tapejara;RS;-28.068;-52.014
+Guaiúba;CE;-4.040;-38.637
+Capivari de Baixo;SC;-28.445;-48.958
+Pindoretama;CE;-4.028;-38.306
+Miguel Calmon;BA;-11.429;-40.595
+Limoeiro de Anadia;AL;-9.741;-36.503
+Bom Jesus de Goiás;GO;-18.215;-49.742
+Satuba;AL;-9.563;-35.824
+Valente;BA;-11.412;-39.462
+Cantanhede;MA;-3.633;-44.377
+Canhotinho;PE;-8.882;-36.191
+Pinheiral;RJ;-22.513;-44.001
+Pedra Azul;MG;-16.005;-41.297
+Senador Pompeu;CE;-5.588;-39.372
+Cruzeiro do Oeste;PR;-23.785;-53.073
+Canarana;BA;-11.685;-41.769
+Lagoa Grande;PE;-8.997;-40.272
+Bujaru;PA;-1.515;-48.045
+Mimoso do Sul;ES;-21.064;-41.366
+São João;PE;-8.876;-36.367
+Taquarituba;SP;-23.533;-49.244
+Paraopeba;MG;-19.274;-44.404
+Pedro do Rosário;MA;-2.973;-45.349
+Tacaratu;PE;-9.106;-38.150
+Boquim;SE;-11.147;-37.621
+Irauçuba;CE;-3.746;-39.783
+Carutapera;MA;-1.195;-46.020
+Santa Rita do Passa Quatro;SP;-21.710;-47.478
+Espera Feliz;MG;-20.650;-41.907
+Itambé;BA;-15.245;-40.624
+Santa Luzia do Paruá;MA;-2.629;-45.773
+Iraquara;BA;-12.249;-41.619
+Orleans;SC;-28.359;-49.291
+São Sebastião do Caí;RS;-29.587;-51.376
+São Geraldo do Araguaia;PA;-6.401;-48.555
+Pinheiros;ES;-18.406;-40.225
+Buritis;MG;-15.618;-46.423
+Reserva;PR;-24.650;-50.851
+Conceição do Mato Dentro;MG;-19.037;-43.425
+Itaporanga;PB;-7.304;-38.150
+Dois Córregos;SP;-22.366;-48.380
+Apiaí;SP;-24.510;-48.843
+Valparaíso;SP;-21.228;-50.868
+Nova Soure;BA;-11.233;-38.483
+Anastácio;MS;-20.484;-55.807
+Amélia Rodrigues;BA;-12.409;-38.759
+Ortigueira;PR;-24.208;-50.949
+São João do Paraíso;MG;-15.314;-42.014
+Tamandaré;PE;-8.760;-35.105
+Carmo do Cajuru;MG;-20.184;-44.771
+Agrestina;PE;-8.450;-35.950
+Ibiapina;CE;-3.923;-40.889
+Carambeí;PR;-24.918;-50.097
+Umbaúba;SE;-11.383;-37.658
+Macaparana;PE;-7.555;-35.453
+Jucás;CE;-6.525;-39.528
+Capinzal;SC;-27.344;-51.612
+Ladário;MS;-19.005;-57.602
+Carolina;MA;-7.333;-47.469
+Angatuba;SP;-23.490;-48.413
+Codajás;AM;-3.837;-62.057
+Porto Franco;MA;-6.338;-47.399
+Belo Oriente;MG;-19.220;-42.484
+Areia Branca;RN;-4.956;-37.137
+Brotas;SP;-22.284;-48.127
+Veranópolis;RS;-28.936;-51.549
+Jequitinhonha;MG;-16.434;-41.003
+Alto Alegre do Maranhão;MA;-4.213;-44.446
+São Gonçalo do Sapucaí;MG;-21.892;-45.595
+São Miguel;RN;-6.212;-38.497
+Porto Calvo;AL;-9.045;-35.398
+Santa Quitéria do Maranhão;MA;-3.516;-42.547
+Jardim;MS;-21.480;-56.138
+Conde;BA;-11.814;-37.611
+Candeias do Jamari;RO;-8.810;-63.696
+Igaci;AL;-9.537;-36.634
+Carandaí;MG;-20.954;-43.806
+Bataguassu;MS;-21.714;-52.422
+Três Coroas;RS;-29.517;-50.778
+Pinhalzinho;SC;-26.848;-52.992
+Viçosa;AL;-9.371;-36.241
+Independência;CE;-5.396;-40.309
+Cupira;PE;-8.617;-35.950
+Junqueiro;AL;-9.925;-36.476
+Miranda do Norte;MA;-3.569;-44.584
+Pereira Barreto;SP;-20.638;-51.109
+Matriz de Camaragibe;AL;-9.152;-35.533
+Ribas do Rio Pardo;MS;-20.443;-53.759
+Siqueira Campos;PR;-23.689;-49.834
+Pão de Açúcar;AL;-9.748;-37.437
+Encruzilhada do Sul;RS;-30.544;-52.522
+Bananeiras;PB;-6.750;-35.633
+Bambuí;MG;-20.006;-45.977
+Cajuru;SP;-21.275;-47.304
+Aurora;CE;-6.943;-38.968
+Piúma;ES;-20.835;-40.729
+Alto Alegre;RR;2.988;-61.304
+Pacaraima;RR;4.431;-61.146
+São João da Ponte;MG;-15.929;-44.008
+Goiás;GO;-15.934;-50.140
+Coronel Vivida;PR;-25.980;-52.568
+Traipu;AL;-9.971;-37.003
+Loanda;PR;-22.923;-53.137
+Aurora do Pará;PA;-2.134;-47.563
+Monte Alegre;RN;-6.068;-35.332
+Planalto;BA;-14.670;-40.471
+Quaraí;RS;-30.388;-56.451
+Piraí do Sul;PR;-24.526;-49.949
+Corinto;MG;-18.381;-44.456
+Santa Teresa;ES;-19.936;-40.600
+Mazagão;AP;-0.115;-51.289
+Santo Antônio de Posse;SP;-22.606;-46.919
+Capela do Alto;SP;-23.471;-47.735
+Nova Petrópolis;RS;-29.376;-51.112
+Laranjeiras;SE;-10.806;-37.172
+Morrinhos;CE;-3.229;-40.125
+Raul Soares;MG;-20.102;-42.453
+Aldeias Altas;MA;-4.628;-43.471
+Buritizeiro;MG;-17.351;-44.962
+Nova Alvorada do Sul;MS;-21.466;-54.384
+Pedra;PE;-8.501;-36.946
+Santa Rosa de Viterbo;SP;-21.473;-47.363
+Francisco Sá;MG;-16.478;-43.494
+Itaocara;RJ;-21.679;-42.082
+Dom Pedro;MA;-5.033;-44.436
+Barreira;CE;-4.287;-38.643
+Ivoti;RS;-29.591;-51.161
+Encantado;RS;-29.236;-51.870
+Minas Novas;MG;-17.219;-42.590
+Itabaiana;PB;-7.329;-35.333
+Governador Nunes Freire;MA;-2.126;-45.885
+Igaraçu do Tietê;SP;-22.509;-48.558
+Sarandi;RS;-27.944;-52.923
+Silvânia;GO;-16.659;-48.608
+Cambará;PR;-23.046;-50.074
+Colorado;PR;-22.838;-51.973
+Caculé;BA;-14.503;-42.222
+Alhandra;PB;-7.439;-34.914
+Vertentes;PE;-7.903;-35.988
+Santa Gertrudes;SP;-22.457;-47.530
+Tocantinópolis;TO;-6.329;-47.416
+Panelas;PE;-8.664;-36.006
+Feira Grande;AL;-9.900;-36.678
+Abaeté;MG;-19.158;-45.452
+Quissamã;RJ;-22.107;-41.472
+Trizidela do Vale;MA;-4.538;-44.628
+Valença do Piauí;PI;-6.408;-41.746
+Itaiópolis;SC;-26.336;-49.906
+Caracaraí;RR;1.816;-61.128
+Piranhas;AL;-9.624;-37.757
+Areia;PB;-6.963;-35.692
+Buriti Bravo;MA;-5.837;-43.834
+Macarani;BA;-15.574;-40.394
+Abadia de Goiás;GO;-16.757;-49.438
+Itinga do Maranhão;MA;-4.450;-47.526
+Inhapim;MG;-19.549;-42.120
+Beruri;AM;-3.902;-61.371
+Olindina;BA;-11.367;-38.333
+Santo Antônio;RN;-6.311;-35.479
+Riachão;MA;-7.362;-46.617
+São José do Vale do Rio Preto;RJ;-22.151;-42.924
+Diamantino;MT;-14.409;-56.446
+Santa Bárbara do Pará;PA;-1.224;-48.294
+Icapuí;CE;-4.713;-37.355
+Pirajuí;SP;-21.999;-49.457
+Alta Floresta D'Oeste;RO;-11.928;-61.995
+Muzambinho;MG;-21.376;-46.526
+Serro;MG;-18.604;-43.379
+Monte Aprazível;SP;-20.773;-49.714
+Ceres;GO;-15.308;-49.598
+Bom Jesus dos Perdões;SP;-23.135;-46.465
+Teodoro Sampaio;SP;-22.533;-52.168
+Guapiaçu;SP;-20.795;-49.220
+Iracemápolis;SP;-22.581;-47.519
+Ecoporanga;ES;-18.373;-40.831
+Matinha;MA;-3.101;-45.034
+Paraguaçu;MG;-21.533;-45.766
+Arroio do Meio;RS;-29.401;-51.945
+Medeiros Neto;BA;-17.374;-40.221
+Ibiá;MG;-19.478;-46.539
+Matupá;MT;-10.057;-54.933
+Cunha;SP;-23.074;-44.960
+Uruburetama;CE;-3.625;-39.508
+Cedro;CE;-6.607;-39.062
+Araçariguama;SP;-23.439;-47.061
+Senador Guiomard;AC;-10.150;-67.737
+Orobó;PE;-7.745;-35.602
+São Francisco de Paula;RS;-29.448;-50.584
+Pio XII;MA;-3.894;-45.170
+Riachão das Neves;BA;-11.746;-44.910
+São Miguel do Guaporé;RO;-11.694;-62.711
+Cerqueira César;SP;-23.036;-49.166
+Parelhas;RN;-6.688;-36.658
+Feira Nova;PE;-7.951;-35.389
+Herval d'Oeste;SC;-27.194;-51.495
+Camacan;BA;-15.419;-39.496
+São João do Piauí;PI;-8.358;-42.247
+Presidente Getúlio;SC;-27.051;-49.623
+Poço Verde;SE;-10.708;-38.183
+Mari;PB;-7.060;-35.319
+Assaré;CE;-6.874;-39.875
+Uruçuca;BA;-14.593;-39.284
+Acreúna;GO;-17.396;-50.377
+Perdões;MG;-21.091;-45.091
+Mata Grande;AL;-9.118;-37.734
+Igreja Nova;AL;-10.125;-36.662
+Ibirubá;RS;-28.628;-53.090
+Schroeder;SC;-26.413;-49.073
+Santa Vitória;MG;-18.839;-50.121
+Itapaci;GO;-14.951;-49.549
+Ibicaraí;BA;-14.865;-39.588
+Silva Jardim;RJ;-22.651;-42.392
+Ituberá;BA;-13.732;-39.149
+Caaporã;PB;-7.516;-34.908
+São Miguel do Araguaia;GO;-13.275;-50.163
+Jandaia do Sul;PR;-23.603;-51.643
+Apuí;AM;-7.197;-59.891
+Bastos;SP;-21.917;-50.733
+Ibicoara;BA;-13.411;-41.285
+Alagoa Nova;PB;-7.071;-35.758
+Jaguaruna;SC;-28.615;-49.026
+Santa Bárbara;BA;-11.958;-38.975
+Tanhaçu;BA;-14.021;-41.248
+Teofilândia;BA;-11.489;-38.998
+Pedro Canário;ES;-18.030;-40.151
+Bela Vista;MS;-22.109;-56.521
+Conceição de Macabu;RJ;-22.085;-41.868
+Maracaçumé;MA;-2.043;-45.959
+Rolante;RS;-29.651;-50.576
+Caravelas;BA;-17.732;-39.266
+Quixeré;CE;-5.074;-37.989
+Laje;BA;-13.182;-39.425
+Palmeirândia;MA;-2.645;-44.895
+Paulistana;PI;-8.144;-41.150
+Chopinzinho;PR;-25.856;-52.523
+Princesa Isabel;PB;-7.737;-37.993
+Iguaí;BA;-14.756;-40.089
+Cantá;RR;2.610;-60.597
+Tambaú;SP;-21.705;-47.274
+Fátima do Sul;MS;-22.374;-54.514
+Jaboticatubas;MG;-19.514;-43.745
+Cassilândia;MS;-19.113;-51.734
+Lajinha;MG;-20.151;-41.623
+Riacho das Almas;PE;-8.062;-35.847
+Conceição da Feira;BA;-12.506;-38.999
+Mirador;MA;-6.371;-44.363
+São Sepé;RS;-30.161;-53.565
+São Marcos;RS;-28.971;-51.068
+Carmo do Rio Claro;MG;-20.973;-46.119
+Urussanga;SC;-28.518;-49.321
+Divino;MG;-20.614;-42.149
+Chaves;PA;-0.160;-49.988
+São João de Pirabas;PA;-0.769;-47.174
+São Domingos do Araguaia;PA;-5.538;-48.733
+Boca da Mata;AL;-9.641;-36.220
+Itapecerica;MG;-20.473;-45.126
+Cordeiro;RJ;-22.029;-42.361
+São Jerônimo;RS;-29.959;-51.722
+Coreaú;CE;-3.533;-40.657
+Nhamundá;AM;-2.186;-56.713
+Caxambu;MG;-21.977;-44.933
+Governador Mangabeira;BA;-12.602;-39.043
+Guapó;GO;-16.831;-49.532
+Santa Luzia do Pará;PA;-1.517;-46.942
+Nova Esperança do Piriá;PA;-2.269;-46.966
+Oliveira dos Brejinhos;BA;-12.317;-42.896
+Chã Grande;PE;-8.238;-35.462
+Monte Santo de Minas;MG;-21.190;-46.980
+Itatira;CE;-4.607;-39.654
+Ervália;MG;-20.840;-42.657
+Capanema;PR;-25.672;-53.809
+São José da Laje;AL;-9.010;-36.058
+Campestre;MG;-21.711;-46.246
+Paraisópolis;MG;-22.554;-45.780
+Olho d'Água das Flores;AL;-9.536;-37.294
+Ibirama;SC;-27.057;-49.518
+Itambacuri;MG;-18.036;-41.683
+Paramirim;BA;-13.443;-42.239
+Porto Real;RJ;-22.420;-44.290
+Curionópolis;PA;-6.091;-49.541
+Altinho;PE;-8.490;-36.059
+Lambari;MG;-21.976;-45.350
+Piatã;BA;-13.152;-41.773
+Junqueirópolis;SP;-21.515;-51.434
+Conselheiro Pena;MG;-19.172;-41.472
+São Felipe;BA;-12.847;-39.089
+Manhumirim;MG;-20.358;-41.958
+Peritoró;MA;-4.383;-44.333
+Turmalina;MG;-17.286;-42.730
+Salgado;SE;-11.032;-37.475
+Chorozinho;CE;-4.300;-38.497
+Tapauá;AM;-5.628;-63.183
+Potim;SP;-22.843;-45.251
+Paulo Ramos;MA;-4.445;-45.239
+Buri;SP;-23.797;-48.593
+Monte Alegre de Minas;MG;-18.871;-48.881
+Cachoeirinha;PE;-8.486;-36.233
+Flores;PE;-7.866;-37.975
+Três Barras;SC;-26.106;-50.322
+Regente Feijó;SP;-22.221;-51.303
+Palmas de Monte Alto;BA;-14.267;-43.162
+Barroso;MG;-21.187;-43.976
+Mâncio Lima;AC;-7.614;-72.896
+Quiterianópolis;CE;-5.843;-40.701
+Aquidabã;SE;-10.283;-37.033
+Mutuípe;BA;-13.229;-39.505
+Nova Hartz;RS;-29.583;-50.902
+Castilho;SP;-20.872;-51.487
+Pompéia;SP;-22.109;-50.172
+Simonésia;MG;-20.124;-42.001
+Rio Verde de Mato Grosso;MS;-18.918;-54.844
+Belmonte;BA;-15.863;-38.883
+Vazante;MG;-17.987;-46.908
+Ampére;PR;-25.915;-53.473
+Rio Bananal;ES;-19.265;-40.333
+Cândido Mendes;MA;-1.447;-45.717
+São Joaquim do Monte;PE;-8.432;-35.804
+Medina;MG;-16.223;-41.477
+Monte Azul;MG;-15.155;-42.859
+Tonantins;AM;-2.873;-67.802
+Vargem Alta;ES;-20.671;-41.007
+Cafelândia;PR;-24.618;-53.320
+Tibagi;PR;-24.509;-50.414
+Mucajaí;RR;2.430;-60.900
+Lucélia;SP;-21.720;-51.019
+Engenheiro Coelho;SP;-22.488;-47.215
+Presidente Médici;RO;-11.176;-61.901
+Crisópolis;BA;-11.511;-38.150
+Itaparica;BA;-12.888;-38.679
+Pauini;AM;-7.714;-66.976
+Tupanciretã;RS;-29.081;-53.836
+Rio Formoso;PE;-8.664;-35.159
+Carira;SE;-10.358;-37.701
+Garuva;SC;-26.027;-48.855
+Porto Real do Colégio;AL;-10.186;-36.840
+Realeza;PR;-25.767;-53.527
+Ipanema;MG;-19.801;-41.713
+Rubiataba;GO;-15.164;-49.803
+Ourolândia;BA;-10.970;-41.083
+Buritirama;BA;-10.708;-43.631
+Mundo Novo;MS;-23.938;-54.271
+Cuité;PB;-6.485;-36.157
+Contenda;PR;-25.676;-49.535
+Caraúbas;RN;-5.793;-37.557
+Araripe;CE;-7.213;-40.046
+Buriti dos Lopes;PI;-3.175;-41.867
+Itaquiraí;MS;-23.474;-54.185
+Careiro da Várzea;AM;-3.221;-59.826
+Araçoiaba;PE;-7.790;-35.091
+Cantagalo;RJ;-21.981;-42.368
+Rafael Jambeiro;BA;-12.408;-39.501
+Epitaciolândia;AC;-11.018;-68.735
+Bequimão;MA;-2.449;-44.783
+Jussara;GO;-15.865;-50.868
+Andirá;PR;-23.051;-50.229
+Cocos;BA;-14.184;-44.534
+Terra Santa;PA;-2.104;-56.487
+Nordestina;BA;-10.823;-39.428
+Paranapanema;SP;-23.389;-48.723
+Montanha;ES;-18.127;-40.363
+Orós;CE;-6.244;-38.914
+Papanduva;SC;-26.370;-50.144
+São Vicente Ferrer;MA;-2.894;-44.880
+Lagoa de Itaenga;PE;-7.936;-35.290
+Cesário Lange;SP;-23.227;-47.953
+Nova Granada;SP;-20.534;-49.314
+Urucará;AM;-2.536;-57.760
+Boquira;BA;-12.823;-42.731
+Lagoa Formosa;MG;-18.779;-46.408
+Morro da Fumaça;SC;-28.651;-49.210
+Guaranésia;MG;-21.299;-46.803
+Castelo do Piauí;PI;-5.322;-41.553
+Palmital;SP;-22.789;-50.218
+Seara;SC;-27.149;-52.311
+Pariquera-Açu;SP;-24.715;-47.881
+Canto do Buriti;PI;-8.110;-42.944
+Miguelópolis;SP;-20.179;-48.032
+Pindobaçu;BA;-10.743;-40.363
+São José de Piranhas;PB;-7.121;-38.502
+Carnaíba;PE;-7.805;-37.794
+Água Branca;AL;-9.261;-37.936
+São José da Coroa Grande;PE;-8.898;-35.148
+Vila Rica;MT;-10.012;-51.116
+Chapada dos Guimarães;MT;-15.461;-55.750
+Aveiro;PA;-3.606;-55.332
+Barão de Grajaú;MA;-6.756;-43.024
+Formoso do Araguaia;TO;-11.797;-49.529
+Itatinga;SP;-23.102;-48.616
+Barro;CE;-7.177;-38.782
+Afrânio;PE;-8.500;-41.000
+Taquarana;AL;-9.645;-36.497
+Butiá;RS;-30.120;-51.962
+Wenceslau Braz;PR;-23.874;-49.803
+Ibirataia;BA;-14.067;-39.641
+Caraí;MG;-17.189;-41.695
+Encruzilhada;BA;-15.531;-40.909
+Matelândia;PR;-25.241;-53.996
+Guaratinga;BA;-16.584;-39.783
+Bom Jesus do Tocantins;PA;-5.051;-48.609
+Pastos Bons;MA;-6.602;-44.077
+Madre de Deus;BA;-12.741;-38.621
+Itapororoca;PB;-6.830;-35.247
+Horizontina;RS;-27.626;-54.308
+Rio Maria;PA;-7.311;-50.048
+Morretes;PR;-25.477;-48.834
+São Gabriel;BA;-11.229;-41.912
+Xapuri;AC;-10.652;-68.504
+Varzelândia;MG;-15.701;-44.028
+Presidente Olegário;MG;-18.418;-46.418
+Belterra;PA;-2.636;-54.937
+Potirendaba;SP;-21.043;-49.377
+São Raimundo das Mangabeiras;MA;-7.022;-45.481
+Itaobim;MG;-16.562;-41.503
+Matipó;MG;-20.284;-42.341
+Pedra Preta;MT;-16.623;-54.474
+Marechal Floriano;ES;-20.413;-40.683
+Itajuípe;BA;-14.678;-39.375
+Aroeiras;PB;-7.545;-35.708
+Ubaíra;BA;-13.268;-39.663
+Manga;MG;-14.756;-43.932
+Belo Campo;BA;-15.038;-41.260
+Porto Grande;AP;0.713;-51.413
+Ilhota;SC;-26.900;-48.827
+Reriutaba;CE;-4.142;-40.582
+Morros;MA;-2.864;-44.039
+Ribeirãozinho do Maranhão;MA;-5.749;-47.361
+Pirapora do Bom Jesus;SP;-23.397;-47.003
+Taió;SC;-27.116;-49.998
+Quitandinha;PR;-25.872;-49.498
+Ribeirão Branco;SP;-24.221;-48.766
+Fundão;ES;-19.933;-40.407
+Colina;SP;-20.714;-48.541
+Pancas;ES;-19.225;-40.851
+Parnamirim;PE;-8.091;-39.578
+Lagoa do Carro;PE;-7.845;-35.320
+Picuí;PB;-6.555;-36.349
+Ourém;PA;-1.548;-47.119
+Cachoeira do Piriá;PA;-1.671;-46.529
+São João Batista;MA;-2.955;-44.807
+Águas Formosas;MG;-17.082;-40.936
+Ponto Novo;BA;-10.862;-40.134
+Lagoa da Canoa;AL;-9.830;-36.738
+Pontalina;GO;-17.526;-49.449
+Solonópole;CE;-5.733;-39.008
+São Benedito do Rio Preto;MA;-3.334;-43.528
+Capoeiras;PE;-8.735;-36.627
+Serra Preta;BA;-12.160;-39.332
+Muniz Freire;ES;-20.464;-41.413
+Baependi;MG;-21.959;-44.890
+Campo do Brito;SE;-10.733;-37.493
+Serrita;PE;-7.933;-39.296
+Varjota;CE;-4.194;-40.477
+Esperantinópolis;MA;-4.883;-44.688
+Conceição;PB;-7.562;-38.509
+Nazaré Paulista;SP;-23.181;-46.395
+Urucuia;MG;-16.133;-45.742
+Terra Roxa;PR;-24.157;-54.097
+Carlos Chagas;MG;-17.703;-40.766
+Guará;SP;-20.428;-47.824
+Sanharó;PE;-8.361;-36.566
+Sapeaçu;BA;-12.728;-39.182
+Filadélfia;BA;-10.741;-40.133
+Areia Branca;SE;-10.758;-37.315
+Alcântara;MA;-2.408;-44.418
+Alpinópolis;MG;-20.864;-46.388
+Cairu;BA;-13.487;-39.044
+Balneário Gaivota;SC;-29.157;-49.579
+Tijucas do Sul;PR;-25.928;-49.199
+Governador Celso Ramos;SC;-27.315;-48.559
+Floresta do Araguaia;PA;-7.554;-49.713
+Carmópolis de Minas;MG;-20.541;-44.635
+Aragarças;GO;-15.898;-52.251
+Belém do São Francisco;PE;-8.758;-38.964
+Baixa Grande;BA;-11.960;-40.168
+Miracema do Tocantins;TO;-9.567;-48.392
+Paraibano;MA;-6.433;-43.984
+Miracatu;SP;-24.281;-47.460
+Júlio de Castilhos;RS;-29.227;-53.682
+Taperoá;BA;-13.538;-39.099
+São João do Rio do Peixe;PB;-6.729;-38.449
+Altônia;PR;-23.874;-53.902
+Ituaçu;BA;-13.813;-41.297
+Riachão do Dantas;SE;-11.069;-37.725
+Fátima;BA;-10.600;-38.217
+Comodoro;MT;-13.659;-59.794
+Farias Brito;CE;-6.931;-39.566
+Remígio;PB;-6.903;-35.834
+Jaguaripe;BA;-13.113;-38.896
+Luz;MG;-19.801;-45.686
+Fortim;CE;-4.450;-37.783
+Massaranduba;SC;-26.611;-49.008
+Balneário Arroio do Silva;SC;-28.984;-49.413
+Augustinópolis;TO;-5.466;-47.888
+Não-Me-Toque;RS;-28.459;-52.821
+Canutama;AM;-6.534;-64.383
+Jucurutu;RN;-6.034;-37.020
+Monte Azul Paulista;SP;-20.907;-48.641
+Abaré;BA;-8.721;-39.115
+Tibau do Sul;RN;-6.187;-35.092
+Cocal do Sul;SC;-28.601;-49.326
+Sapucaia;RJ;-21.995;-42.914
+Olho d'Água das Cunhãs;MA;-4.139;-45.120
+Terra Boa;PR;-23.768;-52.444
+Águas de Lindóia;SP;-22.476;-46.633
+Boqueirão;PB;-7.482;-36.135
+Pouso Redondo;SC;-27.258;-49.934
+Água Branca;PI;-5.890;-42.638
+Ingá;PB;-7.268;-35.613
+Itaberá;SP;-23.862;-49.137
+Placas;PA;-3.868;-54.220
+Elias Fausto;SP;-23.043;-47.374
+Terenos;MS;-20.442;-54.860
+Indiara;GO;-17.142;-49.987
+Amaraji;PE;-8.376;-35.452
+Campos Belos;GO;-13.037;-46.772
+Anicuns;GO;-16.461;-49.962
+Itanhém;BA;-17.166;-40.330
+Itapiúna;CE;-4.564;-38.922
+Formosa da Serra Negra;MA;-6.435;-46.191
+Balneário Rincão;SC;-28.834;-49.236
+Marechal Thaumaturgo;AC;-8.941;-72.792
+Hidrolândia;CE;-4.408;-40.438
+Perdizes;MG;-19.353;-47.293
+Água Clara;MS;-20.450;-52.867
+Pirapemas;MA;-3.727;-44.223
+Anori;AM;-3.773;-61.644
+Campina Verde;MG;-19.536;-49.486
+Una;BA;-15.293;-39.075
+Mairi;BA;-11.711;-40.149
+São Luís Gonzaga do Maranhão;MA;-4.380;-44.670
+Antonina;PR;-25.429;-48.712
+Croatá;CE;-4.400;-40.911
+Matões do Norte;MA;-3.632;-44.556
+Pocinhos;PB;-7.077;-36.061
+Cafarnaum;BA;-11.694;-41.468
+Cariré;CE;-3.951;-40.473
+Envira;AM;-7.433;-70.023
+Mendes;RJ;-22.527;-43.733
+Camocim de São Félix;PE;-8.359;-35.762
+Corbélia;PR;-24.799;-53.307
+Porteiras;CE;-7.535;-39.118
+Carlópolis;PR;-23.425;-49.721
+Paraibuna;SP;-23.386;-45.662
+Otacílio Costa;SC;-27.483;-50.122
+Rio Claro;RJ;-22.723;-44.136
+Pio IX;PI;-6.838;-40.579
+Presidente Sarney;MA;-2.591;-45.364
+Sumé;PB;-7.672;-36.880
+São Francisco de Assis;RS;-29.550;-55.131
+Cruz do Espírito Santo;PB;-7.140;-35.086
+São Miguel do Tapuio;PI;-5.504;-41.323
+Rio Pomba;MG;-21.275;-43.179
+Cipó;BA;-11.100;-38.517
+Dianópolis;TO;-11.626;-46.820
+Alto Araguaia;MT;-17.315;-53.215
+Santo Anastácio;SP;-21.977;-51.652
+Peçanha;MG;-18.549;-42.557
+Arroio Grande;RS;-32.238;-53.087
+Dormentes;PE;-8.447;-40.771
+Carnaubal;CE;-4.167;-40.943
+Borda da Mata;MG;-22.274;-46.165
+Lima Duarte;MG;-21.843;-43.793
+Abadiânia;GO;-16.204;-48.707
+Porciúncula;RJ;-20.963;-42.041
+Capistrano;CE;-4.470;-38.901
+Major Isidoro;AL;-9.532;-36.985
+Nova Era;MG;-19.761;-43.029
+Tanque Novo;BA;-13.546;-42.491
+Barcelos;AM;-0.975;-62.924
+Vila Bela da Santíssima Trindade;MT;-15.008;-59.951
+Abelardo Luz;SC;-26.565;-52.328
+Ubaitaba;BA;-14.313;-39.323
+São Domingos do Prata;MG;-19.865;-42.968
+Brasnorte;MT;-12.155;-57.979
+Souto Soares;BA;-12.089;-41.638
+Piratini;RS;-31.448;-53.104
+Jaicós;PI;-7.359;-41.138
+Carmo;RJ;-21.934;-42.609
+Buritama;SP;-21.067;-50.148
+Umirim;CE;-3.677;-39.350
+Apicum-Açu;MA;-1.492;-45.088
+Viradouro;SP;-20.873;-48.297
+Banabuiú;CE;-5.310;-38.921
+Correntes;PE;-9.129;-36.330
+Monsenhor Tabosa;CE;-4.789;-40.063
+Tejuçuoca;CE;-3.989;-39.581
+Santo Antônio do Amparo;MG;-20.946;-44.919
+Cristinápolis;SE;-11.476;-37.755
+Resplendor;MG;-19.326;-41.255
+Malacacheta;MG;-17.842;-42.077
+Paulino Neves;MA;-2.719;-42.533
+Alumínio;SP;-23.535;-47.262
+Ipaba;MG;-19.414;-42.419
+Mata Roma;MA;-3.625;-43.111
+Crixás;GO;-14.549;-49.969
+São José dos Quatro Marcos;MT;-15.621;-58.176
+Venturosa;PE;-8.575;-36.874
+Amarante;PI;-6.241;-42.855
+Coronel João Sá;BA;-10.284;-37.926
+São Francisco do Guaporé;RO;-12.052;-63.568
+Passagem Franca;MA;-6.180;-43.784
+Porto Acre;AC;-9.588;-67.533
+Cidreira;RS;-30.161;-50.234
+Jaguaretama;CE;-5.613;-38.767
+Gonçalves Dias;MA;-5.151;-44.299
+Itajobi;SP;-21.318;-49.054
+Arinos;MG;-15.917;-46.106
+Piritiba;BA;-11.730;-40.555
+Condeúba;BA;-14.895;-41.969
+Serra Dourada;BA;-12.761;-43.950
+Jenipapo dos Vieiras;MA;-5.371;-45.636
+Juazeirinho;PB;-7.068;-36.578
+Iati;PE;-9.046;-36.846
+Balneário Barra do Sul;SC;-26.456;-48.612
+Ibititá;BA;-11.547;-41.978
+Bom Sucesso;MG;-21.033;-44.758
+Quipapá;PE;-8.828;-36.012
+Bacabeira;MA;-2.971;-44.316
+Cássia;MG;-20.583;-46.922
+Itacarambi;MG;-15.102;-44.092
+Alto Paraíso;RO;-9.713;-63.321
+Sítio Novo;MA;-5.878;-46.699
+Coaraci;BA;-14.641;-39.551
+Itarantim;BA;-15.660;-40.066
+São Paulo do Potengi;RN;-5.895;-35.763
+Serafina Corrêa;RS;-28.712;-51.935
+Padre Paraíso;MG;-17.072;-41.524
+Santana do Cariri;CE;-7.188;-39.737
+Itapiranga;SC;-27.169;-53.712
+Regeneração;PI;-6.238;-42.688
+Salitre;CE;-7.284;-40.461
+Ribeirópolis;SE;-10.539;-37.436
+Rosana;SP;-22.580;-53.059
+Piquet Carneiro;CE;-5.804;-39.418
+Piranga;MG;-20.685;-43.300
+Poção de Pedras;MA;-4.750;-44.933
+Fortuna;MA;-5.733;-44.158
+Joaquim Gomes;AL;-9.133;-35.748
+Demerval Lobão;PI;-5.358;-42.676
+Pradópolis;SP;-21.359;-48.066
+Araruna;PB;-6.532;-35.740
+São Caetano de Odivelas;PA;-0.750;-48.020
+São João do Soter;MA;-5.114;-43.810
+Água Azul do Norte;PA;-6.791;-50.467
+Altinópolis;SP;-21.023;-47.373
+Cariús;CE;-6.537;-39.497
+Gameleira;PE;-8.584;-35.387
+Boa Vista do Tupim;BA;-12.660;-40.609
+Madalena;CE;-4.857;-39.577
+Guapiara;SP;-24.185;-48.533
+Caconde;SP;-21.529;-46.644
+São Vicente Férrer;PE;-7.591;-35.491
+Orizona;GO;-17.031;-48.296
+Itaquitinga;PE;-7.668;-35.102
+Pitimbu;PB;-7.471;-34.809
+São Simão;GO;-18.991;-50.544
+Piancó;PB;-7.198;-37.929
+Macatuba;SP;-22.502;-48.711
+Sengés;PR;-24.113;-49.464
+Ibipeba;BA;-11.641;-42.011
+Juquiá;SP;-24.321;-47.635
+Batalha;AL;-9.678;-37.125
+Plácido de Castro;AC;-10.276;-67.150
+Santa Margarida;MG;-20.384;-42.251
+Fartura;SP;-23.388;-49.510
+Santa Juliana;MG;-19.309;-47.524
+Jussara;BA;-11.047;-41.969
+Santa Maria das Barreiras;PA;-8.855;-49.722
+Indiaroba;SE;-11.519;-37.512
+Cabaceiras do Paraguaçu;BA;-12.536;-39.191
+Quixelô;CE;-6.254;-39.202
+Mundo Novo;BA;-11.859;-40.472
+Nova Resende;MG;-21.126;-46.420
+Araçagi;PB;-6.853;-35.381
+Bacuri;MA;-1.703;-45.134
+Cerejeiras;RO;-13.189;-60.812
+Getúlio Vargas;RS;-27.890;-52.228
+Xangri-lá;RS;-29.801;-50.044
+Alvarães;AM;-3.200;-64.833
+Lagoa da Confusão;TO;-10.794;-49.624
+Itororó;BA;-15.117;-40.070
+Cafelândia;SP;-21.802;-49.610
+Normandia;RR;3.881;-59.623
+Santo Antônio de Leverger;MT;-15.866;-56.077
+Poço Fundo;MG;-21.781;-45.965
+Mário Campos;MG;-20.056;-44.188
+Raposos;MG;-19.967;-43.804
+Central;BA;-11.154;-42.081
+Uiramutã;RR;4.596;-60.168
+Sananduva;RS;-27.950;-51.807
+Barra de Santo Antônio;AL;-9.400;-35.500
+Marmeleiro;PR;-26.149;-53.026
+Canudos;BA;-9.904;-39.142
+Tururu;CE;-3.581;-39.437
+Mangueirinha;PR;-25.941;-52.176
+Vitória do Xingu;PA;-2.880;-52.010
+Belém;PB;-6.747;-35.519
+Frecheirinha;CE;-3.760;-40.816
+Cajari;MA;-3.321;-45.011
+Novo Airão;AM;-2.621;-60.944
+Amajari;RR;3.654;-61.417
+Tocantins;MG;-21.175;-43.018
+Tremedal;BA;-14.976;-41.411
+Utinga;BA;-12.082;-41.094
+Caiapônia;GO;-16.957;-51.810
+Cajueiro;AL;-9.397;-36.154
+Faxinal;PR;-24.001;-51.320
+São Lourenço da Serra;SP;-23.853;-46.943
+Itatim;BA;-12.712;-39.698
+Itirapina;SP;-22.253;-47.823
+Sátiro Dias;BA;-11.600;-38.600
+Bonito;BA;-11.966;-41.267
+Centro Novo do Maranhão;MA;-2.107;-46.128
+Colorado do Oeste;RO;-13.117;-60.542
+Japaratuba;SE;-10.593;-36.940
+Campanha;MG;-21.839;-45.400
+Tapejara;PR;-23.733;-52.873
+Neópolis;SE;-10.320;-36.579
+Agudo;RS;-29.645;-53.240
+Aporá;BA;-11.660;-38.081
+Correia Pinto;SC;-27.585;-50.361
+Jataúba;PE;-7.990;-36.496
+Tupi Paulista;SP;-21.381;-51.571
+Cacimba de Dentro;PB;-6.642;-35.790
+Lagoa Nova;RN;-6.115;-36.506
+Giruá;RS;-28.028;-54.350
+Nova Brasilândia D'Oeste;RO;-11.720;-62.316
+Sertanópolis;PR;-23.059;-51.036
+Tapiramutá;BA;-11.847;-40.791
+Guamaré;RN;-5.095;-36.325
+Piaçabuçu;AL;-10.409;-36.434
+Jacupiranga;SP;-24.692;-48.002
+Cumaru;PE;-8.006;-35.697
+Mirangaba;BA;-10.954;-40.576
+Iporã;PR;-24.003;-53.704
+Glória;BA;-9.339;-38.257
+Nova Olinda;CE;-7.092;-39.681
+Ferreiros;PE;-7.448;-35.244
+Jupi;PE;-8.712;-36.415
+Nova Olímpia;MT;-14.797;-57.288
+Igaporã;BA;-13.773;-42.714
+Conceição do Almeida;BA;-12.809;-39.164
+Jaguapitã;PR;-23.113;-51.532
+Caridade;CE;-4.232;-39.193
+Corupá;SC;-26.425;-49.243
+Campina da Lagoa;PR;-24.592;-52.799
+Tapurah;MT;-12.772;-56.554
+Mirante do Paranapanema;SP;-22.292;-51.906
+Meruoca;CE;-3.542;-40.455
+Maruim;SE;-10.738;-37.082
+Bonfim;RR;3.360;-59.833
+Atalaia do Norte;AM;-4.372;-70.192
+Itariri;SP;-24.289;-47.133
+Campinápolis;MT;-14.516;-52.895
+Colônia Leopoldina;AL;-8.917;-35.736
+Manaquiri;AM;-3.428;-60.459
+Cruzília;MG;-21.839;-44.808
+Cujubim;RO;-9.363;-62.585
+São Pedro do Sul;RS;-29.621;-54.179
+Passa Quatro;MG;-22.390;-44.967
+Pereiro;CE;-6.045;-38.461
+Nobres;MT;-14.720;-56.328
+Holambra;SP;-22.620;-47.060
+Charqueada;SP;-22.510;-47.778
+São Félix do Coribe;BA;-13.402;-44.195
+Itanhandu;MG;-22.296;-44.935
+Uarini;AM;-2.990;-65.108
+Barrocas;BA;-11.529;-39.078
+Teolândia;BA;-13.602;-39.491
+Vianópolis;GO;-16.742;-48.516
+Salto do Lontra;PR;-25.784;-53.309
+Malhada;BA;-14.336;-43.774
+Urandi;BA;-14.771;-42.655
+Palmitos;SC;-27.068;-53.161
+Piratininga;SP;-22.413;-49.135
+Pinhalzinho;SP;-22.780;-46.570
+Santa Cecília;SC;-26.961;-50.427
+Pedregulho;SP;-20.257;-47.477
+Canapi;AL;-9.127;-37.605
+Maraã;AM;-1.856;-65.581
+Messias;AL;-9.383;-35.842
+Presidente Dutra;BA;-11.296;-41.987
+Sumidouro;RJ;-22.050;-42.675
+Itagibá;BA;-14.284;-39.843
+Salinas da Margarida;BA;-12.871;-38.764
+Estrela de Alagoas;AL;-9.390;-36.760
+Cerro Azul;PR;-24.824;-49.261
+Santo Cristo;RS;-27.824;-54.663
+Cruz Machado;PR;-26.017;-51.347
+Bituruna;PR;-26.161;-51.553
+São João Evangelista;MG;-18.548;-42.763
+Ubatã;BA;-14.214;-39.523
+Biritinga;BA;-11.617;-38.800
+Rodrigues Alves;AC;-7.742;-72.647
+América Dourada;BA;-11.420;-41.488
+Natividade;RJ;-21.042;-41.973
+Brasilândia de Minas;MG;-17.010;-46.009
+Andorinha;BA;-10.345;-39.833
+Trairão;PA;-4.574;-55.944
+Espumoso;RS;-28.725;-52.850
+Uiraúna;PB;-6.518;-38.412
+Santa Luzia;PB;-6.872;-36.919
+Rio Paranaíba;MG;-19.194;-46.247
+São Francisco do Pará;PA;-1.169;-47.795
+Passo de Torres;SC;-29.316;-49.724
+Balneário Pinhal;RS;-30.247;-50.233
+Santa Brígida;BA;-9.736;-38.126
+Inhapi;AL;-9.219;-37.754
+Tarumã;SP;-22.747;-50.577
+Salesópolis;SP;-23.532;-45.846
+Alvinópolis;MG;-20.107;-43.049
+Cumaru do Norte;PA;-7.825;-50.773
+Dionísio Cerqueira;SC;-26.255;-53.640
+Pacaembu;SP;-21.562;-51.261
+Nova Ponte;MG;-19.198;-47.727
+Conchas;SP;-23.013;-48.008
+Guareí;SP;-23.373;-48.184
+Itamonte;MG;-22.284;-44.870
+Conceição do Lago-Açu;MA;-3.834;-44.893
+São João d'Aliança;GO;-14.706;-47.525
+Mozarlândia;GO;-14.745;-50.571
+Inhuma;PI;-6.668;-41.708
+Panorama;SP;-21.356;-51.860
+Imbaú;PR;-24.445;-50.761
+Joselândia;MA;-4.967;-44.700
+Restinga Sêca;RS;-29.813;-53.375
+Entre Rios de Minas;MG;-20.671;-44.066
+Candói;PR;-25.663;-52.126
+Teixeira;PB;-7.223;-37.254
+Botelhos;MG;-21.642;-46.394
+Triunfo;PE;-7.838;-38.102
+Tarumirim;MG;-19.281;-42.007
+Pindaí;BA;-14.493;-42.687
+Curuá;PA;-1.888;-55.117
+Rio Piracicaba;MG;-19.929;-43.174
+Lago Verde;MA;-3.957;-44.822
+Cambuci;RJ;-21.575;-41.911
+Senador La Rocque;MA;-5.443;-47.291
+Pedro Afonso;TO;-8.968;-48.175
+Presidente Kennedy;ES;-21.099;-41.047
+Capela;AL;-9.408;-36.074
+Puxinanã;PB;-7.161;-35.961
+Ibitiara;BA;-12.652;-42.218
+Barroquinha;CE;-3.019;-41.137
+Jacaraú;PB;-6.612;-35.293
+Tabatinga;SP;-21.717;-48.688
+Cândido de Abreu;PR;-24.567;-51.333
+Caapiranga;AM;-3.317;-61.200
+Fronteira;MG;-20.268;-49.199
+Coremas;PB;-7.014;-37.946
+Bela Vista do Paraíso;PR;-22.997;-51.191
+Araruna;PR;-23.932;-52.496
+Frei Paulo;SE;-10.549;-37.534
+Goianápolis;GO;-16.511;-49.024
+Terra Rica;PR;-22.709;-52.617
+Arroio dos Ratos;RS;-30.077;-51.729
+Patrocínio Paulista;SP;-20.639;-47.282
+Jacaraci;BA;-14.850;-42.433
+Tapes;RS;-30.673;-51.396
+Antas;BA;-10.400;-38.333
+Miraíma;CE;-3.569;-39.970
+São Félix do Araguaia;MT;-11.617;-50.669
+Davinópolis;MA;-5.558;-47.426
+Buerarema;BA;-14.959;-39.300
+Rosário Oeste;MT;-14.836;-56.428
+Capinópolis;MG;-18.682;-49.570
+Rebouças;PR;-25.621;-50.693
+Massaranduba;PB;-7.200;-35.789
+Presidente Bernardes;SP;-22.006;-51.553
+Monte Alegre de Sergipe;SE;-10.027;-37.562
+São Pedro da Água Branca;MA;-5.085;-48.429
+Tenente Portela;RS;-27.371;-53.758
+Sonora;MS;-17.577;-54.758
+Água Fria;BA;-11.867;-38.767
+Irupi;ES;-20.345;-41.641
+Milhã;CE;-5.675;-39.194
+Planalto;PR;-25.716;-53.766
+Acrelândia;AC;-9.828;-66.883
+Araputanga;MT;-15.471;-58.353
+Capitão Leônidas Marques;PR;-25.479;-53.614
+Manoel Ribas;PR;-24.516;-51.668
+Itagi;BA;-14.163;-40.006
+Chapadão do Céu;GO;-18.393;-52.666
+Valentim Gentil;SP;-20.422;-50.088
+Ipuã;SP;-20.438;-48.012
+Coronel Sapucaia;MS;-23.272;-55.529
+Clevelândia;PR;-26.396;-52.471
+Astolfo Dutra;MG;-21.315;-42.862
+Pindorama;SP;-21.186;-48.907
+Engenheiro Caldas;MG;-19.199;-42.047
+Bom Jesus do Galho;MG;-19.829;-42.316
+Simões;PI;-7.599;-40.818
+São Ludgero;SC;-28.326;-49.177
+Caldas;MG;-21.924;-46.386
+Severínia;SP;-20.809;-48.803
+Águas Vermelhas;MG;-15.747;-41.460
+Santa Maria do Cambucá;PE;-7.829;-35.881
+Lauro Müller;SC;-28.393;-49.397
+Santo Antônio dos Lopes;MA;-4.869;-44.360
+Martinho Campos;MG;-19.332;-45.237
+Nina Rodrigues;MA;-3.466;-43.905
+Itaú de Minas;MG;-20.739;-46.752
+Simplício Mendes;PI;-7.854;-41.910
+Mirandiba;PE;-8.119;-38.728
+São José do Cedro;SC;-26.455;-53.494
+Mansidão;BA;-10.716;-44.034
+Matias Barbosa;MG;-21.869;-43.319
+Cristópolis;BA;-12.234;-44.421
+Ipanguaçu;RN;-5.498;-36.855
+Maria da Fé;MG;-22.308;-45.375
+Jitaúna;BA;-14.019;-39.889
+Piên;PR;-26.098;-49.429
+Lagoa Real;BA;-14.035;-42.142
+Nova Trento;SC;-27.287;-48.930
+Ribeira do Amparo;BA;-11.047;-38.433
+Nova Bandeirantes;MT;-9.814;-57.862
+Santa Izabel do Oeste;PR;-25.821;-53.484
+Sobradinho;RS;-29.421;-53.029
+Italva;RJ;-21.421;-41.691
+Sítio do Quinto;BA;-10.350;-38.217
+Itaguara;MG;-20.392;-44.488
+Mogeiro;PB;-7.299;-35.479
+Jatobá;PE;-9.183;-38.269
+Tavares;PB;-7.636;-37.878
+Tracunhaém;PE;-7.805;-35.240
+Brazópolis;MG;-22.474;-45.608
+Jardim de Piranhas;RN;-6.379;-37.352
+Alagoinha;PE;-8.466;-36.776
+Adustina;BA;-10.533;-38.100
+Iracema;CE;-5.817;-38.300
+Aracatu;BA;-14.428;-41.462
+Nova Aurora;PR;-24.529;-53.256
+Coribe;BA;-13.829;-44.454
+Soledade;PB;-7.057;-36.363
+Deodápolis;MS;-22.276;-54.165
+Igarapé do Meio;MA;-3.661;-45.227
+Primavera;PE;-8.338;-35.355
+Capitão Enéas;MG;-16.324;-43.711
+Santa Luzia;BA;-15.429;-39.334
+Barra do Mendes;BA;-11.810;-42.059
+Borborema;SP;-21.620;-49.074
+Abre Campo;MG;-20.301;-42.478
+Flores de Goiás;GO;-14.449;-47.050
+Bicas;MG;-21.725;-43.059
+Nova Ipixuna;PA;-4.921;-49.077
+Tacaimbó;PE;-8.316;-36.293
+Alfredo Chaves;ES;-20.635;-40.750
+Acarape;CE;-4.224;-38.708
+Uruoca;CE;-3.314;-40.557
+Santa Cruz;PE;-8.240;-40.336
+Guajará;AM;-7.546;-72.584
+Rio Bonito do Iguaçu;PR;-25.491;-52.526
+Taperoá;PB;-7.206;-36.824
+São João do Araguaia;PA;-5.358;-48.791
+Carapebus;RJ;-22.187;-41.661
+Alto Santo;CE;-5.521;-38.272
+Ipiranga;PR;-25.024;-50.584
+Ibipitanga;BA;-12.882;-42.486
+Várzea da Roça;BA;-11.607;-40.137
+Nova Olinda do Maranhão;MA;-2.847;-45.695
+Mirinzal;MA;-2.065;-44.784
+Santo Amaro do Maranhão;MA;-2.500;-43.254
+Alterosa;MG;-21.249;-46.143
+Vila Valério;ES;-18.998;-40.389
+São Miguel do Tocantins;TO;-5.555;-47.575
+Lagoa dos Gatos;PE;-8.658;-35.900
+Felixlândia;MG;-18.758;-44.899
+Manoel Vitorino;BA;-14.145;-40.243
+Joaquim Pires;PI;-3.508;-42.198
+Governador Eugênio Barros;MA;-5.323;-44.247
+São José do Rio Claro;MT;-13.447;-56.721
+Areado;MG;-21.359;-46.146
+Itapetim;PE;-7.378;-37.190
+Sabinópolis;MG;-18.666;-43.084
+Ilha Comprida;SP;-24.741;-47.540
+Ibicuí;BA;-14.842;-39.987
+Itaporanga;SP;-23.708;-49.490
+Carmópolis;SE;-10.648;-36.989
+Santa Branca;SP;-23.397;-45.884
+Siderópolis;SC;-28.598;-49.424
+Paripueira;AL;-9.465;-35.552
+Morungaba;SP;-22.880;-46.792
+João Neiva;ES;-19.758;-40.386
+Alto Garças;MT;-16.944;-53.528
+Retirolândia;BA;-11.495;-39.426
+Alto Paraná;PR;-23.129;-52.319
+Papagaios;MG;-19.449;-44.748
+Pedro Velho;RN;-6.439;-35.221
+Santo Augusto;RS;-27.851;-53.777
+Candeias;MG;-20.767;-45.276
+Acajutiba;BA;-11.662;-38.017
+Serra Branca;PB;-7.483;-36.665
+Angical;BA;-12.007;-44.694
+Santa Adélia;SP;-21.243;-48.804
+Graça;CE;-4.046;-40.753
+Rio Azul;PR;-25.733;-50.796
+Pedro Alexandre;BA;-10.014;-37.894
+Quatis;RJ;-22.407;-44.258
+Baianópolis;BA;-12.306;-44.535
+Muqui;ES;-20.952;-41.346
+Alagoinha;PB;-6.950;-35.545
+Anadia;AL;-9.684;-36.304
+Orocó;PE;-8.620;-39.602
+Taguatinga;TO;-12.406;-46.434
+Gurinhém;PB;-7.124;-35.424
+Boninal;BA;-12.702;-41.828
+Itaipava do Grajaú;MA;-5.145;-45.791
+Brejo do Cruz;PB;-6.349;-37.498
+Carmo de Minas;MG;-22.122;-45.129
+Ladainha;MG;-17.632;-41.738
+Anapurus;MA;-3.672;-43.116
+Baixa Grande do Ribeiro;PI;-7.850;-45.214
+Santa Tereza do Oeste;PR;-25.052;-53.633
+Mirabela;MG;-16.263;-44.164
+Turvo;PR;-25.043;-51.530
+Urupês;SP;-21.202;-49.290
+Maranhãozinho;MA;-2.241;-45.851
+Saloá;PE;-8.976;-36.688
+Itapuí;SP;-22.233;-48.719
+Upanema;RN;-5.642;-37.258
+Guapé;MG;-20.762;-45.918
+Bujari;AC;-9.831;-67.952
+Jiquiriçá;BA;-13.257;-39.572
+Nonoai;RS;-27.362;-52.771
+Alexandria;RN;-6.413;-38.016
+Passo de Camaragibe;AL;-9.238;-35.493
+Lontras;SC;-27.166;-49.542
+São Pedro do Piauí;PI;-5.929;-42.719
+Caçu;GO;-18.557;-51.131
+Frei Miguelinho;PE;-7.941;-35.911
+Nova Veneza;SC;-28.637;-49.498
+Santa Luzia do Itanhy;SE;-11.351;-37.448
+Sítio do Mato;BA;-13.085;-43.465
+Boa Esperança;ES;-18.540;-40.296
+Itapagipe;MG;-19.909;-49.381
+Sangão;SC;-28.638;-49.129
+Aiuaba;CE;-6.574;-40.124
+Cerro Largo;RS;-28.149;-54.738
+Itaguaçu;ES;-19.802;-40.856
+Balsa Nova;PR;-25.584;-49.636
+Feliz;RS;-29.451;-51.306
+Joaíma;MG;-16.655;-41.025
+Mucambo;CE;-3.909;-40.747
+Grão Mogol;MG;-16.559;-42.890
+Montalvânia;MG;-14.423;-44.366
+Jurema;PE;-8.718;-36.136
+Ibateguara;AL;-8.973;-35.939
+Ipecaetá;BA;-12.300;-39.308
+Maribondo;AL;-9.577;-36.305
+Pedra Branca do Amapari;AP;0.779;-51.949
+Buenos Aires;PE;-7.726;-35.327
+Santa Leopoldina;ES;-20.099;-40.527
+Itatiaiuçu;MG;-20.197;-44.421
+Ipaussu;SP;-23.057;-49.627
+Camapuã;MS;-19.531;-54.044
+Serra do Mel;RN;-5.170;-37.029
+Barro Alto;BA;-11.761;-41.912
+Olinda Nova do Maranhão;MA;-2.998;-44.997
+Itinga;MG;-16.613;-41.765
+Miraí;MG;-21.195;-42.614
+Primeira Cruz;MA;-2.510;-43.438
+Nova Canaã;BA;-14.794;-40.142
+Ataléia;MG;-18.044;-41.110
+Iguatemi;MS;-23.680;-54.561
+São João do Triunfo;PR;-25.683;-50.297
+Mascote;BA;-15.563;-39.303
+Serrolândia;BA;-11.416;-40.302
+Uibaí;BA;-11.337;-42.133
+Várzea Nova;BA;-11.259;-40.942
+Magalhães de Almeida;MA;-3.396;-42.204
+Saboeiro;CE;-6.542;-39.907
+Tartarugalzinho;AP;1.506;-50.912
+Uruana;GO;-15.498;-49.688
+Auriflama;SP;-20.686;-50.555
+Canelinha;SC;-27.265;-48.768
+Paraíso do Norte;PR;-23.281;-52.602
+Brejetuba;ES;-20.146;-41.290
+Itapeva;MG;-22.768;-46.221
+Curiúva;PR;-24.033;-50.458
+Japoatã;SE;-10.347;-36.801
+Itaeté;BA;-12.986;-40.973
+Santa Isabel do Rio Negro;AM;-0.414;-65.019
+Alto Longá;PI;-5.251;-42.210
+Colares;PA;-0.937;-48.282
+Guaraniaçu;PR;-25.101;-52.878
+Turvo;SC;-28.926;-49.679
+Elesbão Veloso;PI;-6.202;-42.140
+Arez;RN;-6.194;-35.160
+Mallet;PR;-25.878;-50.821
+Umburanas;BA;-10.733;-41.326
+Pé de Serra;BA;-11.834;-39.613
+Bom Princípio;RS;-29.489;-51.353
+Rodeio;SC;-26.923;-49.366
+Mulungu do Morro;BA;-11.966;-41.639
+Rio de Contas;BA;-13.579;-41.811
+Caldeirão Grande;BA;-11.020;-40.303
+São João das Missões;MG;-14.884;-44.091
+Alvorada D'Oeste;RO;-11.342;-62.286
+Boa Nova;BA;-14.363;-40.208
+Tangará;RN;-6.199;-35.802
+Andaraí;BA;-12.807;-41.331
+Poté;MG;-17.807;-41.786
+Ubaporanga;MG;-19.635;-42.106
+Bocaiúva do Sul;PR;-25.206;-49.115
+São Simão;SP;-21.479;-47.551
+Chã de Alegria;PE;-8.001;-35.213
+Mamborê;PR;-24.319;-52.530
+Ivaí;PR;-25.011;-50.859
+Costa Marques;RO;-12.445;-64.227
+Nova Prata do Iguaçu;PR;-25.633;-53.347
+Wanderley;BA;-12.120;-43.888
+Igrapiúna;BA;-13.826;-39.142
+Peabiru;PR;-23.913;-52.343
+Rio do Antônio;BA;-14.411;-42.076
+Cedral;SP;-20.903;-49.268
+Cotegipe;BA;-12.028;-44.258
+Casinhas;PE;-7.741;-35.721
+Palmeirais;PI;-5.978;-43.063
+São Benedito do Sul;PE;-8.808;-35.952
+Bom Repouso;MG;-22.471;-46.145
+Quatá;SP;-22.247;-50.698
+Cardoso Moreira;RJ;-21.488;-41.616
+Paranhos;MS;-23.893;-55.431
+Candiba;BA;-14.411;-42.867
+Piçarra;PA;-6.438;-48.872
+Monte Belo;MG;-21.326;-46.368
+Joaquim Nabuco;PE;-8.624;-35.533
+Antônio Prado;RS;-28.858;-51.283
+Gravatal;SC;-28.331;-49.035
+Ilicínea;MG;-20.936;-45.833
+Assaí;PR;-23.373;-50.841
+Perdigão;MG;-19.953;-45.084
+Nioaque;MS;-21.135;-55.830
+Dom Feliciano;RS;-30.704;-52.108
+Mar de Espanha;MG;-21.867;-43.010
+Montividiu;GO;-17.444;-51.175
+Nova Crixás;GO;-14.099;-50.327
+Brejões;BA;-13.104;-39.796
+Palmares do Sul;RS;-30.258;-50.510
+Lagoa Dourada;MG;-20.914;-44.078
+Flórida Paulista;SP;-21.615;-51.174
+Apuiarés;CE;-3.949;-39.432
+Joanópolis;SP;-22.930;-46.276
+Lucena;PB;-6.900;-34.869
+Serra Azul;SP;-21.311;-47.566
+Marilândia;ES;-19.413;-40.542
+Nova Timboteua;PA;-1.206;-47.386
+Cidelândia;MA;-5.174;-47.782
+Ribeirão do Pinhal;PR;-23.417;-50.350
+Taguaí;SP;-23.452;-49.409
+Crissiumal;RS;-27.500;-54.101
+Buritirana;MA;-5.593;-47.018
+Boa Esperança do Sul;SP;-21.992;-48.391
+Mantenópolis;ES;-18.863;-41.123
+Miranorte;TO;-9.529;-48.590
+Campinorte;GO;-14.314;-49.152
+Nova Londrina;PR;-22.766;-52.985
+Eldorado;SP;-24.520;-48.108
+Manoel Urbano;AC;-8.839;-69.260
+Aragoiânia;GO;-16.912;-49.451
+Heliópolis;BA;-10.683;-38.286
+Campos Altos;MG;-19.696;-46.171
+Campo Alegre;SC;-26.193;-49.266
+Chapada Gaúcha;MG;-15.306;-45.618
+Itapejara d'Oeste;PR;-25.965;-52.816
+Fortaleza dos Nogueiras;MA;-6.964;-46.177
+Seringueiras;RO;-11.798;-63.031
+Pilar;PB;-7.267;-35.260
+Poço das Trincheiras;AL;-9.313;-37.286
+Barra de Santa Rosa;PB;-6.720;-36.061
+Ribeirão Claro;PR;-23.194;-49.758
+Presidente Jânio Quadros;BA;-14.689;-41.678
+Bonito;PA;-1.363;-47.307
+Sete Barras;SP;-24.388;-47.926
+Alto do Rodrigues;RN;-5.288;-36.762
+Goiatins;TO;-7.710;-47.314
+Paranatama;PE;-8.921;-36.658
+Silves;AM;-2.839;-58.209
+Chaval;CE;-3.034;-41.244
+Engenheiro Paulo de Frontin;RJ;-22.550;-43.678
+Antônio Carlos;SC;-27.517;-48.768
+Iconha;ES;-20.793;-40.811
+Rio Casca;MG;-20.226;-42.651
+Maracaí;SP;-22.611;-50.667
+Rialma;GO;-15.315;-49.584
+Porto Alegre do Norte;MT;-10.878;-51.633
+Mucugê;BA;-13.005;-41.371
+Palmital;PR;-24.893;-52.203
+Conceição do Rio Verde;MG;-21.881;-45.085
+Teixeiras;MG;-20.651;-42.857
+Santa Maria do Suaçuí;MG;-18.190;-42.414
+Carnaubeira da Penha;PE;-8.322;-38.744
+Rio Vermelho;MG;-18.294;-43.009
+Centro do Guilherme;MA;-2.369;-46.002
+Santana do Matos;RN;-5.958;-36.656
+Cristais;MG;-20.876;-45.519
+Dores do Indaiá;MG;-19.463;-45.602
+Iapu;MG;-19.437;-42.218
+Pacatuba;SE;-10.453;-36.651
+Brejinho;RN;-6.191;-35.357
+Itaguaçu da Bahia;BA;-11.012;-42.399
+Itiquira;MT;-17.209;-54.150
+Jequeri;MG;-20.456;-42.666
+Água Doce do Norte;ES;-18.546;-40.983
+Luís Antônio;SP;-21.555;-47.704
+São Gonçalo do Rio Abaixo;MG;-19.826;-43.362
+Barra de Guabiraba;PE;-8.399;-35.629
+Bom Retiro do Sul;RS;-29.609;-51.943
+Porto Murtinho;MS;-21.699;-57.883
+Cruzeiro do Sul;RS;-29.513;-51.985
+Senador Rui Palmeira;AL;-9.354;-37.507
+Cambuquira;MG;-21.858;-45.291
+Duartina;SP;-22.414;-49.404
+Campestre do Maranhão;MA;-6.172;-47.364
+Poço Branco;RN;-5.623;-35.663
+Cananéia;SP;-25.015;-47.927
+Pérola;PR;-23.805;-53.684
+Barra do Ribeiro;RS;-30.291;-51.301
+Ipaumirim;CE;-6.790;-38.719
+Conceição do Castelo;ES;-20.368;-41.244
+Água Doce do Maranhão;MA;-2.841;-42.112
+Arara;PB;-6.828;-35.758
+Piquete;SP;-22.614;-45.176
+Pendências;RN;-5.260;-36.722
+Poranga;CE;-4.745;-40.926
+Chavantes;SP;-23.039;-49.709
+Joaquim Távora;PR;-23.499;-49.905
+São Sebastião do Uatumã;AM;-2.572;-57.871
+Nilo Peçanha;BA;-13.599;-39.107
+São João;PR;-25.828;-52.725
+Lagoa do Ouro;PE;-9.127;-36.459
+São Francisco do Maranhão;MA;-6.251;-42.857
+Tabocas do Brejo Velho;BA;-12.706;-44.007
+Luiz Alves;SC;-26.721;-48.933
+Serra do Salitre;MG;-19.111;-46.690
+Cachoeira de Minas;MG;-22.355;-45.779
+São Gonçalo do Pará;MG;-19.983;-44.859
+Ibiraçu;ES;-19.832;-40.370
+Dom Basílio;BA;-13.760;-41.771
+Mostardas;RS;-31.107;-50.921
+Bom Lugar;MA;-4.220;-45.039
+Porto;PI;-3.893;-42.710
+Choró;CE;-4.843;-39.141
+Seberi;RS;-27.478;-53.403
+Santa Filomena;PE;-8.163;-40.616
+Nova Laranjeiras;PR;-25.307;-52.541
+São João do Carú;MA;-3.554;-46.256
+Caroebe;RR;0.884;-59.696
+Arroio do Tigre;RS;-29.333;-53.093
+Banzaê;BA;-10.577;-38.615
+Itaipulândia;PR;-25.137;-54.302
+Engenheiro Beltrão;PR;-23.797;-52.269
+Água Boa;MG;-17.996;-42.389
+Governador Dix-Sept Rosado;RN;-5.459;-37.521
+Alto Alegre dos Parecis;RO;-12.128;-61.851
+Areal;RJ;-22.231;-43.106
+Licínio de Almeida;BA;-14.682;-42.508
+Brotas de Macaúbas;BA;-11.999;-42.626
+Paulista;PB;-6.594;-37.624
+Mato Verde;MG;-15.397;-42.866
+Imaruí;SC;-28.341;-48.820
+Paranaíta;MT;-9.665;-56.477
+Andrelândia;MG;-21.740;-44.309
+Prudente de Morais;MG;-19.482;-44.155
+Itamarati;AM;-6.425;-68.253
+Alto Taquari;MT;-17.826;-53.282
+Bela Vista do Maranhão;MA;-3.731;-45.315
+Jardim Alegre;PR;-24.179;-51.692
+Jerônimo Monteiro;ES;-20.789;-41.395
+Ibaretama;CE;-4.804;-38.753
+Axixá;MA;-2.837;-44.053
+Monte Negro;RO;-10.294;-63.325
+Jucati;PE;-8.706;-36.489
+Piraúba;MG;-21.276;-43.026
+Tomar do Geru;SE;-11.373;-37.841
+Ibicuitinga;CE;-4.974;-38.639
+São Bento do Sapucaí;SP;-22.689;-45.731
+Edéia;GO;-17.339;-49.931
+Angicos;RN;-5.666;-36.601
+Ubaí;MG;-16.285;-44.778
+Jataizinho;PR;-23.254;-50.980
+Ipaporanga;CE;-4.900;-40.759
+Caetanópolis;MG;-19.295;-44.419
+Ibirá;SP;-21.080;-49.241
+Piranhas;GO;-16.427;-51.822
+Araçás;BA;-12.220;-38.203
+Betânia;PE;-8.277;-38.034
+Santa Cruz da Baixa Verde;PE;-7.821;-38.153
+Jardim do Seridó;RN;-6.584;-36.774
+Estiva;MG;-22.463;-46.017
+Cachoeira Alta;GO;-18.763;-50.942
+Bernardino de Campos;SP;-23.017;-49.483
+Loreto;MA;-7.084;-45.141
+Ielmo Marinho;RN;-5.824;-35.553
+Vitória do Jari;AP;-0.938;-52.424
+Saubara;BA;-12.738;-38.769
+Tapiratiba;SP;-21.468;-46.749
+Alcântaras;CE;-3.589;-40.546
+Brasilândia;MS;-21.256;-52.037
+Quatipuru;PA;-0.901;-47.006
+Floresta;PR;-23.599;-52.081
+Agrolândia;SC;-27.412;-49.826
+Montanhas;RN;-6.486;-35.288
+Santa Fé;PR;-23.038;-51.805
+Carmo da Cachoeira;MG;-21.461;-45.224
+Juruaia;MG;-21.253;-46.577
+Lagoa Grande do Maranhão;MA;-4.813;-45.330
+São João do Manhuaçu;MG;-20.394;-42.151
+Cidade Gaúcha;PR;-23.380;-52.945
+Juscimeira;MT;-16.051;-54.884
+Salgado de São Félix;PB;-7.357;-35.441
+Palestina;SP;-20.390;-49.433
+Ouro Branco;AL;-9.167;-37.357
+Sales Oliveira;SP;-20.772;-47.838
+Taipu;RN;-5.622;-35.597
+Malhador;SE;-10.658;-37.305
+Nova Canaã do Norte;MT;-10.558;-55.953
+Capinzal do Norte;MA;-4.728;-44.327
+Virgem da Lapa;MG;-16.804;-42.343
+Florestópolis;PR;-22.863;-51.387
+Nossa Senhora do Livramento;MT;-15.775;-56.346
+Pedro de Toledo;SP;-24.275;-47.233
+Estiva Gerbi;SP;-22.271;-46.945
+Amaturá;AM;-3.364;-68.198
+Campo do Meio;MG;-21.107;-45.830
+Laranja da Terra;ES;-19.899;-41.057
+Presidente Juscelino;MA;-2.928;-44.065
+Xexéu;PE;-8.802;-35.627
+Eldorado;MS;-23.787;-54.284
+Curimatá;PI;-10.036;-44.306
+Novo Horizonte;BA;-12.808;-42.168
+São Tiago;MG;-20.913;-44.509
+Faxinal dos Guedes;SC;-26.853;-52.260
+Iuiu;BA;-14.414;-43.554
+Planura;MG;-20.138;-48.702
+Ararendá;CE;-4.753;-40.833
+Santana do Mundaú;AL;-9.168;-36.222
+Dois Irmãos do Buriti;MS;-20.680;-55.296
+Resende Costa;MG;-20.922;-44.238
+Lima Campos;MA;-4.520;-44.467
+Sítio Novo do Tocantins;TO;-5.601;-47.638
+Lebon Régis;SC;-26.929;-50.695
+Calçoene;AP;2.498;-50.949
+Piraí do Norte;BA;-13.762;-39.379
+Gouveia;MG;-18.454;-43.741
+Anguera;BA;-12.151;-39.246
+Quilombo;SC;-26.726;-52.721
+Governador Lindenberg;ES;-19.252;-40.461
+Pirapetinga;MG;-21.656;-42.346
+Tabapuã;SP;-20.964;-49.032
+Guaiçara;SP;-21.622;-49.799
+Antônio Cardoso;BA;-12.435;-39.120
+Bocaina;SP;-22.136;-48.518
+Congonhal;MG;-22.153;-46.039
+Pimenteiras;PI;-6.245;-41.419
+Rio Novo do Sul;ES;-20.863;-40.936
+Mortugaba;BA;-15.023;-42.368
+Floresta Azul;BA;-14.860;-39.660
+Cardoso;SP;-20.082;-49.914
+Calçado;PE;-8.742;-36.334
+Missal;PR;-25.092;-54.248
+São José do Calçado;ES;-21.025;-41.654
+Botuporã;BA;-13.382;-42.523
+Milagres;BA;-12.870;-39.859
+Avanhandava;SP;-21.461;-49.950
+Igaratinga;MG;-19.955;-44.709
+Aperibé;RJ;-21.621;-42.103
+Bom Jesus;RS;-28.668;-50.417
+Recreio;MG;-21.525;-42.469
+Capela de Santana;RS;-29.700;-51.325
+Primavera;PA;-0.943;-47.116
+Groaíras;CE;-3.913;-40.383
+Alto Paraíso de Goiás;GO;-14.133;-47.510
+Arroio do Sal;RS;-29.551;-49.889
+Angélica;MS;-22.153;-53.771
+Passa e Fica;RN;-6.436;-35.643
+São Sebastião de Lagoa de Roça;PB;-7.083;-35.835
+Pacoti;CE;-4.225;-38.923
+Alto Parnaíba;MA;-9.111;-45.930
+Aratuba;CE;-4.418;-39.045
+Pinheiro Machado;RS;-31.578;-53.381
+Porto Walter;AC;-8.269;-72.744
+Capitão de Campos;PI;-4.457;-41.944
+Caetanos;BA;-14.338;-40.910
+Antônio Carlos;MG;-21.318;-43.747
+Duas Barras;RJ;-22.051;-42.522
+Cerro Corá;RN;-6.046;-36.346
+Sete Quedas;MS;-23.970;-55.036
+Iguaracy;PE;-7.835;-37.515
+Martinópole;CE;-3.226;-40.697
+Roncador;PR;-24.603;-52.275
+Capim Branco;MG;-19.549;-44.117
+Dário Meira;BA;-14.436;-39.908
+Machados;PE;-7.686;-35.515
+Moita Bonita;SE;-10.578;-37.343
+Quebrangulo;AL;-9.319;-36.471
+Carmo da Mata;MG;-20.558;-44.871
+Fagundes;PB;-7.355;-35.775
+Cacequi;RS;-29.884;-54.825
+Marcelândia;MT;-11.133;-54.597
+Mineiros do Tietê;SP;-22.409;-48.451
+Divinolândia;SP;-21.661;-46.739
+Gararu;SE;-9.968;-37.083
+Gentio do Ouro;BA;-11.429;-42.506
+Santo Amaro das Brotas;SE;-10.789;-37.054
+Coroaci;MG;-18.622;-42.286
+Aurelino Leal;BA;-14.317;-39.327
+Cunha Porã;SC;-26.894;-53.168
+Delta;MG;-19.977;-47.771
+São José do Campestre;RN;-6.316;-35.714
+Antônio Gonçalves;BA;-10.573;-40.274
+Céu Azul;PR;-25.147;-53.849
+Serra Caiada;RN;-6.106;-35.713
+Urupá;RO;-11.141;-62.361
+Araguanã;MA;-2.953;-45.665
+Conceição dos Ouros;MG;-22.413;-45.798
+Fernando Falcão;MA;-6.152;-44.893
+Tacuru;MS;-23.633;-55.016
+Rio dos Cedros;SC;-26.738;-49.274
+Itanhomi;MG;-19.172;-41.865
+Três Cachoeiras;RS;-29.456;-49.924
+São Roque do Canaã;ES;-19.739;-40.657
+Gilbués;PI;-9.832;-45.344
+Bonfinópolis;GO;-16.618;-48.963
+Lençóis;BA;-12.563;-41.390
+Sairé;PE;-8.328;-35.706
+Peri Mirim;MA;-2.578;-44.854
+Patu;RN;-6.110;-37.637
+Bueno Brandão;MG;-22.441;-46.351
+Nazária;PI;-5.361;-42.808
+Roseira;SP;-22.898;-45.305
+Afonso Bezerra;RN;-5.498;-36.506
+Itiruçu;BA;-13.532;-40.150
+Aral Moreira;MS;-22.934;-55.635
+Cabo Verde;MG;-21.472;-46.396
+Mulungu;CE;-4.306;-38.996
+Avelino Lopes;PI;-10.137;-43.949
+Catanduvas;SC;-27.071;-51.662
+Itamogi;MG;-21.078;-47.048
+Eugenópolis;MG;-21.099;-42.187
+Três Barras do Paraná;PR;-25.419;-53.181
+Porecatu;PR;-22.756;-51.379
+Capitólio;MG;-20.615;-46.050
+Juruá;AM;-3.481;-66.069
+Guaraciaba;SC;-26.599;-53.518
+Iracema;RR;2.182;-61.041
+Pirangi;SP;-21.091;-48.658
+Itapiranga;AM;-2.749;-58.022
+Urubici;SC;-28.015;-49.592
+Atílio Vivácqua;ES;-20.914;-41.198
+Jacinto;MG;-16.144;-40.293
+Alfredo Wagner;SC;-27.700;-49.334
+Vera Cruz;RN;-6.044;-35.428
+Jesuítas;PR;-24.385;-53.388
+Olivença;AL;-9.519;-37.191
+Ponto dos Volantes;MG;-16.753;-41.504
+Coité do Nóia;AL;-9.632;-36.579
+Igaratá;SP;-23.204;-46.156
+Capixaba;AC;-10.573;-67.676
+Buriti Alegre;GO;-18.144;-49.044
+Iramaia;BA;-13.286;-40.951
+Capela do Alto Alegre;BA;-11.668;-39.838
+Pires Ferreira;CE;-4.247;-40.645
+São Félix;BA;-12.605;-38.972
+Candiota;RS;-31.558;-53.673
+Ninheira;MG;-15.321;-41.754
+Ribeirão Bonito;SP;-22.067;-48.176
+Governador Newton Bello;MA;-3.426;-45.676
+Itarana;ES;-19.874;-40.875
+Barro Alto;GO;-14.968;-48.920
+Espírito Santo;RN;-6.332;-35.309
+Palmeiras;BA;-12.529;-41.559
+Rodelas;BA;-8.851;-38.756
+Itainópolis;PI;-7.447;-41.478
+Moreira Sales;PR;-24.062;-53.007
+Monte Alegre do Piauí;PI;-9.754;-45.304
+Batayporã;MS;-22.295;-53.271
+Novo Triunfo;BA;-10.317;-38.406
+Chorrochó;BA;-8.980;-39.094
+Érico Cardoso;BA;-13.418;-42.140
+Vera;MT;-12.306;-55.317
+Terra Nova;BA;-12.392;-38.625
+Saudades;SC;-26.924;-53.003
+Urucânia;MG;-20.351;-42.739
+Icaraí de Minas;MG;-16.217;-44.906
+Porangaba;SP;-23.176;-48.125
+Vargem;SP;-22.889;-46.414
+Santa Terezinha;BA;-12.772;-39.523
+Catunda;CE;-4.648;-40.201
+Paranã;TO;-12.615;-47.883
+Matias Olímpio;PI;-3.716;-42.556
+Agudos do Sul;PR;-25.993;-49.335
+Centenário do Sul;PR;-22.821;-51.595
+Alto Rio Doce;MG;-21.026;-43.411
+Bom Jesus do Norte;ES;-21.114;-41.672
+Itatuba;PB;-7.375;-35.628
+Pedralva;MG;-22.243;-45.466
+Terra Alta;PA;-1.038;-47.908
+Glória de Dourados;MS;-22.418;-54.233
+Santa Mariana;PR;-23.150;-50.520
+Santa Terezinha de Goiás;GO;-14.438;-49.706
+Porto Firme;MG;-20.673;-43.084
+São Jerônimo da Serra;PR;-23.728;-50.741
+Acari;RN;-6.436;-36.639
+Cedro;PE;-7.722;-39.239
+Iretama;PR;-24.424;-52.106
+Jacinto Machado;SC;-28.997;-49.764
+Moreilândia;PE;-7.631;-39.551
+Cristino Castro;PI;-8.818;-44.224
+Tapera;RS;-28.626;-52.870
+São Luís do Curu;CE;-3.670;-39.243
+Inhangapi;PA;-1.430;-47.917
+Muquém do São Francisco;BA;-12.065;-43.549
+Pariconha;AL;-9.254;-38.006
+Lagoa do Mato;MA;-6.047;-43.526
+Axixá do Tocantins;TO;-5.617;-47.769
+Mara Rosa;GO;-14.017;-49.178
+Arenápolis;MT;-14.450;-56.846
+Presidente Vargas;MA;-3.407;-44.024
+Poção;PE;-8.186;-36.705
+Rio Acima;MG;-20.088;-43.789
+Jaguari;RS;-29.497;-54.690
+Belém de Maria;PE;-8.614;-35.809
+Rio do Pires;BA;-13.128;-42.292
+Benedito Novo;SC;-26.783;-49.364
+Ibiraci;MG;-20.462;-47.122
+Santana do Maranhão;MA;-3.116;-42.412
+Conceição da Aparecida;MG;-21.094;-46.204
+Ibiassucê;BA;-14.259;-42.257
+Buriti do Tocantins;TO;-5.316;-48.229
+Ananás;TO;-6.366;-48.073
+Caém;BA;-11.100;-40.433
+Bofete;SP;-23.102;-48.258
+Corumbá de Goiás;GO;-15.924;-48.809
+Divisópolis;MG;-15.726;-41.000
+Vitorino;PR;-26.277;-52.784
+Macajuba;BA;-12.136;-40.360
+Santa Maria de Itabira;MG;-19.449;-43.113
+Sarapuí;SP;-23.641;-47.825
+Wanderlândia;TO;-6.849;-47.963
+Ouroeste;SP;-20.001;-50.372
+Fervedouro;MG;-20.726;-42.279
+Parapuã;SP;-21.768;-50.772
+Rio do Fogo;RN;-5.273;-35.383
+Ponte Serrada;SC;-26.872;-52.016
+Cacimbinhas;AL;-9.400;-36.990
+Paraúna;GO;-16.948;-50.449
+Manaíra;PB;-7.706;-38.154
+Uchoa;SP;-20.953;-49.175
+Pescaria Brava;SC;-28.383;-48.883
+São Vicente do Seridó;PB;-6.934;-36.402
+Jaguaribara;CE;-5.658;-38.620
+São Miguel do Gostoso;RN;-5.125;-35.639
+Canápolis;MG;-18.725;-49.204
+Senhora dos Remédios;MG;-21.028;-43.583
+Canápolis;BA;-13.070;-44.202
+Iacanga;SP;-21.890;-49.025
+Potiraguá;BA;-15.595;-39.877
+Cristina;MG;-22.212;-45.264
+Trajano de Moraes;RJ;-22.063;-42.066
+Pintadas;BA;-11.813;-39.909
+Ribeirão Cascalheira;MT;-12.942;-51.824
+Itapitanga;BA;-14.423;-39.565
+Roca Sales;RS;-29.284;-51.868
+Itapé;BA;-14.898;-39.421
+Umarizal;RN;-5.991;-37.814
+Catanduvas;PR;-25.203;-53.157
+Dona Inês;PB;-6.618;-35.632
+Tenente Ananias;RN;-6.465;-38.180
+Constantina;RS;-27.735;-52.992
+Rubim;MG;-16.375;-40.538
+Coronel Freitas;SC;-26.909;-52.703
+Planalto;RS;-27.329;-53.059
+São Miguel das Matas;BA;-13.048;-39.456
+Irani;SC;-27.025;-51.902
+Mercês;MG;-21.194;-43.341
+Santa Inês;BA;-13.294;-39.866
+Saúde;BA;-10.941;-40.418
+Angelim;PE;-8.883;-36.283
+Santa Rosa do Sul;SC;-29.136;-49.700
+São José do Jacuípe;BA;-11.412;-39.867
+Matina;BA;-13.909;-42.849
+Nova Olinda;TO;-7.632;-48.423
+Xambioá;TO;-6.411;-48.536
+São João do Ivaí;PR;-23.980;-51.818
+Pedras de Maria da Cruz;MG;-15.607;-44.391
+Florânia;RN;-6.127;-36.818
+Santa Maria Madalena;RJ;-21.955;-42.008
+Terra de Areia;RS;-29.585;-50.071
+São Romão;MG;-16.369;-45.069
+São Domingos;SE;-10.791;-37.568
+Guaraci;SP;-20.499;-48.945
+Varre-Sai;RJ;-20.931;-41.869
+Querência do Norte;PR;-23.084;-53.484
+Bonito de Minas;MG;-15.323;-44.754
+Caracol;PI;-9.279;-43.330
+Vila Nova dos Martírios;MA;-5.188;-48.136
+Cantagalo;PR;-25.374;-52.126
+Arvorezinha;RS;-28.872;-52.175
+Jordânia;MG;-15.900;-40.178
+Terra Nova do Norte;MT;-10.517;-55.231
+Itabirinha;MG;-18.566;-41.233
+Maxaranguape;RN;-5.516;-35.262
+General Carneiro;PR;-26.428;-51.316
+São Geraldo;MG;-20.923;-42.834
+Mirante;BA;-14.242;-40.773
+Campo Redondo;RN;-6.243;-36.183
+Monsenhor Gil;PI;-5.564;-42.608
+Novo Oriente de Minas;MG;-17.415;-41.215
+Virginópolis;MG;-18.823;-42.704
+Arraias;TO;-12.931;-46.938
+Serrano do Maranhão;MA;-1.856;-45.123
+Santo Antônio das Missões;RS;-28.511;-55.228
+São Luiz do Paraitinga;SP;-23.222;-45.310
+Alvorada do Sul;PR;-22.780;-51.231
+Feliz Natal;MT;-12.386;-54.920
+Guadalupe;PI;-6.787;-43.569
+Cabeceiras do Piauí;PI;-4.476;-42.309
+Governador Archer;MA;-5.022;-44.271
+Sucupira do Norte;MA;-6.477;-44.192
+Barbosa Ferraz;PR;-24.030;-52.012
+Santa Terezinha;PE;-7.378;-37.480
+Itaueira;PI;-7.603;-43.026
+Igarapé Grande;MA;-4.585;-44.853
+Centralina;MG;-18.584;-49.199
+Senador Alexandre Costa;MA;-5.256;-44.056
+Cedral;MA;-2.000;-44.536
+Imaculada;PB;-7.390;-37.509
+Arauá;SE;-11.262;-37.620
+Tamarana;PR;-23.723;-51.097
+Pantano Grande;RS;-30.191;-52.374
+Bela Vista de Minas;MG;-19.830;-43.091
+Duque Bacelar;MA;-4.156;-42.944
+Riolândia;SP;-19.990;-49.681
+General Salgado;SP;-20.648;-50.361
+Godofredo Viana;MA;-1.403;-45.780
+Itaipé;MG;-17.402;-41.669
+Irineópolis;SC;-26.239;-50.800
+São Carlos;SC;-27.078;-53.004
+Guimarães;MA;-2.133;-44.601
+Bonito de Santa Fé;PB;-7.313;-38.515
+Arataca;BA;-15.263;-39.414
+Dores de Campos;MG;-21.109;-44.023
+Jaqueira;PE;-8.727;-35.793
+Paramoti;CE;-4.097;-39.239
+São Sebastião da Grama;SP;-21.711;-46.821
+Ipupiara;BA;-11.820;-42.614
+Triunfo;PB;-6.579;-38.597
+Salto do Jacuí;RS;-29.088;-53.213
+Varzedo;BA;-12.971;-39.394
+Cortês;PE;-8.470;-35.544
+Bom Jesus;RN;-5.984;-35.581
+Cajapió;MA;-2.885;-44.626
+Getulina;SP;-21.799;-49.929
+Fronteiras;PI;-7.088;-40.616
+Grossos;RN;-4.980;-37.155
+Pureza;RN;-5.467;-35.556
+Campos de Júlio;MT;-13.899;-59.148
+Novo Lino;AL;-8.915;-35.647
+Parnaguá;PI;-10.227;-44.639
+Murici dos Portelas;PI;-3.319;-42.094
+Abaiara;CE;-7.359;-39.046
+Caraíbas;BA;-14.600;-41.335
+Vera Cruz;SP;-22.220;-49.819
+Santo Antônio do Jacinto;MG;-16.534;-40.176
+Chupinguaia;RO;-12.552;-60.900
+Juripiranga;PB;-7.373;-35.238
+Uraí;PR;-23.198;-50.796
+Areiópolis;SP;-22.668;-48.665
+São João da Baliza;RR;0.951;-59.911
+Carlinda;MT;-9.958;-55.832
+Mondaí;SC;-27.103;-53.402
+São Sebastião do Maranhão;MG;-18.084;-42.571
+Firminópolis;GO;-16.582;-50.305
+Águia Branca;ES;-18.983;-40.740
+Cambira;PR;-23.583;-51.578
+Palmácia;CE;-4.150;-38.846
+Iaciara;GO;-14.096;-46.632
+Manduri;SP;-23.003;-49.322
+São Tomé;RN;-5.973;-36.075
+Porto Xavier;RS;-27.906;-55.138
+Ibitirama;ES;-20.541;-41.667
+Guia Lopes da Laguna;MS;-21.458;-56.114
+Campo Grande;RN;-5.864;-37.310
+Paulo Lopes;SC;-27.962;-48.684
+Aramari;BA;-12.082;-38.499
+Bananal;SP;-22.684;-44.323
+Beneditinos;PI;-5.455;-42.360
+Lajes;RN;-5.700;-36.245
+São João do Paraíso;MA;-6.461;-47.058
+Vale do Sol;RS;-29.604;-52.683
+Apiúna;SC;-27.036;-49.390
+Cachoeira Grande;MA;-2.927;-44.058
+Maurilândia;GO;-17.971;-50.339
+Carnaubais;RN;-5.341;-36.833
+Carmo do Rio Verde;GO;-15.354;-49.708
+Ribeirão do Largo;BA;-15.459;-40.739
+Primeiro de Maio;PR;-22.851;-51.028
+Porto Esperidião;MT;-15.853;-58.460
+Bom Jesus da Serra;BA;-14.372;-40.504
+Anamã;AM;-3.580;-61.404
+Neves Paulista;SP;-20.846;-49.630
+Guiratinga;MT;-16.349;-53.758
+Nova Veneza;GO;-16.371;-49.323
+Jordão;AC;-9.434;-71.884
+Ronda Alta;RS;-27.767;-52.802
+Lavínia;SP;-21.168;-51.040
+Juruena;MT;-10.318;-58.359
+Guatambú;SC;-27.132;-52.787
+Bálsamo;SP;-20.735;-49.584
+Setubinha;MG;-17.600;-42.159
+Jucuruçu;BA;-16.843;-40.159
+Redentora;RS;-27.664;-53.638
+Nova Ubiratã;MT;-12.991;-55.255
+Barracão;PR;-26.254;-53.633
+Dois Riachos;AL;-9.393;-37.101
+Nhandeara;SP;-20.694;-50.038
+Mariluz;PR;-24.002;-53.146
+Campo Erê;SC;-26.394;-53.078
+Wagner;BA;-12.287;-41.168
+Guaraciaba;MG;-20.571;-43.008
+Tabaporã;MT;-10.807;-56.620
+Nova Bassano;RS;-28.724;-51.705
+Quixabeira;BA;-11.412;-40.128
+Iporã do Oeste;SC;-26.988;-53.535
+Baía da Traição;PB;-6.688;-34.936
+Dumont;SP;-21.236;-47.973
+Nova Floresta;PB;-6.455;-36.203
+Antônio João;MS;-22.191;-55.948
+Santa Maria do Oeste;PR;-24.939;-51.863
+Branquinha;AL;-9.246;-36.015
+Chapada;RS;-28.055;-53.068
+Treze Tílias;SC;-27.002;-51.406
+Palhano;CE;-4.745;-37.959
+Alto Piquiri;PR;-24.028;-53.441
+Ventania;PR;-24.246;-50.243
+Mauá da Serra;PR;-23.901;-51.229
+Cavalcante;GO;-13.798;-47.458
+Douradina;PR;-23.381;-53.292
+Flexeiras;AL;-9.273;-35.715
+Estrela d'Oeste;SP;-20.288;-50.401
+Fontoura Xavier;RS;-28.983;-52.346
+Araújos;MG;-19.948;-45.166
+Maravilha;AL;-9.236;-37.350
+Sigefredo Pacheco;PI;-4.918;-41.732
+Casca;RS;-28.561;-51.978
+São Sebastião do Oeste;MG;-20.276;-45.005
+Sabáudia;PR;-23.318;-51.553
+Lago do Junco;MA;-4.609;-45.049
+Anísio de Abreu;PI;-9.189;-43.046
+Cotriguaçu;MT;-9.858;-58.414
+Cristais Paulista;SP;-20.397;-47.420
+Praia Norte;TO;-5.393;-47.811
+Ipiranga do Piauí;PI;-6.828;-41.741
+Carneirinho;MG;-19.698;-50.688
+Marcação;PB;-6.770;-35.015
+Palmares Paulista;SP;-21.083;-48.801
+Gaúcha do Norte;MT;-13.242;-53.080
+São Jorge d'Oeste;PR;-25.706;-52.918
+Mata Verde;MG;-15.686;-40.741
+Jequiá da Praia;AL;-10.004;-36.024
+Jaborandi;BA;-13.619;-44.433
+Água Branca;PB;-7.512;-37.641
+Piranguinho;MG;-22.401;-45.532
+Mirante da Serra;RO;-11.030;-62.675
+Nossa Senhora Aparecida;SE;-10.443;-37.489
+Sebastião Laranjeiras;BA;-14.573;-42.940
+Corumbaíba;GO;-18.142;-48.562
+Ferros;MG;-19.232;-43.023
+Ilha Grande;PI;-2.858;-41.821
+Japurá;AM;-1.826;-66.599
+Porto de Pedras;AL;-9.140;-35.410
+Rosário do Catete;SE;-10.696;-37.031
+Berilo;MG;-16.952;-42.466
+Chapada do Norte;MG;-17.087;-42.535
+Paranacity;PR;-22.930;-52.151
+Teixeira Soares;PR;-25.368;-50.461
+Pau Brasil;BA;-15.464;-39.651
+Verdejante;PE;-7.926;-38.972
+Torrinha;SP;-22.426;-48.169
+Jandaíra;BA;-11.564;-37.784
+Inácio Martins;PR;-25.571;-51.079
+Petrolina de Goiás;GO;-16.095;-49.338
+Japaratinga;AL;-9.100;-35.292
+Morada Nova de Minas;MG;-18.604;-45.357
+Nova Europa;SP;-21.778;-48.561
+Marcionílio Souza;BA;-13.003;-40.531
+Itapebi;BA;-15.951;-39.534
+Brejão;PE;-9.030;-36.569
+Japurá;PR;-23.470;-52.553
+São João do Sul;SC;-29.223;-49.810
+Barros Cassal;RS;-29.093;-52.583
+Prados;MG;-21.058;-44.080
+Penaforte;CE;-7.829;-39.077
+Armazém;SC;-28.262;-49.018
+Entre-Ijuís;RS;-28.360;-54.268
+Antônio Dias;MG;-19.653;-42.872
+Cachoeira de Pajeú;MG;-15.966;-41.498
+Pirpirituba;PB;-6.780;-35.499
+Juru;PB;-7.537;-37.819
+Brejolândia;BA;-12.483;-43.966
+Brejo de Areia;MA;-4.334;-45.581
+Vila Pavão;ES;-18.621;-40.604
+São Domingos;GO;-13.398;-46.318
+Cerro Grande do Sul;RS;-30.590;-51.739
+Ibirapuã;BA;-17.688;-40.109
+Peixe;TO;-12.025;-48.539
+Dom Inocêncio;PI;-9.002;-41.974
+São Domingos;SC;-26.558;-52.532
+Herculândia;SP;-22.004;-50.385
+Arceburgo;MG;-21.364;-46.940
+Cachoeira dos Índios;PB;-6.927;-38.674
+Rinópolis;SP;-21.726;-50.722
+Montes Altos;MA;-5.831;-47.067
+Lamarão;BA;-11.783;-38.900
+Limeira do Oeste;MG;-19.551;-50.581
+Santana do Manhuaçu;MG;-20.108;-41.925
+Vicentinópolis;GO;-17.735;-49.806
+Rio das Flores;RJ;-22.168;-43.586
+Ipuiúna;MG;-22.099;-46.190
+Rodeiro;MG;-21.200;-42.865
+Rondon;PR;-23.411;-52.761
+Lagoa Grande;MG;-17.835;-46.514
+Luís Gomes;RN;-6.414;-38.389
+Umbuzeiro;PB;-7.696;-35.664
+Itapuã do Oeste;RO;-9.202;-63.180
+Terra Nova;PE;-8.230;-39.376
+Salto Grande;SP;-22.893;-49.986
+Maraial;PE;-8.803;-35.829
+Leopoldo de Bulhões;GO;-16.619;-48.744
+Carneiros;AL;-9.483;-37.377
+Faro;PA;-2.171;-56.745
+Monte Carlo;SC;-27.223;-50.980
+Araporã;MG;-18.437;-49.187
+Cajobi;SP;-20.880;-48.809
+São Francisco do Brejão;MA;-5.123;-47.386
+Virgínia;MG;-22.333;-45.092
+Coqueiral;MG;-21.189;-45.441
+Deputado Irapuan Pinheiro;CE;-5.917;-39.268
+Cláudia;MT;-11.515;-54.891
+Alvorada;TO;-12.480;-49.125
+Icaraíma;PR;-23.396;-53.614
+Rafard;SP;-23.012;-47.527
+Colméia;TO;-8.729;-48.765
+Tasso Fragoso;MA;-8.292;-45.875
+Baía Formosa;RN;-6.369;-35.008
+Caputira;MG;-20.172;-42.271
+Caturama;BA;-13.329;-42.291
+Buenópolis;MG;-17.874;-44.177
+São Domingos do Norte;ES;-19.144;-40.623
+Milagres do Maranhão;MA;-3.581;-42.609
+Belo Vale;MG;-20.408;-44.024
+Montes Claros de Goiás;GO;-16.008;-51.397
+Cosmorama;SP;-20.478;-49.778
+Rincão;SP;-21.587;-48.071
+Pereiras;SP;-23.076;-47.976
+Santa Isabel do Ivaí;PR;-23.005;-53.188
+Comendador Levy Gasparian;RJ;-22.037;-43.256
+Piedade de Caratinga;MG;-19.759;-42.076
+Santanópolis;BA;-12.017;-38.867
+Piripá;BA;-14.940;-41.720
+Campos Lindos;TO;-7.994;-46.868
+Campo Florido;MG;-19.761;-48.572
+Dobrada;SP;-21.517;-48.394
+Queluz;SP;-22.537;-44.774
+Maiquinique;BA;-15.621;-40.266
+Aratuípe;BA;-13.079;-39.002
+Califórnia;PR;-23.650;-51.355
+Malhada de Pedras;BA;-14.388;-41.879
+Urânia;SP;-20.246;-50.643
+Campo Novo de Rondônia;RO;-10.597;-63.612
+Monte Alegre do Sul;SP;-22.680;-46.680
+Lago dos Rodrigues;MA;-4.609;-44.980
+Lontra;MG;-15.907;-44.304
+Queimada Nova;PI;-8.579;-41.419
+Palmeira d'Oeste;SP;-20.416;-50.762
+Natividade;TO;-11.710;-47.723
+Guimarânia;MG;-18.844;-46.793
+Delfinópolis;MG;-20.344;-46.854
+Bodoquena;MS;-20.539;-56.715
+Ipiranga do Norte;MT;-11.976;-55.991
+Miradouro;MG;-20.891;-42.343
+Orizânia;MG;-20.506;-42.210
+Mulungu;PB;-7.024;-35.462
+Santa Cruz de Monte Castelo;PR;-22.953;-53.297
+Matias Cardoso;MG;-14.855;-43.922
+Martins Soares;MG;-20.257;-41.877
+Açucena;MG;-19.073;-42.546
+Natuba;PB;-7.641;-35.550
+Marcolândia;PI;-7.443;-40.661
+Januário Cicco;RN;-6.158;-35.601
+Pimenta;MG;-20.481;-45.801
+Catuípe;RS;-28.250;-54.012
+Selvíria;MS;-20.367;-51.419
+Riachuelo;SE;-10.728;-37.187
+Araricá;RS;-29.614;-50.925
+Riacho dos Machados;MG;-16.006;-43.049
+Santa Bárbara do Leste;MG;-19.978;-42.140
+Inocência;MS;-19.726;-51.930
+Riacho dos Cavalos;PB;-6.443;-37.651
+Ascurra;SC;-26.955;-49.376
+Praia Grande;SC;-29.197;-49.950
+Potengi;CE;-7.091;-40.027
+Belágua;MA;-3.155;-43.510
+Satubinha;MA;-4.039;-45.238
+Nossa Senhora dos Remédios;PI;-3.979;-42.621
+Laurentino;SC;-27.217;-49.733
+Marilândia do Sul;PR;-23.745;-51.308
+Passa Tempo;MG;-20.651;-44.496
+Paula Cândido;MG;-20.874;-42.980
+Peixe-Boi;PA;-1.192;-47.314
+Assis Brasil;AC;-10.911;-69.582
+Mataraca;PB;-6.601;-35.051
+Sobrado;PB;-7.144;-35.239
+Brasileira;PI;-4.131;-41.782
+Campo Limpo de Goiás;GO;-16.297;-49.088
+São Miguel dos Milagres;AL;-9.266;-35.373
+Apiacás;MT;-9.544;-57.449
+Lagoa Salgada;RN;-6.134;-35.494
+São Domingos;BA;-11.503;-39.542
+Sinimbu;RS;-29.539;-52.522
+Rio Novo;MG;-21.458;-43.125
+Francisco Alves;PR;-24.066;-53.848
+Catarina;CE;-6.131;-39.878
+São José do Cerrito;SC;-27.663;-50.580
+Alvorada do Norte;GO;-14.481;-46.492
+Cardeal da Silva;BA;-11.942;-37.949
+Nova Campina;SP;-24.121;-48.904
+Nova Santa Rosa;PR;-24.466;-53.953
+Aruanã;GO;-14.920;-51.083
+Santo Antônio do Aracanguá;SP;-20.937;-50.496
+Alto Jequitibá;MG;-20.421;-41.959
+Descanso;SC;-26.825;-53.502
+Tombos;MG;-20.905;-42.023
+Mambaí;GO;-14.488;-46.113
+Monsenhor Paulo;MG;-21.758;-45.541
+Carbonita;MG;-17.527;-43.016
+Redenção do Gurguéia;PI;-9.487;-44.586
+Moraújo;CE;-3.467;-40.681
+Florestal;MG;-19.889;-44.433
+Santa Rita de Caldas;MG;-22.029;-46.337
+São João do Arraial;PI;-3.819;-42.446
+Tuparendi;RS;-27.756;-54.482
+Olho d'Água do Casado;AL;-9.500;-37.817
+Pratápolis;MG;-20.745;-46.861
+Ilha das Flores;SE;-10.436;-36.540
+Tomazina;PR;-23.778;-49.950
+Quatiguá;PR;-23.567;-49.914
+Nova Monte Verde;MT;-9.982;-57.535
+Itaquara;BA;-13.451;-39.941
+Maracajá;SC;-28.847;-49.453
+Lagoa Alegre;PI;-4.516;-42.625
+Japorã;MS;-23.891;-54.404
+Itanhangá;MT;-12.235;-56.642
+Magalhães Barata;PA;-0.795;-47.598
+Amapá;AP;2.053;-50.793
+Congonhinhas;PR;-23.551;-50.554
+Saltinho;SP;-22.847;-47.677
+Terezópolis de Goiás;GO;-16.484;-49.094
+Nazareno;MG;-21.216;-44.611
+São Pedro do Ivaí;PR;-23.865;-51.856
+Martins;RN;-6.088;-37.911
+Japonvar;MG;-15.995;-44.270
+Pocrane;MG;-19.620;-41.637
+Bandeirantes;MS;-19.918;-54.364
+Vista Alegre do Alto;SP;-21.171;-48.629
+Gado Bravo;PB;-7.583;-35.791
+Theobroma;RO;-10.239;-62.358
+Bom Retiro;SC;-27.797;-49.489
+Nazário;GO;-16.582;-49.882
+Pains;MG;-20.371;-45.661
+Iaras;SP;-22.867;-49.167
+Santa Cruz de Minas;MG;-21.120;-44.223
+Nova Glória;GO;-15.143;-49.571
+Cezarina;GO;-16.972;-49.776
+Francisco Santos;PI;-6.993;-41.138
+Desterro;PB;-7.291;-37.094
+Várzea do Poço;BA;-11.529;-40.320
+Carnaúba dos Dantas;RN;-6.556;-36.595
+Reduto;MG;-20.240;-41.983
+Anita Garibaldi;SC;-27.689;-51.130
+Paulicéia;SP;-21.317;-51.833
+Nova Fátima;BA;-11.606;-39.631
+Arealva;SP;-22.029;-48.911
+Tiros;MG;-19.004;-45.964
+Aparecida;PB;-6.784;-38.087
+Cajueiro da Praia;PI;-2.928;-41.336
+Campo Grande;AL;-9.958;-36.792
+Serranópolis;GO;-18.306;-51.962
+Frei Inocêncio;MG;-18.565;-41.908
+Tuparetama;PE;-7.602;-37.311
+Santa Bárbara do Sul;RS;-28.358;-53.247
+Governador Jorge Teixeira;RO;-10.525;-62.644
+São Vicente do Sul;RS;-29.692;-54.679
+São Domingos do Azeitão;MA;-6.810;-44.645
+Santo Antônio de Goiás;GO;-16.484;-49.311
+Cruzeta;RN;-6.412;-36.790
+Madeiro;PI;-3.483;-42.504
+Itobi;SP;-21.737;-46.975
+Barra de Santana;PB;-7.520;-36.000
+Feira Nova do Maranhão;MA;-6.960;-46.686
+Planaltino;BA;-13.259;-40.369
+Ipuaçu;SC;-26.631;-52.455
+Araponga;MG;-20.667;-42.521
+Araguaçu;TO;-12.931;-49.826
+Tupãssi;PR;-24.588;-53.512
+Morpará;BA;-11.559;-43.281
+São José da Barra;MG;-20.718;-46.311
+Coronel Murta;MG;-16.619;-42.182
+Santa Cecília;PB;-7.739;-35.879
+Vale do Anari;RO;-9.863;-62.186
+Ipumirim;SC;-27.077;-52.136
+Coluna;MG;-18.234;-42.840
+Rio do Oeste;SC;-27.193;-49.797
+Lagoa de Dentro;PB;-6.673;-35.379
+Dourado;SP;-22.100;-48.318
+Paverama;RS;-29.552;-51.733
+Itapirapuã;GO;-15.823;-50.613
+Delfim Moreira;MG;-22.509;-45.280
+Guajeru;BA;-14.547;-41.940
+Vera Cruz do Oeste;PR;-25.058;-53.877
+Jati;CE;-7.686;-39.016
+Barra de São Miguel;AL;-9.833;-35.900
+Tapiraí;SP;-23.964;-47.507
+Pavão;MG;-17.428;-40.999
+Juarez Távora;PB;-7.172;-35.583
+Figueira;PR;-23.849;-50.403
+Sanclerlândia;GO;-16.198;-50.314
+Tiradentes;MG;-21.110;-44.178
+Tangará;SC;-27.105;-51.247
+Bom Jesus do Araguaia;MT;-12.178;-51.506
+Durandé;MG;-20.203;-41.798
+Formoso;MG;-14.947;-46.232
+Nova Itarana;BA;-13.027;-40.069
+Muribeca;SE;-10.427;-36.959
+Verê;PR;-25.881;-52.908
+Marcelino Vieira;RN;-6.294;-38.167
+Elísio Medrado;BA;-12.946;-39.522
+Brejinho;PE;-7.344;-37.339
+Jaçanã;RN;-6.426;-36.205
+Palmitinho;RS;-27.355;-53.555
+Brejo Grande;SE;-10.429;-36.466
+São Sebastião da Amoreira;PR;-23.465;-50.761
+Tuneiras do Oeste;PR;-23.871;-52.876
+Boa Vista da Aparecida;PR;-25.436;-53.408
+Senador Firmino;MG;-20.912;-43.097
+Pirambu;SE;-10.738;-36.856
+Jaci;SP;-20.882;-49.570
+São João Batista do Glória;MG;-20.641;-46.506
+Tanquinho;BA;-11.979;-39.104
+Munhoz;MG;-22.613;-46.361
+Icém;SP;-20.333;-49.183
+São Sebastião do Alto;RJ;-21.957;-42.135
+Desterro de Entre Rios;MG;-20.660;-44.333
+Siriri;SE;-10.604;-37.113
+Santa Terezinha;SC;-26.779;-50.008
+Camutanga;PE;-7.407;-35.274
+Terra Roxa;SP;-20.789;-48.330
+Corumbiara;RO;-12.962;-60.887
+São Luiz do Anauá;RR;1.005;-60.159
+Candeal;BA;-11.808;-39.119
+Guamiranga;PR;-25.191;-50.805
+Ouriçangas;BA;-12.017;-38.617
+Juranda;PR;-24.420;-52.843
+Ponte Alta do Tocantins;TO;-10.744;-47.536
+Campo Alegre de Goiás;GO;-17.639;-47.782
+Ouro Verde;SP;-21.489;-51.700
+Novo Horizonte do Oeste;RO;-11.710;-62.000
+São Rafael;RN;-5.799;-36.921
+Portalegre;RN;-6.024;-37.988
+Dom Aquino;MT;-15.811;-54.918
+Cubati;PB;-6.861;-36.334
+Glorinha;RS;-29.881;-50.767
+Tocantínia;TO;-9.564;-48.377
+Moema;MG;-19.843;-45.411
+Angelândia;MG;-17.730;-42.265
+Confins;MG;-19.633;-43.983
+Euclides da Cunha Paulista;SP;-22.550;-52.583
+Reginópolis;SP;-21.888;-49.225
+Itaiçaba;CE;-4.674;-37.822
+Serrania;MG;-21.548;-46.040
+Ametista do Sul;RS;-27.361;-53.182
+Borrazópolis;PR;-23.941;-51.588
+Serra Negra do Norte;RN;-6.666;-37.397
+Santa Luzia D'Oeste;RO;-11.908;-61.779
+Boa Vista do Gurupi;MA;-1.788;-46.303
+Ouvidor;GO;-18.234;-47.839
+Trindade do Sul;RS;-27.522;-52.894
+Alto Rio Novo;ES;-19.056;-41.017
+Monsenhor Hipólito;PI;-6.996;-41.030
+Isaías Coelho;PI;-7.738;-41.676
+Vertente do Lério;PE;-7.771;-35.850
+Formosa do Oeste;PR;-24.293;-53.313
+Guiricema;MG;-21.008;-42.718
+Santa Terezinha;MT;-10.470;-50.503
+Bonfim;MG;-20.327;-44.239
+Filadélfia;TO;-7.336;-47.490
+General Câmara;RS;-29.905;-51.760
+Iepê;SP;-22.661;-51.076
+Cordeiros;BA;-15.039;-41.935
+Jericó;PB;-6.554;-37.809
+Bom Jardim de Goiás;GO;-16.210;-52.172
+Cachoeira Dourada;GO;-18.492;-49.475
+Campo do Tenente;PR;-25.978;-49.683
+Monte Castelo;SC;-26.462;-50.231
+Verdelândia;MG;-15.589;-43.603
+Toledo;MG;-22.743;-46.372
+Cabeceiras;GO;-15.801;-46.927
+Campo Largo do Piauí;PI;-3.812;-42.629
+Curral de Dentro;MG;-15.938;-41.844
+Perobal;PR;-23.896;-53.410
+Guarani;MG;-21.352;-43.047
+Palma Sola;SC;-26.348;-53.278
+Treze de Maio;SC;-28.559;-49.148
+Jacuí;MG;-21.017;-46.741
+Lajedo do Tabocal;BA;-13.475;-40.224
+Riachuelo;RN;-5.815;-35.825
+Tacima;PB;-6.488;-35.637
+Minas do Leão;RS;-30.127;-52.048
+Trombudo Central;SC;-27.299;-49.790
+Salete;SC;-26.980;-50.000
+Anaurilândia;MS;-22.188;-52.718
+Inimutaba;MG;-18.729;-44.361
+São José da Bela Vista;SP;-20.593;-47.640
+Pedra Bonita;MG;-20.521;-42.330
+Nova Redenção;BA;-12.819;-41.071
+Iraí;RS;-27.194;-53.251
+Pedro Osório;RS;-31.864;-52.823
+São Mamede;PB;-6.927;-37.096
+Lagoa de Pedras;RN;-6.149;-35.438
+Arneiroz;CE;-6.324;-40.161
+Ribamar Fiquene;MA;-5.930;-47.384
+Santa Cruz do Arari;PA;-0.664;-49.163
+Assunção do Piauí;PI;-5.864;-41.049
+Maquiné;RS;-29.675;-50.207
+Ariranha;SP;-21.188;-48.787
+Nuporanga;SP;-20.731;-47.731
+Laje do Muriaé;RJ;-21.206;-42.123
+Senador Sá;CE;-3.351;-40.463
+Pontal do Araguaia;MT;-15.934;-52.317
+Baldim;MG;-19.288;-43.957
+Jatobá;MA;-5.817;-44.223
+Macaubal;SP;-20.806;-49.964
+Santa Fé do Araguaia;TO;-7.157;-48.721
+Itauçu;GO;-16.201;-49.608
+Ribeirão Grande;SP;-24.099;-48.365
+Itajá;RN;-5.644;-36.871
+Sericita;MG;-20.483;-42.483
+Santana do São Francisco;SE;-10.291;-36.608
+Inconfidentes;MG;-22.317;-46.328
+Caraá;RS;-29.790;-50.435
+Jussiape;BA;-13.517;-41.593
+Guarani das Missões;RS;-28.141;-54.558
+Cacimbas;PB;-7.211;-37.058
+Maravilhas;MG;-19.516;-44.676
+Major Vieira;SC;-26.368;-50.328
+Capim;PB;-6.916;-35.172
+Timbó Grande;SC;-26.615;-50.674
+Jaraguari;MS;-20.142;-54.399
+Antonina do Norte;CE;-6.775;-39.989
+Tarrafas;CE;-6.684;-39.761
+Jauru;MT;-15.342;-58.866
+São Gonçalo do Abaeté;MG;-18.338;-45.833
+Iraí de Minas;MG;-18.984;-47.461
+Águas de Santa Bárbara;SP;-22.881;-49.239
+Babaçulândia;TO;-7.205;-47.757
+Buriti dos Montes;PI;-5.312;-41.098
+Guatapará;SP;-21.497;-48.038
+Pardinho;SP;-23.081;-48.374
+Cordisburgo;MG;-19.125;-44.321
+Marilena;PR;-22.736;-53.040
+Areial;PB;-7.048;-35.931
+Bilac;SP;-21.403;-50.471
+Muniz Ferreira;BA;-13.003;-39.110
+Sud Mennucci;SP;-20.691;-50.924
+Águas da Prata;SP;-21.937;-46.717
+Cristal;RS;-31.003;-52.050
+Cônego Marinho;MG;-15.294;-44.418
+Pium;TO;-10.443;-49.182
+Apiacá;ES;-21.154;-41.568
+Lassance;MG;-17.887;-44.578
+Itá;SC;-27.291;-52.323
+Guaraçaí;SP;-21.028;-51.207
+Ijaci;MG;-21.170;-44.925
+Guaraqueçaba;PR;-25.307;-48.329
+Macururé;BA;-9.168;-39.058
+Cristalândia do Piauí;PI;-10.653;-45.185
+Pau D'Arco;PA;-7.833;-50.044
+São Roque de Minas;MG;-20.245;-46.366
+Nazarezinho;PB;-6.916;-38.325
+Amapá do Maranhão;MA;-1.675;-46.002
+Divinópolis do Tocantins;TO;-9.800;-49.214
+Jangada;MT;-15.236;-56.489
+Luís Domingues;MA;-1.268;-45.873
+Abaíra;BA;-13.250;-41.664
+Lavrinhas;SP;-22.571;-44.902
+Varjão de Minas;MG;-18.378;-46.032
+Paraí;RS;-28.594;-51.786
+Paulo de Faria;SP;-20.031;-49.383
+Aurora;SC;-27.315;-49.638
+Monteirópolis;AL;-9.603;-37.248
+Alto Paraguai;MT;-14.514;-56.483
+São Pedro do Turvo;SP;-22.747;-49.740
+Santo Antônio do Pinhal;SP;-22.827;-45.663
+São José de Ubá;RJ;-21.358;-41.943
+São Miguel de Taipu;PB;-7.250;-35.210
+Castanheira;MT;-11.133;-58.603
+Ibirajuba;PE;-8.581;-36.179
+Barão de Cotegipe;RS;-27.621;-52.380
+Novo São Joaquim;MT;-14.906;-53.018
+Campo Belo do Sul;SC;-27.899;-50.761
+Augusto Pestana;RS;-28.517;-53.992
+Águas Mornas;SC;-27.694;-48.824
+Coimbra;MG;-20.857;-42.803
+Pedrinhas;SE;-11.192;-37.674
+Jóia;RS;-28.647;-54.122
+Quintana;SP;-22.073;-50.307
+Lavras do Sul;RS;-30.813;-53.895
+Alfredo Vasconcelos;MG;-21.145;-43.777
+Guidoval;MG;-21.152;-42.797
+Santa Rosa do Purus;AC;-9.433;-70.493
+Esperantina;TO;-5.343;-48.511
+Luisburgo;MG;-20.440;-42.103
+Dirceu Arcoverde;PI;-9.338;-42.428
+Imbé de Minas;MG;-19.597;-41.971
+Doutor Severiano;RN;-6.094;-38.375
+Catuji;MG;-17.301;-41.517
+Teodoro Sampaio;BA;-12.303;-38.643
+Espírito Santo do Dourado;MG;-22.046;-45.951
+Joviânia;GO;-17.805;-49.614
+Paranaiguara;GO;-18.916;-50.654
+Lajeado Novo;MA;-6.189;-47.035
+Alpestre;RS;-27.249;-53.035
+São José da Lagoa Tapada;PB;-6.941;-38.162
+Granito;PE;-7.716;-39.615
+Pintópolis;MG;-16.059;-45.156
+Maetinga;BA;-14.663;-41.492
+Taquarivaí;SP;-23.924;-48.693
+Ferreira Gomes;AP;0.858;-51.180
+Governador Luiz Rocha;MA;-5.469;-44.074
+Central do Maranhão;MA;-2.199;-44.826
+Claro dos Poções;MG;-17.080;-44.209
+Abatiá;PR;-23.304;-50.313
+São Miguel das Missões;RS;-28.547;-54.551
+Ipiguá;SP;-20.657;-49.387
+Salvador do Sul;RS;-29.438;-51.511
+Nova Lacerda;MT;-14.476;-59.609
+Faina;GO;-15.446;-50.361
+Ouro Verde do Oeste;PR;-24.805;-53.903
+Lindóia;SP;-22.523;-46.650
+Natividade da Serra;SP;-23.376;-45.442
+Itamari;BA;-13.778;-39.684
+Santa Rita do Pardo;MS;-21.303;-52.831
+Marajá do Sena;MA;-4.624;-45.452
+Boa Vista do Buricá;RS;-27.669;-54.110
+Meleiro;SC;-28.829;-49.636
+Santana da Boa Vista;RS;-30.872;-53.115
+São Tomé das Letras;MG;-21.722;-44.985
+Araguapaz;GO;-15.091;-50.632
+Juti;MS;-22.861;-54.603
+Santa Lúcia;SP;-21.685;-48.084
+Boa Hora;PI;-4.411;-42.086
+Três Fronteiras;SP;-20.235;-50.890
+Arandu;SP;-23.135;-49.054
+Irapuru;SP;-21.571;-51.345
+Catiguá;SP;-21.050;-49.067
+Careaçu;MG;-22.043;-45.699
+Apuarema;BA;-13.856;-39.744
+Palmeirópolis;TO;-13.044;-48.402
+São José dos Basílios;MA;-5.051;-44.584
+Nova Fátima;PR;-23.432;-50.564
+Clementina;SP;-21.560;-50.449
+Santa Clara do Sul;RS;-29.469;-52.088
+São Pedro dos Ferros;MG;-20.170;-42.524
+Barão de Melgaço;MT;-16.279;-55.958
+Macambira;SE;-10.666;-37.541
+Santa Luzia do Norte;AL;-9.603;-35.822
+São João do Oriente;MG;-19.339;-42.158
+Laguna Carapã;MS;-22.546;-55.150
+Palmeirina;PE;-9.004;-36.326
+Ipeúna;SP;-22.433;-47.717
+Casserengue;PB;-6.783;-35.821
+Marizópolis;PB;-6.842;-38.347
+Palestina do Pará;PA;-5.742;-48.317
+Petrolândia;SC;-27.535;-49.698
+Livramento;PB;-7.374;-36.946
+Junco do Seridó;PB;-6.997;-36.713
+Ouro;SC;-27.341;-51.618
+Antônio Olinto;PR;-25.986;-50.197
+Colônia do Piauí;PI;-7.231;-42.178
+Alpercata;MG;-18.974;-41.970
+Bom Jardim de Minas;MG;-21.947;-44.191
+Tuiuti;SP;-22.816;-46.694
+Angical do Piauí;PI;-6.086;-42.739
+Santa Rita de Minas;MG;-19.875;-42.132
+Santana de Pirapama;MG;-19.006;-44.043
+São José do Ouro;RS;-27.769;-51.594
+Altaneira;CE;-7.002;-39.741
+Pilões;PB;-6.902;-35.623
+Serra Redonda;PB;-7.178;-35.675
+Pedra Lavrada;PB;-6.757;-36.480
+Itacajá;TO;-8.392;-47.768
+Brejo Grande do Araguaia;PA;-5.699;-48.413
+Renascença;PR;-26.158;-52.969
+Santo Antônio da Alegria;SP;-21.087;-47.151
+General Sampaio;CE;-4.053;-39.454
+Umari;CE;-6.648;-38.700
+Montezuma;MG;-15.172;-42.497
+Piracema;MG;-20.508;-44.483
+São Vicente de Minas;MG;-21.713;-44.444
+Irapuã;SP;-21.279;-49.409
+Dores do Rio Preto;ES;-20.689;-41.845
+Manoel Viana;RS;-29.589;-55.483
+Nova Aliança;SP;-21.016;-49.496
+Francisco Badaró;MG;-16.993;-42.352
+Itumirim;MG;-21.317;-44.871
+Erval Seco;RS;-27.549;-53.504
+Conquista;MG;-19.937;-47.542
+Cuitegi;PB;-6.893;-35.523
+São José do Piauí;PI;-6.872;-41.475
+Maripá;PR;-24.418;-53.830
+Estrela do Sul;MG;-18.746;-47.693
+Barra do Turvo;SP;-24.756;-48.505
+Tunas do Paraná;PR;-24.974;-49.086
+São Sebastião da Bela Vista;MG;-22.159;-45.754
+Alagoinha do Piauí;PI;-7.008;-40.939
+Pedro Gomes;MS;-18.101;-54.552
+Terezinha;PE;-9.056;-36.623
+Faxinal do Soturno;RS;-29.575;-53.445
+Ajuricaba;RS;-28.239;-53.771
+Rodeio Bonito;RS;-27.471;-53.169
+Santa Filomena do Maranhão;MA;-5.501;-44.561
+Ibiraiaras;RS;-28.370;-51.636
+Cabeceira Grande;MG;-16.030;-47.091
+Colômbia;SP;-20.176;-48.689
+São Tomás de Aquino;MG;-20.784;-47.098
+Nova Tebas;PR;-24.438;-51.945
+Campestre;AL;-8.846;-35.568
+Taiúva;SP;-21.124;-48.452
+Pouso Alto;MG;-22.194;-44.973
+Jussara;PR;-23.621;-52.469
+Guairaçá;PR;-22.934;-52.686
+Serra dos Aimorés;MG;-17.783;-40.248
+Lagoa d'Anta;RN;-6.391;-35.598
+Riachinho;MG;-16.230;-45.992
+Sapopema;PR;-23.911;-50.580
+Pedra Bela;SP;-22.793;-46.443
+Jandaíra;RN;-5.356;-36.128
+Maturéia;PB;-7.267;-37.351
+Doverlândia;GO;-16.720;-52.319
+Quixaba;PE;-7.720;-37.848
+Ivaté;PR;-23.409;-53.369
+São Carlos do Ivaí;PR;-23.315;-52.476
+Vale do Paraíso;RO;-10.448;-62.134
+Santana da Vargem;MG;-21.249;-45.507
+Iguatama;MG;-20.174;-45.711
+Antônio Martins;RN;-6.213;-37.906
+Barro Duro;PI;-5.818;-42.513
+Milton Brandão;PI;-4.684;-41.422
+São Jorge do Patrocínio;PR;-23.741;-53.927
+Santo Antônio do Retiro;MG;-15.339;-42.624
+Nova Porteirinha;MG;-15.803;-43.301
+Nova Cantu;PR;-24.673;-52.569
+Pinhalão;PR;-23.793;-50.056
+Roque Gonzales;RS;-28.131;-55.026
+Nova Ibiá;BA;-13.810;-39.626
+Guarda-Mor;MG;-17.771;-47.098
+Paulo Jacinto;AL;-9.366;-36.370
+Boqueirão do Piauí;PI;-4.487;-42.074
+Bom Sucesso;PR;-23.710;-51.764
+Sales;SP;-21.341;-49.485
+Nazaré do Piauí;PI;-6.973;-42.672
+Rio do Campo;SC;-26.949;-50.141
+Caiçara;PB;-6.554;-35.411
+Canitar;SP;-23.006;-49.783
+Jambeiro;SP;-23.254;-45.688
+Ponto Belo;ES;-18.124;-40.541
+Condado;PB;-6.910;-37.601
+Tarabai;SP;-22.303;-51.559
+Cocal dos Alves;PI;-3.729;-41.449
+Paraíso do Sul;RS;-29.733;-53.183
+Luiziana;PR;-24.286;-52.276
+Aratiba;RS;-27.394;-52.300
+Boa Vista;PB;-7.259;-36.240
+Serrinha;RN;-6.276;-35.499
+Betânia do Piauí;PI;-8.148;-40.796
+Roteiro;AL;-9.833;-35.978
+Capetinga;MG;-20.616;-47.054
+Periquito;MG;-19.158;-42.234
+Alto Horizonte;GO;-14.196;-49.339
+Dionísio;MG;-19.843;-42.777
+Santa Albertina;SP;-20.032;-50.728
+São Cristóvão do Sul;SC;-27.267;-50.441
+Santana dos Garrotes;PB;-7.384;-37.986
+Lagamar;MG;-18.178;-46.808
+Senador Amaral;MG;-22.587;-46.177
+Divisa Alegre;MG;-15.726;-41.345
+Cocalinho;MT;-14.397;-50.996
+Divinolândia de Minas;MG;-18.804;-42.598
+Felisburgo;MG;-16.640;-40.761
+Independência;RS;-27.833;-54.188
+São Brás;AL;-10.128;-36.901
+Água Doce;SC;-26.998;-51.556
+Doutor Camargo;PR;-23.556;-52.218
+Morro do Chapéu do Piauí;PI;-3.743;-42.312
+São Vicente;RN;-6.216;-36.684
+José Boiteux;SC;-26.958;-49.628
+Condor;RS;-28.208;-53.487
+Denise;MT;-14.740;-57.054
+Mariópolis;PR;-26.355;-52.559
+Altamira do Maranhão;MA;-4.165;-45.470
+Machacalis;MG;-17.077;-40.716
+Vicentina;MS;-22.409;-54.436
+Guarantã;SP;-21.895;-49.590
+Formigueiro;RS;-30.000;-53.499
+Jeceaba;MG;-20.535;-43.983
+São Francisco de Goiás;GO;-15.931;-49.261
+Santo Inácio;PR;-22.698;-51.794
+Nova União;RO;-10.904;-62.561
+Barão;RS;-29.377;-51.496
+Inhaúma;MG;-19.491;-44.390
+São João do Oeste;SC;-27.098;-53.593
+Cambará do Sul;RS;-29.048;-50.145
+Santa Maria do Herval;RS;-29.498;-50.993
+Felipe Guerra;RN;-5.603;-37.689
+Caiçara do Norte;RN;-5.184;-36.058
+Restinga;SP;-20.603;-47.483
+Saudade do Iguaçu;PR;-25.694;-52.619
+Sapucaí-Mirim;MG;-22.748;-45.743
+Mendonça;SP;-21.167;-49.531
+Itagimirim;BA;-16.087;-39.614
+Comercinho;MG;-16.296;-41.793
+Padre Marcos;PI;-7.355;-40.904
+Monte Alegre de Goiás;GO;-13.257;-46.894
+Agronômica;SC;-27.265;-49.711
+Caibi;SC;-27.072;-53.248
+Cuité de Mamanguape;PB;-6.915;-35.252
+Reserva do Iguaçu;PR;-25.839;-52.028
+Naque;MG;-19.230;-42.328
+Lagoa de São Francisco;PI;-4.392;-41.601
+São Sebastião do Anta;MG;-19.498;-41.984
+Ibirarema;SP;-22.817;-50.072
+Ichu;BA;-11.749;-39.192
+Taciba;SP;-22.390;-51.285
+Almas;TO;-11.574;-47.170
+Fernandes Pinheiro;PR;-25.413;-50.548
+Lindolfo Collor;RS;-29.597;-51.209
+Cândido Godói;RS;-27.952;-54.752
+Nossa Senhora de Lourdes;SE;-10.090;-37.019
+Goioxim;PR;-25.195;-51.993
+Alambari;SP;-23.567;-47.886
+Chuí;RS;-33.659;-53.433
+Grão-Pará;SC;-28.185;-49.215
+Rio das Antas;SC;-26.899;-51.074
+Diamante;PB;-7.428;-38.264
+Aiuruoca;MG;-21.976;-44.603
+Gália;SP;-22.291;-49.553
+Pedrão;BA;-12.150;-38.650
+São Miguel do Anta;MG;-20.707;-42.719
+Feira Nova;SE;-10.264;-37.313
+Ministro Andreazza;RO;-11.197;-61.517
+Paulo Frontin;PR;-26.040;-50.836
+Jussari;BA;-15.191;-39.495
+Ereré;CE;-6.032;-38.349
+Jandaia;GO;-17.049;-50.146
+Dom Expedito Lopes;PI;-6.959;-41.641
+Piranguçu;MG;-22.528;-45.495
+Santarém Novo;PA;-0.929;-47.397
+Silvianópolis;MG;-22.029;-45.835
+Córrego Fundo;MG;-20.449;-45.555
+Camalaú;PB;-7.889;-36.823
+Ibema;PR;-25.106;-53.012
+Pacujá;CE;-3.988;-40.697
+Cristalândia;TO;-10.600;-49.193
+Silveiras;SP;-22.664;-44.853
+Engenheiro Navarro;MG;-17.280;-43.950
+Santa Bárbara de Goiás;GO;-16.574;-49.694
+Abadia dos Dourados;MG;-18.486;-47.403
+Encanto;RN;-6.111;-38.306
+Luislândia;MG;-16.118;-44.589
+Chalé;MG;-20.044;-41.688
+Malta;PB;-6.904;-37.522
+Indianópolis;MG;-19.039;-47.917
+Palmópolis;MG;-16.735;-40.420
+Adrianópolis;PR;-24.657;-48.991
+Dois Irmãos do Tocantins;TO;-9.258;-49.064
+Acauã;PI;-8.215;-41.082
+Afonso Cunha;MA;-4.133;-43.324
+Jequitaí;MG;-17.236;-44.446
+Herval;RS;-32.024;-53.396
+Colônia do Gurguéia;PI;-8.182;-43.792
+São José do Xingu;MT;-10.804;-52.744
+Novo Mundo;MT;-9.950;-55.198
+Santa Ernestina;SP;-21.463;-48.391
+Echaporã;SP;-22.429;-50.201
+Heliodora;MG;-22.067;-45.542
+Indaiabira;MG;-15.492;-42.197
+Pedro Avelino;RN;-5.522;-36.388
+São Pedro de Alcântara;SC;-27.566;-48.805
+Jaborandi;SP;-20.688;-48.413
+São Francisco de Paula;MG;-20.710;-44.985
+São José do Jacuri;MG;-18.275;-42.670
+Sussuapara;PI;-7.043;-41.384
+Vidal Ramos;SC;-27.392;-49.356
+Sapucaia;PA;-6.941;-49.698
+Dona Euzébia;MG;-21.316;-42.811
+Abel Figueiredo;PA;-4.954;-48.393
+Itueta;MG;-19.396;-41.226
+Mercedes;PR;-24.454;-54.162
+Santo Antônio do Jardim;SP;-22.116;-46.680
+Sambaíba;MA;-7.140;-45.346
+Itambé;PR;-23.661;-51.990
+Boa Ventura de São Roque;PR;-24.869;-51.628
+Campo Grande do Piauí;PI;-7.132;-41.036
+Piratuba;SC;-27.420;-51.772
+São João da Serra;PI;-5.514;-41.899
+Paraíso;SP;-21.016;-48.774
+Belém do Brejo do Cruz;PB;-6.189;-37.536
+Vale Real;RS;-29.398;-51.254
+Alecrim;RS;-27.655;-54.764
+Bandeira do Sul;MG;-21.728;-46.386
+Coronel Bicaco;RS;-27.716;-53.701
+Irajuba;BA;-13.251;-40.084
+Santa Filomena;PI;-9.112;-45.922
+Galiléia;MG;-18.999;-41.538
+Boqueirão do Leão;RS;-29.304;-52.429
+Montadas;PB;-7.088;-35.959
+Iacri;SP;-21.858;-50.689
+Central de Minas;MG;-18.762;-41.306
+Jequitibá;MG;-19.236;-44.028
+Pérola d'Oeste;PR;-25.824;-53.740
+Tenente Laurentino Cruz;RN;-6.148;-36.719
+Mundo Novo;GO;-13.776;-50.281
+Oriente;SP;-22.154;-50.094
+Morro Redondo;RS;-31.583;-52.617
+Morro Reuter;RS;-29.538;-51.081
+Orindiúva;SP;-20.182;-49.351
+São José dos Ramos;PB;-7.251;-35.384
+Imbuia;SC;-27.493;-49.424
+Graça Aranha;MA;-5.410;-44.334
+Passo do Sobrado;RS;-29.748;-52.275
+Ribeiro Gonçalves;PI;-7.558;-45.242
+Itaubal;AP;0.596;-50.671
+Barra de São Miguel;PB;-7.751;-36.318
+Bonfim do Piauí;PI;-9.166;-42.874
+São João do Sabugi;RN;-6.718;-37.201
+Novo Oriente do Piauí;PI;-6.449;-41.939
+Enéas Marques;PR;-25.942;-53.164
+Darcinópolis;TO;-6.713;-47.760
+São Julião;PI;-7.085;-40.826
+Nova União;MG;-19.690;-43.580
+Potiretama;CE;-5.668;-38.251
+Águas de Chapecó;SC;-27.070;-52.987
+Itarumã;GO;-18.769;-51.348
+Hulha Negra;RS;-31.404;-53.869
+Campina do Monte Alegre;SP;-23.602;-48.455
+Segredo;RS;-29.269;-53.012
+Ibiaí;MG;-16.861;-44.914
+Fernando Prestes;SP;-21.264;-48.685
+Porto Rico do Maranhão;MA;-1.893;-44.605
+Inaciolândia;GO;-18.488;-49.987
+Salto da Divisa;MG;-16.003;-39.947
+Anta Gorda;RS;-28.970;-52.005
+Vereda;BA;-17.223;-40.090
+Vila Propício;GO;-15.457;-48.889
+São Bento do Tocantins;TO;-5.915;-48.060
+Itanagra;BA;-12.263;-38.042
+Mamonas;MG;-15.050;-42.949
+Pato Bragado;PR;-24.626;-54.225
+Santa Helena de Minas;MG;-16.938;-40.684
+Senador Elói de Souza;RN;-6.036;-35.693
+Alto Caparaó;MG;-20.434;-41.868
+Caatiba;BA;-14.977;-40.408
+Santa Cruz do Piauí;PI;-7.185;-41.768
+Santa Helena;PB;-6.720;-38.638
+Jenipapo de Minas;MG;-17.083;-42.258
+São Pedro dos Crentes;MA;-6.826;-46.532
+Divisa Nova;MG;-21.511;-46.196
+Olho d'Água;PB;-7.228;-37.751
+Araguacema;TO;-8.804;-49.556
+Nova Olímpia;PR;-23.472;-53.089
+Campina das Missões;RS;-27.989;-54.839
+Narandiba;SP;-22.407;-51.524
+Chã Preta;AL;-9.255;-36.296
+Laranjal;MG;-21.374;-42.477
+Bernardo do Mearim;MA;-4.584;-44.764
+Santa Rita do Itueto;MG;-19.360;-41.380
+São José da Boa Vista;PR;-23.916;-49.652
+Sertão Santana;RS;-30.460;-51.603
+Américo de Campos;SP;-20.300;-49.733
+Santa Cruz;PB;-6.533;-38.062
+Boa Esperança do Norte;MT;-13.507;-55.149
+Bossoroca;RS;-28.730;-54.900
+Barão do Triunfo;RS;-30.388;-51.734
+Luzerna;SC;-27.133;-51.467
+José da Penha;RN;-6.317;-38.281
+Alto Boa Vista;MT;-11.674;-51.388
+Caldas Brandão;PB;-7.103;-35.326
+Juvenília;MG;-14.263;-44.160
+São Paulo das Missões;RS;-28.021;-54.936
+Pedro Régis;PB;-6.633;-35.297
+Tumiritinga;MG;-18.979;-41.645
+Bela Vista do Toldo;SC;-26.273;-50.464
+Santo Antônio de Lisboa;PI;-6.981;-41.234
+Anchieta;SC;-26.534;-53.331
+Graccho Cardoso;SE;-10.227;-37.198
+Maria Helena;PR;-23.616;-53.205
+General Carneiro;MT;-15.711;-52.755
+Santa Carmem;MT;-11.913;-55.226
+Barro Preto;BA;-14.810;-39.471
+Cerrito;RS;-31.856;-52.813
+Tanque d'Arca;AL;-9.532;-36.433
+Paraíso das Águas;MS;-19.052;-52.968
+Belo Monte;AL;-9.828;-37.280
+Nova Olinda;PB;-7.480;-38.042
+Barra do Rocha;BA;-14.211;-39.602
+São Pedro;RN;-5.898;-35.634
+Serra de São Bento;RN;-6.417;-35.704
+Machadinho;RS;-27.567;-51.668
+Pirajuba;MG;-19.907;-48.701
+São Francisco de Sales;MG;-19.863;-49.774
+Itirapuã;SP;-20.641;-47.219
+Nortelândia;MT;-14.455;-56.803
+Feira da Mata;BA;-14.207;-44.281
+Pranchita;PR;-26.020;-53.740
+Ouro Verde de Minas;MG;-18.071;-41.270
+Alcantil;PB;-7.744;-36.056
+Guaramiranga;CE;-4.263;-38.933
+Rio Grande do Piauí;PI;-7.775;-43.142
+Xambrê;PR;-23.736;-53.490
+Bom Princípio do Piauí;PI;-3.191;-41.645
+Tibau;RN;-4.837;-37.253
+Nova Esperança do Sudoeste;PR;-25.907;-53.263
+Baixio;CE;-6.730;-38.717
+Britânia;GO;-15.241;-51.161
+São Domingos das Dores;MG;-19.527;-42.011
+Fazenda Nova;GO;-16.183;-50.780
+Tapira;PR;-23.323;-53.068
+Bom Jesus do Amparo;MG;-19.704;-43.474
+Brejo dos Santos;PB;-6.377;-37.825
+Botuverá;SC;-27.199;-49.075
+Douradina;MS;-22.040;-54.613
+Gaurama;RS;-27.584;-52.094
+Iguaraçu;PR;-23.197;-51.828
+Botumirim;MG;-16.872;-43.011
+Patrocínio do Muriaé;MG;-21.153;-42.215
+Vargem Alegre;MG;-19.608;-42.298
+Anhembi;SP;-22.790;-48.128
+Itambaracá;PR;-23.018;-50.406
+Janiópolis;PR;-24.142;-52.782
+Rio Manso;MG;-20.265;-44.308
+Luminárias;MG;-21.511;-44.903
+São Raimundo do Doca Bezerra;MA;-5.105;-45.077
+Pinhão;SE;-10.567;-37.723
+Doutor Ulysses;PR;-24.568;-49.420
+Itaju do Colônia;BA;-15.143;-39.724
+Itaverava;MG;-20.678;-43.610
+Catas Altas;MG;-20.075;-43.408
+Taiaçu;SP;-21.144;-48.513
+Soledade de Minas;MG;-22.060;-45.045
+Bertolínia;PI;-7.641;-43.951
+Santana do Riacho;MG;-19.169;-43.714
+Frei Gaspar;MG;-18.066;-41.429
+São Francisco de Assis do Piauí;PI;-8.238;-41.686
+Paula Freitas;PR;-26.208;-50.938
+Porto dos Gaúchos;MT;-11.535;-57.414
+Rafael Fernandes;RN;-6.195;-38.226
+Crucilândia;MG;-20.384;-44.337
+Itaara;RS;-29.610;-53.765
+Jacobina do Piauí;PI;-7.935;-41.210
+Poloni;SP;-20.785;-49.824
+Caxingó;PI;-3.418;-41.896
+Coqueiro Seco;AL;-9.638;-35.803
+Barra Longa;MG;-20.283;-43.041
+Igaracy;PB;-7.181;-38.149
+Ibiara;PB;-7.501;-38.405
+Santa Rita do Araguaia;GO;-17.326;-53.205
+Jaboti;PR;-23.743;-50.076
+São Pedro do Iguaçu;PR;-24.936;-53.855
+Estação;RS;-27.911;-52.260
+Nova Palma;RS;-29.472;-53.469
+Mucurici;ES;-18.093;-40.516
+Santana do Itararé;PR;-23.755;-49.629
+Palma;MG;-21.375;-42.314
+Datas;MG;-18.446;-43.656
+Tucunduva;RS;-27.657;-54.440
+Sertaneja;PR;-23.037;-50.838
+Cabixi;RO;-13.498;-60.554
+Piacatu;SP;-21.592;-50.599
+Nova Maringá;MT;-13.026;-57.074
+Nossa Senhora de Nazaré;PI;-4.631;-42.173
+Tufilândia;MA;-3.729;-45.554
+Sertão;RS;-27.980;-52.260
+Geminiano;PI;-7.158;-41.361
+Monte do Carmo;TO;-10.763;-48.109
+Caiuá;SP;-21.832;-51.998
+Guaimbê;SP;-21.910;-49.897
+Riversul;SP;-23.828;-49.429
+Severiano Melo;RN;-5.777;-37.958
+Macuco;RJ;-21.984;-42.253
+Benedito Leite;MA;-7.223;-44.558
+Conceição do Pará;MG;-19.753;-44.897
+São João da Fronteira;PI;-3.956;-41.258
+Caldeirão Grande do Piauí;PI;-7.332;-40.637
+Pai Pedro;MG;-15.517;-43.065
+Barbosa;SP;-21.267;-49.948
+Caturité;PB;-7.420;-36.027
+Caraúbas do Piauí;PI;-3.476;-41.843
+São João do Caiuá;PR;-22.852;-52.337
+São Martinho;RS;-27.707;-53.969
+Bonfinópolis de Minas;MG;-16.567;-45.990
+Mendes Pimentel;MG;-18.661;-41.405
+São João do Jaguaribe;CE;-5.271;-38.274
+Simolândia;GO;-14.474;-46.483
+São Felipe D'Oeste;RO;-11.902;-61.502
+Senhora de Oliveira;MG;-20.794;-43.344
+Joca Marques;PI;-3.478;-42.428
+Couto Magalhães;TO;-8.284;-49.247
+Pilõezinhos;PB;-6.844;-35.531
+Cabaceiras;PB;-7.489;-36.287
+Nova Erechim;SC;-26.903;-52.906
+Bocaina de Minas;MG;-22.168;-44.395
+Aramina;SP;-20.090;-47.786
+Olhos-d'Água;MG;-17.397;-43.573
+Harmonia;RS;-29.548;-51.426
+Vitor Meireles;SC;-26.881;-49.833
+Timbé do Sul;SC;-28.830;-49.847
+Coroados;SP;-21.352;-50.281
+Caiana;MG;-20.696;-41.925
+Júlio Borges;PI;-10.323;-44.238
+Cipotânea;MG;-20.905;-43.366
+Rochedo;MS;-19.953;-54.893
+Ipê;RS;-28.820;-51.279
+São João do Manteninha;MG;-18.721;-41.160
+Angelina;SC;-27.573;-48.984
+Alvorada do Gurguéia;PI;-8.424;-43.777
+Braúna;SP;-21.500;-50.317
+Laranjal;PR;-24.887;-52.469
+Rosário do Ivaí;PR;-24.278;-51.275
+Picada Café;RS;-29.444;-51.136
+São José do Goiabal;MG;-19.929;-42.705
+Cedro de São João;SE;-10.252;-36.884
+Grandes Rios;PR;-24.146;-51.506
+Ubarana;SP;-21.166;-49.718
+Equador;RN;-6.945;-36.718
+Itaú;RN;-5.840;-37.993
+Fartura do Piauí;PI;-9.484;-42.791
+Arapoema;TO;-7.658;-49.064
+Sentinela do Sul;RS;-30.611;-51.579
+Curral de Cima;PB;-6.717;-35.269
+Progresso;RS;-29.244;-52.312
+Lagoão;RS;-29.235;-52.796
+Rio Espera;MG;-20.855;-43.474
+São José da Vitória;BA;-15.084;-39.339
+Jacuípe;AL;-8.842;-35.460
+Santa Luz;PI;-8.954;-44.129
+Gongogi;BA;-14.322;-39.465
+Aroazes;PI;-6.119;-41.793
+Patos do Piauí;PI;-7.668;-41.244
+Divino de São Lourenço;ES;-20.620;-41.686
+Várzea;RN;-6.348;-35.376
+Campinas do Sul;RS;-27.716;-52.628
+Caturaí;GO;-16.447;-49.489
+Amaral Ferrador;RS;-30.875;-52.253
+Madre de Deus de Minas;MG;-21.483;-44.330
+Sertãozinho;PB;-6.751;-35.442
+Bacurituba;MA;-2.706;-44.738
+Solidão;PE;-7.600;-37.652
+Dom Silvério;MG;-20.160;-42.968
+Ibertioga;MG;-21.430;-43.963
+Rubelita;MG;-16.408;-42.263
+Salgadinho;PE;-7.936;-35.633
+Porto do Mangue;RN;-5.068;-36.782
+Calumbi;PE;-7.941;-38.150
+Coronel Domingos Soares;PR;-26.228;-52.032
+Jesuânia;MG;-21.998;-45.291
+Moeda;MG;-20.333;-44.053
+Figueirópolis;TO;-12.131;-49.174
+Cana Verde;MG;-21.021;-45.182
+Tavares;RS;-31.287;-51.094
+São Francisco do Piauí;PI;-7.251;-42.543
+Manoel Emídio;PI;-8.013;-43.872
+Ubirajara;SP;-22.527;-49.663
+Juazeiro do Piauí;PI;-5.172;-41.703
+Landri Sales;PI;-7.266;-43.930
+Cordilheira Alta;SC;-26.984;-52.607
+São José do Divino;PI;-3.811;-41.833
+Santa Maria da Serra;SP;-22.567;-48.161
+Aragominas;TO;-7.162;-48.528
+Entre Folhas;MG;-19.625;-42.231
+Junco do Maranhão;MA;-1.844;-46.092
+Pratânia;SP;-22.808;-48.666
+São Tomé;PR;-23.538;-52.591
+Almadina;BA;-14.705;-39.637
+Silvanópolis;TO;-11.147;-48.169
+Felício dos Santos;MG;-18.077;-43.247
+Barra do Chapéu;SP;-24.473;-49.024
+Guaraciama;MG;-17.014;-43.673
+São Nicolau;RS;-28.183;-55.267
+Itaúba;MT;-11.062;-55.276
+Americano do Brasil;GO;-16.255;-49.983
+Rio Preto;MG;-22.089;-43.828
+Coronel Ezequiel;RN;-6.383;-36.212
+Selbach;RS;-28.629;-52.953
+Veredinha;MG;-17.399;-42.736
+Dores do Turvo;MG;-20.976;-43.189
+Piedade dos Gerais;MG;-20.471;-44.227
+Crisólita;MG;-17.237;-40.912
+Boa Ventura;PB;-7.414;-38.216
+Salto do Itararé;PR;-23.601;-49.626
+Turvelândia;GO;-17.853;-50.302
+Indiana;SP;-22.167;-51.250
+Lindoeste;PR;-25.260;-53.576
+Japi;RN;-6.465;-35.947
+Gonzaga;MG;-18.822;-42.479
+Curral Novo do Piauí;PI;-7.832;-40.901
+Lagoa do Barro do Piauí;PI;-8.478;-41.527
+Erval Velho;SC;-27.260;-51.432
+Lagoinha;SP;-23.091;-45.190
+Caridade do Piauí;PI;-7.733;-40.990
+Várzea Branca;PI;-9.239;-42.964
+Serranópolis do Iguaçu;PR;-25.380;-54.052
+Tiradentes do Sul;RS;-27.398;-54.084
+Jacaré dos Homens;AL;-9.636;-37.205
+Sabino;SP;-21.460;-49.578
+Aliança do Tocantins;TO;-11.306;-48.936
+Tupandi;RS;-29.476;-51.421
+Logradouro;PB;-6.614;-35.443
+Aparecida do Rio Negro;TO;-9.952;-47.972
+Nova Colinas;MA;-7.116;-46.257
+Damião;PB;-6.632;-35.910
+Itaguari;GO;-15.919;-49.604
+São Jorge do Ivaí;PR;-23.433;-52.293
+Congo;PB;-7.797;-36.660
+Caparaó;MG;-20.521;-41.907
+Ritápolis;MG;-21.022;-44.318
+Oratórios;MG;-20.431;-42.806
+São Pedro do Suaçuí;MG;-18.366;-42.603
+Massapê do Piauí;PI;-7.463;-41.126
+Sardoá;MG;-18.784;-42.365
+Diamante do Norte;PR;-22.656;-52.860
+Itaguatins;TO;-5.768;-47.481
+Turvolândia;MG;-21.876;-45.787
+Tunápolis;SC;-26.969;-53.639
+Dores de Guanhães;MG;-19.058;-42.929
+Gurinhatã;MG;-19.213;-49.786
+Sobrália;MG;-19.235;-42.098
+Cristália;MG;-16.800;-42.862
+Nova Araçá;RS;-28.659;-51.745
+Dom Joaquim;MG;-18.967;-43.256
+Ouro Branco;RN;-6.701;-36.946
+Conceição do Canindé;PI;-7.878;-41.597
+Ibiracatu;MG;-15.664;-44.164
+Canas;SP;-22.704;-45.055
+Brochier;RS;-29.551;-51.593
+Descoberto;MG;-21.460;-42.968
+Rio Fortuna;SC;-28.131;-49.105
+Caracol;MS;-22.014;-57.024
+Rondinha;RS;-27.828;-52.910
+Sucupira do Riachão;MA;-6.411;-43.546
+Santana de Mangueira;PB;-7.555;-38.332
+Jaramataia;AL;-9.659;-37.002
+Campo Novo;RS;-27.675;-53.803
+Japira;PR;-23.813;-50.139
+Vermelho Novo;MG;-20.036;-42.267
+Lagoa do Piauí;PI;-5.415;-42.643
+Santa Fé de Goiás;GO;-15.769;-51.106
+Cocal de Telha;PI;-4.559;-41.972
+Baraúna;PB;-6.643;-36.254
+Caseara;TO;-9.278;-49.956
+Quinta do Sol;PR;-23.852;-52.130
+Palmeira do Piauí;PI;-8.727;-44.236
+Pequizeiro;TO;-8.595;-48.934
+Riachão do Poço;PB;-7.142;-35.291
+Erval Grande;RS;-27.391;-52.571
+Serra do Navio;AP;0.901;-52.002
+Campos Novos Paulista;SP;-22.603;-50.002
+Agricolândia;PI;-5.799;-42.669
+Padre Carvalho;MG;-16.364;-42.515
+Santa Maria;RN;-5.840;-35.695
+Mato Leitão;RS;-29.524;-52.129
+Tamboara;PR;-23.200;-52.500
+Aguiar;PB;-7.092;-38.171
+Ingazeira;PE;-7.676;-37.460
+Franciscópolis;MG;-17.960;-42.009
+Currais;PI;-9.007;-44.411
+Firmino Alves;BA;-14.985;-39.924
+Funilândia;MG;-19.368;-44.056
+Claraval;MG;-20.399;-47.267
+Nova Esperança do Sul;RS;-29.410;-54.829
+São João da Lagoa;MG;-16.853;-44.352
+Curvelândia;MT;-15.600;-57.922
+Onda Verde;SP;-20.614;-49.299
+São Pedro da União;MG;-21.127;-46.615
+Água Fria de Goiás;GO;-14.986;-47.784
+Campinas do Piauí;PI;-7.660;-41.882
+Vieirópolis;PB;-6.507;-38.256
+Lajes Pintadas;RN;-6.150;-36.117
+Dom Cavati;MG;-19.374;-42.106
+Rosário da Limeira;MG;-20.979;-42.512
+São Luiz do Norte;GO;-14.863;-49.329
+Gonçalves;MG;-22.659;-45.856
+Granjeiro;CE;-6.888;-39.218
+Parazinho;RN;-5.223;-35.838
+Lupionópolis;PR;-22.755;-51.657
+Riachão do Bacamarte;PB;-7.243;-35.666
+Goiandira;GO;-18.133;-48.085
+Mesquita;MG;-19.223;-42.607
+Minador do Negrão;AL;-9.305;-36.865
+Caiçara;RS;-27.274;-53.432
+São Gonçalo do Piauí;PI;-5.993;-42.703
+Congonhas do Norte;MG;-18.807;-43.681
+São João do Itaperiú;SC;-26.618;-48.768
+Combinado;TO;-12.816;-46.547
+Barão do Monte Alto;MG;-21.245;-42.238
+Barracão;RS;-27.672;-51.461
+Rio Negro;MS;-19.449;-54.987
+São João da Varjota;PI;-6.942;-41.890
+Acorizal;MT;-15.205;-56.366
+Álvaro de Carvalho;SP;-22.080;-49.720
+São José de Caiana;PB;-7.249;-38.301
+Bento Fernandes;RN;-5.694;-35.820
+Guapirama;PR;-23.516;-50.040
+Caldazinha;GO;-16.714;-49.002
+Palmeirante;TO;-7.860;-47.926
+Nova Independência;SP;-21.104;-51.490
+Nipoã;SP;-20.913;-49.778
+Corguinho;MS;-19.832;-54.829
+Espigão Alto do Iguaçu;PR;-25.424;-52.836
+Guarujá do Sul;SC;-26.385;-53.528
+Salmourão;SP;-21.624;-50.861
+Pingo-d'Água;MG;-19.727;-42.408
+Marcos Parente;PI;-7.121;-43.894
+Barrolândia;TO;-9.836;-48.725
+Foz do Jordão;PR;-25.737;-52.119
+São Bento Abade;MG;-21.582;-45.076
+Boracéia;SP;-22.193;-48.779
+Canaã;MG;-20.686;-42.620
+Viadutos;RS;-27.569;-52.020
+Lunardelli;PR;-24.079;-51.738
+Liberato Salzano;RS;-27.600;-53.073
+Gameleiras;MG;-15.082;-43.124
+São Francisco do Glória;MG;-20.789;-42.268
+Marliéria;MG;-19.712;-42.732
+Três Palmeiras;RS;-27.615;-52.841
+Goianorte;TO;-8.776;-48.932
+Riqueza;SC;-27.067;-53.322
+Aricanduva;MG;-17.867;-42.557
+Belém;AL;-9.571;-36.492
+Serrinha dos Pintos;RN;-6.110;-37.956
+Santa Rita de Jacutinga;MG;-22.149;-44.095
+Gavião Peixoto;SP;-21.839;-48.495
+Presidente Bernardes;MG;-20.769;-43.188
+Marianópolis do Tocantins;TO;-9.796;-49.654
+Entre Rios do Oeste;PR;-24.704;-54.234
+Natércia;MG;-22.120;-45.512
+Itabi;SE;-10.126;-37.103
+Santa Rosa do Tocantins;TO;-11.449;-48.121
+Palmeiras do Tocantins;TO;-6.613;-47.546
+Bandeira;MG;-15.885;-40.559
+Almino Afonso;RN;-6.152;-37.766
+Itaguaru;GO;-15.758;-49.634
+Caibaté;RS;-28.288;-54.638
+Mirassolândia;SP;-20.617;-49.464
+Caxambu do Sul;SC;-27.161;-52.879
+Janduís;RN;-6.016;-37.409
+Novo Horizonte do Sul;MS;-22.669;-53.860
+Floraí;PR;-23.317;-52.304
+Patis;MG;-16.076;-44.082
+Marumbi;PR;-23.706;-51.639
+Ribeirão do Sul;SP;-22.784;-49.934
+Mata;RS;-29.566;-54.460
+Matinhas;PB;-7.125;-35.767
+Humaitá;RS;-27.563;-53.974
+Catuti;MG;-15.358;-42.963
+Curralinhos;PI;-5.583;-42.778
+Brejinho de Nazaré;TO;-11.000;-48.566
+Santa Maria do Salto;MG;-16.249;-40.149
+São José do Seridó;RN;-6.449;-36.878
+Meridiano;SP;-20.359;-50.173
+Vicente Dutra;RS;-27.162;-53.405
+Honório Serpa;PR;-26.141;-52.387
+Japaraíba;MG;-20.141;-45.503
+Sítio Novo;RN;-6.104;-35.911
+Luiziânia;SP;-21.676;-50.327
+Ribeirão Corrente;SP;-20.457;-47.590
+Cutias;AP;0.986;-50.802
+Vargem Grande do Rio Pardo;MG;-15.403;-42.308
+Guaraci;PR;-22.973;-51.650
+Lobato;PR;-23.008;-51.951
+São José da Varginha;MG;-19.710;-44.557
+São Miguel do Passa Quatro;GO;-17.059;-48.663
+Liberdade;MG;-22.029;-44.320
+Quatro Pontes;PR;-24.575;-53.977
+Santa Cruz do Escalvado;MG;-20.236;-42.814
+Bom Jesus da Penha;MG;-21.017;-46.523
+Cristiano Otoni;MG;-20.832;-43.806
+Analândia;SP;-22.127;-47.663
+Bom Sucesso;PB;-6.445;-37.929
+Alegrete do Piauí;PI;-7.243;-40.858
+Nova Itaberaba;SC;-26.940;-52.812
+Cacique Doble;RS;-27.770;-51.660
+Muçum;RS;-29.165;-51.868
+Barra do Ouro;TO;-7.689;-47.683
+Braganey;PR;-24.816;-53.122
+Piedade do Rio Grande;MG;-21.469;-44.196
+Presidente Médici;MA;-2.387;-45.820
+Nazaré;TO;-6.372;-47.664
+Chuvisca;RS;-30.758;-51.978
+Nova Nazaré;MT;-13.996;-51.792
+Serraria;PB;-6.820;-35.633
+Kaloré;PR;-23.817;-51.668
+Redenção da Serra;SP;-23.267;-45.537
+Alcinópolis;MS;-18.324;-53.706
+Amaporã;PR;-23.096;-52.788
+Formoso;GO;-13.654;-48.882
+Santa Rosa do Piauí;PI;-6.799;-42.288
+Rio Sono;TO;-9.344;-47.902
+Pinheirinho do Vale;RS;-27.210;-53.612
+Ressaquinha;MG;-21.063;-43.763
+Campo Alegre do Fidalgo;PI;-8.376;-41.836
+Aiquara;BA;-14.129;-39.888
+Dom Macedo Costa;BA;-12.905;-39.193
+Rio do Prado;MG;-16.608;-40.570
+Capitão Andrade;MG;-19.067;-41.858
+Ibiaçá;RS;-28.057;-51.855
+Ipira;SC;-27.404;-51.773
+Romelândia;SC;-26.676;-53.314
+Jerumenha;PI;-7.088;-43.510
+Marabá Paulista;SP;-22.108;-51.962
+Santa Cruz da Vitória;BA;-14.961;-39.812
+Sebastião Leal;PI;-7.566;-44.064
+Lambari D'Oeste;MT;-15.323;-58.004
+Pindorama do Tocantins;TO;-11.139;-47.579
+Mossâmedes;GO;-16.127;-50.215
+Lindóia do Sul;SC;-27.053;-52.067
+Boa Esperança;PR;-24.242;-52.789
+Novorizonte;MG;-16.017;-42.408
+Alfredo Marcondes;SP;-21.955;-51.413
+Cafezal do Sul;PR;-23.902;-53.513
+Vargem Bonita;SC;-27.007;-51.740
+Riozinho;RS;-29.641;-50.453
+Nova Santa Helena;MT;-10.900;-55.000
+Fortaleza dos Valos;RS;-28.797;-53.223
+Tabaí;RS;-29.643;-51.682
+Witmarsum;SC;-26.926;-49.796
+São Valério;TO;-11.975;-48.234
+Lagoa do Sítio;PI;-6.513;-41.584
+São José do Hortêncio;RS;-29.528;-51.251
+Amparo do Serra;MG;-20.507;-42.803
+Jatobá do Piauí;PI;-4.771;-41.818
+São Roberto;MA;-5.021;-44.991
+Augusto de Lima;MG;-18.109;-44.267
+Indianópolis;PR;-23.476;-52.696
+Bertópolis;MG;-17.063;-40.574
+São João da Urtiga;RS;-27.820;-51.828
+Francisco Ayres;PI;-6.623;-42.693
+Catingueira;PB;-7.126;-37.609
+Cruzeiro do Sul;PR;-22.962;-52.161
+Doutor Maurício Cardoso;RS;-27.506;-54.361
+Divinésia;MG;-20.990;-43.004
+Francisco Dumont;MG;-17.315;-44.234
+Adolfo;SP;-21.236;-49.644
+Aguanil;MG;-20.943;-45.393
+Itaguajé;PR;-22.618;-51.966
+Aporé;GO;-18.965;-51.926
+Várzea Grande;PI;-6.545;-42.246
+Arabutã;SC;-27.160;-52.142
+Flores do Piauí;PI;-7.791;-42.927
+Vila Maria;RS;-28.535;-52.154
+Nova Guarita;MT;-10.316;-55.410
+Arraial;PI;-6.655;-42.532
+Salto Veloso;SC;-26.905;-51.406
+Teixeirópolis;RO;-10.918;-62.249
+Contendas do Sincorá;BA;-13.763;-41.041
+São Bentinho;PB;-6.901;-37.729
+Conceição de Ipanema;MG;-19.928;-41.694
+Miraguaí;RS;-27.494;-53.686
+Carvalhos;MG;-22.001;-44.461
+Jurema;PI;-9.231;-43.128
+Serranópolis de Minas;MG;-15.829;-42.871
+São Lourenço do Piauí;PI;-9.169;-42.545
+Córrego do Bom Jesus;MG;-22.630;-46.020
+Itacuruba;PE;-8.834;-38.704
+Avaí;SP;-22.147;-49.333
+São Félix de Balsas;MA;-7.083;-44.813
+Jaborá;SC;-27.176;-51.734
+Gavião;BA;-11.471;-39.784
+Maçambará;RS;-29.143;-56.065
+Santa Teresinha;PB;-7.116;-37.452
+Diamante D'Oeste;PR;-24.943;-54.103
+Dona Emma;SC;-26.985;-49.726
+Lagoa;PB;-6.571;-37.916
+Fruta de Leite;MG;-16.131;-42.533
+João Ramalho;SP;-22.250;-50.768
+Aguiarnópolis;TO;-6.563;-47.466
+Fênix;PR;-23.916;-51.979
+Buritizal;SP;-20.191;-47.708
+Marquinho;PR;-25.113;-52.254
+Cravolândia;BA;-13.359;-39.815
+Novais;SP;-20.992;-48.919
+São Braz do Piauí;PI;-8.962;-43.004
+Morro Cabeça no Tempo;PI;-9.725;-43.901
+Planalto;SP;-21.035;-49.929
+Francinópolis;PI;-6.396;-42.262
+Pareci Novo;RS;-29.638;-51.398
+Divina Pastora;SE;-10.689;-37.148
+Itapirapuã Paulista;SP;-24.574;-49.297
+São João da Ponta;PA;-0.850;-47.920
+Monte Formoso;MG;-16.866;-41.255
+Assunção;PB;-7.074;-36.731
+Ocauçu;SP;-22.439;-49.989
+Canabrava do Norte;MT;-11.054;-51.831
+Monte Horebe;PB;-7.215;-38.586
+Sampaio;TO;-5.348;-47.873
+Turvânia;GO;-16.614;-50.134
+Braúnas;MG;-19.056;-42.716
+Messias Targino;RN;-6.079;-37.514
+Virgolândia;MG;-18.476;-42.307
+Porto Lucena;RS;-27.856;-55.016
+Paraíso;SC;-26.614;-53.672
+Volta Grande;MG;-21.771;-42.539
+Eliseu Martins;PI;-8.097;-43.664
+Palestina;AL;-9.672;-37.329
+Fazenda Vilanova;RS;-29.589;-51.825
+Nova Iorque;MA;-6.734;-44.044
+David Canabarro;RS;-28.388;-51.848
+Taquaraçu de Minas;MG;-19.670;-43.687
+Alvorada de Minas;MG;-18.736;-43.365
+Rio Branco;MT;-15.241;-58.116
+Itutinga;MG;-21.298;-44.658
+Santa Cruz da Conceição;SP;-22.141;-47.452
+Marcelino Ramos;RS;-27.462;-51.906
+Capela Nova;MG;-20.923;-43.618
+Olho d'Água Grande;AL;-10.058;-36.817
+Paulistas;MG;-18.427;-42.868
+Novo Barreiro;RS;-27.909;-53.108
+Fronteira dos Vales;MG;-16.891;-40.925
+Pedras Grandes;SC;-28.436;-49.185
+Divinópolis de Goiás;GO;-13.295;-46.393
+Santo Antônio do Grama;MG;-20.314;-42.609
+Cabrália Paulista;SP;-22.456;-49.337
+Nova Palmeira;PB;-6.678;-36.421
+Parecis;RO;-12.196;-61.601
+Couto de Magalhães de Minas;MG;-18.071;-43.471
+São João do Tigre;PB;-8.079;-36.848
+Ponte Alta;SC;-27.484;-50.380
+São João do Cariri;PB;-7.391;-36.533
+José Raydan;MG;-18.219;-42.499
+Leme do Prado;MG;-17.083;-42.693
+Rodolfo Fernandes;RN;-5.788;-38.060
+Zortéa;SC;-27.451;-51.555
+Barra do Quaraí;RS;-30.207;-57.555
+Guaribas;PI;-9.398;-43.687
+Paes Landim;PI;-7.778;-42.256
+São Francisco do Oeste;RN;-5.975;-38.152
+Bannach;PA;-7.348;-50.396
+Marilac;MG;-18.508;-42.084
+Nova Santa Bárbara;PR;-23.597;-50.724
+Porteirão;GO;-17.815;-50.164
+Flor da Serra do Sul;PR;-26.257;-53.307
+Monte Castelo;SP;-21.299;-51.569
+Braço do Trombudo;SC;-27.358;-49.886
+Corumbataí;SP;-22.220;-47.626
+Bernardo Sayão;TO;-7.874;-48.888
+Júlio Mesquita;SP;-22.009;-49.787
+São José do Sabugi;PB;-6.776;-36.799
+São José dos Ausentes;RS;-28.748;-50.066
+Dueré;TO;-11.344;-49.271
+São João da Canabrava;PI;-6.817;-41.343
+Ramilândia;PR;-25.120;-54.025
+Coronel João Pessoa;RN;-6.260;-38.444
+Brás Pires;MG;-20.921;-43.242
+Coronel José Dias;PI;-8.816;-42.513
+Presidente Castelo Branco;PR;-23.278;-52.152
+Santo Antônio do Leste;MT;-14.806;-53.606
+Jardim do Mulato;PI;-6.099;-42.630
+Gouvelândia;GO;-18.642;-50.066
+Pequi;MG;-19.633;-44.659
+Ponte Alta do Bom Jesus;TO;-12.091;-46.479
+Santo Antônio da Barra;GO;-17.561;-50.634
+Coivaras;PI;-5.094;-42.207
+Berizal;MG;-15.613;-41.745
+Araguanã;TO;-6.581;-48.644
+Pedra do Indaiá;MG;-20.258;-45.209
+São José do Alegre;MG;-22.329;-45.526
+São Pedro da Cipa;MT;-16.001;-54.921
+Brazabrantes;GO;-16.431;-49.389
+Aceguá;RS;-31.684;-54.082
+Maximiliano de Almeida;RS;-27.632;-51.803
+Coronel Macedo;SP;-23.631;-49.314
+Riacho de Santana;RN;-6.263;-38.316
+Ilópolis;RS;-28.927;-52.124
+Torixoréu;MT;-16.199;-52.556
+Guzolândia;SP;-20.650;-50.662
+Cacaulândia;RO;-10.339;-62.895
+Goianá;MG;-21.537;-43.202
+Lafaiete Coutinho;BA;-13.656;-40.213
+Paineiras;MG;-18.908;-45.532
+Riacho Frio;PI;-10.125;-44.953
+Ribeirão Vermelho;MG;-21.191;-45.062
+Frutuoso Gomes;RN;-6.158;-37.840
+Jampruca;MG;-18.463;-41.804
+Santa Bárbara do Tugúrio;MG;-21.246;-43.559
+Santana do Jacaré;MG;-20.898;-45.131
+Itajá;GO;-19.067;-51.544
+Passagem Franca do Piauí;PI;-5.858;-42.440
+Colinas do Sul;GO;-14.151;-48.078
+Bom Jesus do Tocantins;TO;-8.965;-48.166
+Tapira;MG;-19.922;-46.823
+Arambaré;RS;-30.915;-51.498
+Taquaral de Goiás;GO;-16.054;-49.606
+Espírito Santo do Turvo;SP;-22.692;-49.430
+Senador Georgino Avelino;RN;-6.163;-35.123
+Ciríaco;RS;-28.344;-51.876
+Monteiro Lobato;SP;-22.957;-45.840
+Pontalinda;SP;-20.441;-50.523
+Rifaina;SP;-20.081;-47.421
+Cajuri;MG;-20.791;-42.797
+Itacambira;MG;-17.065;-43.309
+Joanésia;MG;-19.172;-42.679
+São Brás do Suaçuí;MG;-20.625;-43.949
+Wall Ferraz;PI;-7.233;-41.910
+Cariri do Tocantins;TO;-11.891;-49.161
+Populina;SP;-19.954;-50.538
+São Sebastião do Tocantins;TO;-5.257;-48.200
+Jundiá;AL;-8.935;-35.574
+Bugre;MG;-19.407;-42.265
+Carrancas;MG;-21.488;-44.643
+Modelo;SC;-26.778;-53.055
+Socorro do Piauí;PI;-7.866;-42.491
+Bela Vista do Piauí;PI;-7.989;-41.868
+Glicério;SP;-21.376;-50.206
+Borborema;PB;-6.801;-35.626
+Nova Santa Rita;PI;-8.087;-42.052
+Novo Acordo;TO;-9.963;-47.677
+Poço de José de Moura;PB;-6.575;-38.512
+Bela Vista da Caroba;PR;-25.881;-53.665
+Anhumas;SP;-22.296;-51.388
+Paranapuã;SP;-20.103;-50.586
+Planaltina do Paraná;PR;-23.007;-52.914
+Domingos Mourão;PI;-4.254;-41.270
+Edealina;GO;-17.426;-49.665
+Cruzeiro do Iguaçu;PR;-25.616;-53.128
+Indiaporã;SP;-19.980;-50.290
+Santana do Piauí;PI;-6.948;-41.519
+Barcelona;RN;-5.951;-35.926
+Divino das Laranjeiras;MG;-18.778;-41.480
+Ouro Verde de Goiás;GO;-16.220;-49.193
+Barra D'Alcântara;PI;-6.517;-42.114
+Bocaina;PI;-6.943;-41.323
+Vila Boa;GO;-15.038;-47.059
+Major Sales;RN;-6.406;-38.324
+Aparecida d'Oeste;SP;-20.450;-50.880
+Tejupá;SP;-23.343;-49.376
+Ribeira do Piauí;PI;-7.691;-42.713
+Tabuleiro;MG;-21.359;-43.248
+Medeiros;MG;-19.996;-46.226
+Quarto Centenário;PR;-24.279;-53.076
+Bom Jesus do Sul;PR;-26.193;-53.597
+Capivari do Sul;RS;-30.145;-50.515
+Capitão Gervásio Oliveira;PI;-8.490;-41.820
+Guarani de Goiás;GO;-13.936;-46.480
+Iporanga;SP;-24.586;-48.593
+Munhoz de Melo;PR;-23.148;-51.774
+Caraúbas;PB;-7.727;-36.492
+Salgado Filho;PR;-26.170;-53.361
+Rio Quente;GO;-17.774;-48.773
+Macedônia;SP;-20.146;-50.194
+Motuca;SP;-21.508;-48.151
+Araguaiana;MT;-15.734;-51.831
+Santa Rosa de Lima;SE;-10.646;-37.194
+Florínea;SP;-22.903;-50.738
+Pracuúba;AP;1.743;-50.791
+Piedade de Ponte Nova;MG;-20.245;-42.734
+Atalaia;PR;-23.151;-52.054
+Marques de Souza;RS;-29.328;-52.093
+Paraná;RN;-6.486;-38.313
+São João do Pacuí;MG;-16.542;-44.516
+Porto Amazonas;PR;-25.545;-49.890
+São José das Palmeiras;PR;-24.838;-54.064
+Prata;PB;-7.691;-37.080
+Feliz Deserto;AL;-10.292;-36.306
+Pau D'Arco;TO;-7.540;-49.372
+Rubinéia;SP;-20.179;-51.002
+Passa Sete;RS;-29.453;-52.961
+Jeriquara;SP;-20.311;-47.589
+Cantagalo;MG;-18.526;-42.627
+Cromínia;GO;-17.289;-49.379
+Riachinho;TO;-6.438;-48.137
+São José de Espinharas;PB;-6.847;-37.326
+Santa Efigênia de Minas;MG;-18.827;-42.448
+Água Santa;RS;-28.177;-52.034
+Quinze de Novembro;RS;-28.742;-53.095
+Lajedão;BA;-17.614;-40.345
+Mariana Pimentel;RS;-30.353;-51.583
+Acaiaca;MG;-20.363;-43.145
+Ewbank da Câmara;MG;-21.551;-43.510
+Lupércio;SP;-22.415;-49.817
+Chiapetta;RS;-27.923;-53.941
+Itapura;SP;-20.646;-51.509
+Pau D'Arco do Piauí;PI;-5.253;-42.388
+Lidianópolis;PR;-24.109;-51.653
+Álvares Florence;SP;-20.321;-49.911
+Senador Modestino Gonçalves;MG;-17.947;-43.225
+Palminópolis;GO;-16.796;-50.165
+Balbinos;SP;-21.900;-49.357
+Matrinchã;GO;-15.444;-50.746
+Campo Bonito;PR;-25.031;-52.993
+Bom Jardim da Serra;SC;-28.337;-49.625
+Passos Maia;SC;-26.780;-52.059
+Alvarenga;MG;-19.417;-41.729
+Santo Antônio do Itambé;MG;-18.466;-43.307
+Brejo do Piauí;PI;-8.214;-42.826
+Iraceminha;SC;-26.823;-53.274
+Miravânia;MG;-14.741;-44.404
+Damianópolis;GO;-14.564;-46.177
+Campina do Simão;PR;-25.079;-51.827
+Conquista D'Oeste;MT;-14.558;-59.572
+Treviso;SC;-28.516;-49.458
+José Gonçalves de Minas;MG;-16.907;-42.604
+Poço Dantas;PB;-6.403;-38.495
+Vila Nova do Sul;RS;-30.344;-53.883
+Conceição do Tocantins;TO;-12.219;-47.298
+Sandolândia;TO;-12.537;-49.925
+Cotiporã;RS;-28.994;-51.696
+Cuparaque;MG;-18.969;-41.099
+Materlândia;MG;-18.474;-43.060
+Matutina;MG;-19.223;-45.969
+Santo Antônio do Aventureiro;MG;-21.758;-42.816
+União do Sul;MT;-11.533;-54.353
+Santópolis do Aguapeí;SP;-21.638;-50.500
+Campestre de Goiás;GO;-16.762;-49.694
+Santa Cruz de Salinas;MG;-16.098;-41.746
+Brasilândia do Sul;PR;-24.197;-53.525
+Tocos do Moji;MG;-22.371;-46.096
+São Bento do Trairí;RN;-6.342;-36.087
+São José do Barreiro;SP;-22.645;-44.578
+Jundiá;RN;-6.272;-35.327
+Cumbe;SE;-10.355;-37.183
+Alto Alegre;SP;-21.586;-50.167
+Pinhal Grande;RS;-29.346;-53.307
+Cerro Branco;RS;-29.654;-52.934
+Pedra Branca;PB;-7.427;-38.068
+Rianápolis;GO;-15.447;-49.510
+Jaboticaba;RS;-27.631;-53.277
+Joaquim Felício;MG;-17.758;-44.172
+Canhoba;SE;-10.138;-36.985
+Mombuca;SP;-22.929;-47.566
+Paquetá;PI;-7.104;-41.704
+Araçu;GO;-16.358;-49.681
+São José da Safira;MG;-18.324;-42.143
+Rio Branco do Ivaí;PR;-24.324;-51.313
+Prado Ferreira;PR;-23.039;-51.442
+Ibiquera;BA;-12.651;-40.934
+Presidente Alves;SP;-22.100;-49.438
+Virmond;PR;-25.381;-52.199
+Pejuçara;RS;-28.423;-53.656
+Santana do Deserto;MG;-21.950;-43.166
+Campo Azul;MG;-16.504;-44.811
+Putinga;RS;-29.002;-52.154
+Minduri;MG;-21.682;-44.604
+Tabocão;TO;-9.057;-48.519
+Anitápolis;SC;-27.902;-49.129
+Ipiaçu;MG;-18.692;-49.943
+Cachoeira da Prata;MG;-19.525;-44.454
+Figueirão;MS;-18.679;-53.638
+União de Minas;MG;-19.530;-50.336
+Ibirapuitã;RS;-28.624;-52.511
+Ponto Chique;MG;-16.631;-45.066
+Serra Azul de Minas;MG;-18.362;-43.170
+Ibarama;RS;-29.419;-53.135
+Nova Marilândia;MT;-14.364;-56.969
+Vista Serrana;PB;-6.738;-37.567
+Juramento;MG;-16.848;-43.587
+Rio Crespo;RO;-9.702;-62.900
+Vieiras;MG;-20.866;-42.244
+Sarutaiá;SP;-23.273;-49.480
+Varjão;GO;-17.045;-49.631
+Professor Jamil;GO;-17.251;-49.244
+Campinaçu;GO;-13.790;-48.571
+Dom Bosco;MG;-16.652;-46.271
+Corumbataí do Sul;PR;-24.101;-52.120
+Jaquirana;RS;-28.885;-50.358
+Taquarussu;MS;-22.488;-53.351
+Campos Verdes;GO;-14.258;-49.658
+Pedra Grande;RN;-5.150;-35.879
+Vila Flores;RS;-28.863;-51.533
+Murutinga do Sul;SP;-20.991;-51.275
+Urutaí;GO;-17.464;-48.203
+Tunas;RS;-29.103;-52.956
+Nova Brasilândia;MT;-14.957;-54.966
+Vargeão;SC;-26.864;-52.155
+Itaju;SP;-21.981;-48.805
+Olho d'Água do Borges;RN;-5.956;-37.706
+Nova Módica;MG;-18.437;-41.501
+Doutor Pedrinho;SC;-26.714;-49.483
+Montividiu do Norte;GO;-13.111;-48.603
+Caiabu;SP;-22.012;-51.236
+Cristianópolis;GO;-17.199;-48.704
+Pratinha;MG;-19.751;-46.378
+Alegria;RS;-27.827;-54.057
+Bernardino Batista;PB;-6.452;-38.551
+Leópolis;PR;-23.080;-50.751
+Pavussu;PI;-7.966;-43.223
+Sandovalina;SP;-22.456;-51.763
+Campos Borges;RS;-28.886;-52.999
+Itamarati de Minas;MG;-21.416;-42.818
+Itapiratins;TO;-8.384;-48.111
+Paim Filho;RS;-27.711;-51.761
+Novo Planalto;GO;-13.244;-49.504
+Malhada dos Bois;SE;-10.349;-36.924
+Olivedos;PB;-6.991;-36.244
+Inúbia Paulista;SP;-21.770;-50.962
+Pinheiro Preto;SC;-27.051;-51.231
+Bocaina do Sul;SC;-27.744;-49.944
+Natalândia;MG;-16.504;-46.493
+Nossa Senhora das Graças;PR;-22.914;-51.794
+Barão de Antonina;SP;-23.627;-49.561
+Paraú;RN;-5.774;-37.101
+Arroio Trinta;SC;-26.933;-51.339
+Salto do Céu;MT;-15.130;-58.127
+Novo Cabrais;RS;-29.735;-52.948
+Santo Inácio do Piauí;PI;-7.430;-41.911
+Cruzeiro da Fortaleza;MG;-18.946;-46.674
+Santa Lúcia;PR;-25.407;-53.566
+São Pedro da Serra;RS;-29.421;-51.513
+Lagoa do Tocantins;TO;-10.378;-47.551
+Areias;SP;-22.580;-44.697
+São Fernando;RN;-6.376;-37.184
+Coronel Xavier Chaves;MG;-21.024;-44.223
+Bom Sucesso de Itararé;SP;-24.318;-49.144
+Santa Rita do Trivelato;MT;-13.812;-55.267
+Itaúna do Sul;PR;-22.731;-52.887
+Lajedinho;BA;-12.356;-40.906
+Maripá de Minas;MG;-21.698;-42.959
+Entre Rios;SC;-26.724;-52.561
+Lajeado;TO;-9.751;-48.358
+Gameleira de Goiás;GO;-16.464;-48.670
+Bandeirantes do Tocantins;TO;-7.756;-48.584
+Mãe d'Água;PB;-7.259;-37.427
+Saltinho;SC;-26.609;-53.056
+Jateí;MS;-22.482;-54.303
+Lucrécia;RN;-6.120;-37.816
+Arapuã;PR;-24.316;-51.787
+Diogo de Vasconcelos;MG;-20.488;-43.198
+Catolândia;BA;-12.318;-44.861
+Novo Brasil;GO;-16.034;-50.711
+Conceição da Barra de Minas;MG;-21.129;-44.472
+Nova Roma do Sul;RS;-28.990;-51.408
+Santana de Cataguases;MG;-21.287;-42.557
+São Martinho;SC;-28.165;-48.979
+Hugo Napoleão;PI;-5.989;-42.556
+Rancho Queimado;SC;-27.673;-49.022
+Pescador;MG;-18.357;-41.598
+Santa Isabel;GO;-15.298;-49.427
+Calmon;SC;-26.600;-51.097
+Belém do Piauí;PI;-7.376;-40.972
+Taparuba;MG;-19.759;-41.616
+Muricilândia;TO;-7.147;-48.611
+Mutunópolis;GO;-13.733;-49.275
+Mariápolis;SP;-21.799;-51.181
+Josenópolis;MG;-16.547;-42.515
+Rondolândia;MT;-10.500;-61.000
+Santa Fé de Minas;MG;-16.690;-45.414
+Itaoca;SP;-24.640;-48.840
+Sulina;PR;-25.702;-52.722
+Santa Rosa da Serra;MG;-19.530;-45.966
+Sossêgo;PB;-6.769;-36.254
+Turuçu;RS;-31.422;-52.178
+Fátima;TO;-10.761;-48.907
+Porto Vitória;PR;-26.161;-51.232
+Frei Lagonegro;MG;-18.168;-42.766
+Quadra;SP;-23.299;-48.055
+Triunfo Potiguar;RN;-5.867;-37.189
+Veríssimo;MG;-19.663;-48.308
+Santana dos Montes;MG;-20.788;-43.692
+Pequeri;MG;-21.834;-43.121
+Suzanápolis;SP;-20.501;-51.025
+São José do Divino;MG;-18.479;-41.389
+Conselheiro Mairinck;PR;-23.630;-50.169
+Severiano de Almeida;RS;-27.433;-52.116
+São Miguel do Aleixo;SE;-10.388;-37.381
+Xavantina;SC;-27.069;-52.342
+Áurea;RS;-27.698;-52.049
+São Bento do Norte;RN;-5.135;-36.012
+Altair;SP;-20.524;-49.059
+Altamira do Paraná;PR;-24.798;-52.713
+Presidente Juscelino;MG;-18.637;-44.058
+São José dos Cordeiros;PB;-7.391;-36.808
+Castanheiras;RO;-11.418;-61.939
+Rancho Alegre;PR;-23.070;-50.913
+Hidrolina;GO;-14.724;-49.465
+Ibitiúra de Minas;MG;-22.061;-46.440
+Recursolândia;TO;-8.737;-47.247
+Pongaí;SP;-21.736;-49.367
+Marapoama;SP;-21.250;-49.133
+Salgadinho;PB;-7.103;-36.845
+Santa Cruz dos Milagres;PI;-5.804;-41.956
+Fortaleza de Minas;MG;-20.849;-46.718
+Carvalhópolis;MG;-21.778;-45.841
+Romaria;MG;-18.883;-47.586
+Aurora do Tocantins;TO;-12.713;-46.408
+Jari;RS;-29.291;-54.224
+Porto Rico;PR;-22.772;-53.267
+Telha;SE;-10.208;-36.884
+Jacutinga;RS;-27.729;-52.535
+Pedrinópolis;MG;-19.228;-47.462
+Jaú do Tocantins;TO;-12.654;-48.594
+São Sebastião do Umbuzeiro;PB;-8.152;-37.010
+Leoberto Leal;SC;-27.507;-49.287
+Canavieira;PI;-7.688;-43.721
+Ângulo;PR;-23.195;-51.915
+Queiroz;SP;-21.799;-50.240
+Serra Alta;SC;-26.729;-53.042
+Planalto da Serra;MT;-14.658;-54.774
+Uruana de Minas;MG;-16.064;-46.254
+Jundiaí do Sul;PR;-23.437;-50.248
+Fernando de Noronha;PE;-3.855;-32.425
+Tio Hugo;RS;-28.579;-52.599
+Nova Rosalândia;TO;-10.567;-48.914
+Caiçara do Rio do Vento;RN;-5.760;-35.998
+Gurjão;PB;-7.247;-36.489
+Pedra do Anta;MG;-20.597;-42.714
+Gramado Xavier;RS;-29.268;-52.579
+Santa Mônica;PR;-23.108;-53.109
+Bias Fortes;MG;-21.606;-43.757
+Pontão;RS;-28.059;-52.677
+Duas Estradas;PB;-6.689;-35.417
+São José do Bonfim;PB;-7.163;-37.309
+Santa Cecília do Pavão;PR;-23.517;-50.784
+Lastro;PB;-6.516;-38.180
+Barreiras do Piauí;PI;-9.925;-45.475
+São Francisco;SE;-10.333;-36.888
+Cacimba de Areia;PB;-7.129;-37.157
+Santa Amélia;PR;-23.266;-50.424
+Marmelópolis;MG;-22.449;-45.165
+Carrasco Bonito;TO;-5.322;-48.035
+Heitoraí;GO;-15.719;-49.829
+Braga;RS;-27.614;-53.739
+São Valentim;RS;-27.558;-52.524
+Santa Rita de Ibitipoca;MG;-21.563;-43.915
+Vila Flor;RN;-6.314;-35.077
+Colorado;RS;-28.524;-52.994
+Vitória das Missões;RS;-28.351;-54.496
+Campestre da Serra;RS;-28.795;-51.093
+Esperança do Sul;RS;-27.355;-53.992
+Bandeirante;SC;-26.769;-53.638
+Ibicaré;SC;-27.092;-51.365
+Belmiro Braga;MG;-21.949;-43.415
+Vera Mendes;PI;-7.603;-41.483
+São José do Peixe;PI;-7.494;-42.564
+Cerro Negro;SC;-27.795;-50.876
+Baliza;GO;-16.196;-52.545
+Piquerobi;SP;-21.867;-51.729
+Nova América da Colina;PR;-23.331;-50.718
+Bonópolis;GO;-13.636;-49.810
+Leandro Ferreira;MG;-19.718;-45.025
+São José de Princesa;PB;-7.738;-38.094
+Esmeralda;RS;-28.054;-51.190
+Atalanta;SC;-27.420;-49.781
+Primavera de Rondônia;RO;-11.817;-61.323
+São Sebastião da Vargem Alegre;MG;-21.072;-42.636
+Amaralina;GO;-13.926;-49.297
+Fortuna de Minas;MG;-19.561;-44.447
+Monte Alegre dos Campos;RS;-28.683;-50.783
+Major Gercino;SC;-27.418;-48.951
+Novo Itacolomi;PR;-23.764;-51.507
+Passagem;RN;-6.279;-35.378
+Ruy Barbosa;RN;-5.881;-35.935
+Antônio Almeida;PI;-7.219;-44.198
+Itatiba do Sul;RS;-27.387;-52.453
+Santa Inês;PB;-7.621;-38.554
+Bom Sucesso do Sul;PR;-26.076;-52.834
+Novo Machado;RS;-27.574;-54.505
+São Félix de Minas;MG;-18.591;-41.486
+Santa Bárbara do Monte Verde;MG;-21.959;-43.702
+Ponte Alta do Norte;SC;-27.158;-50.464
+Barra do Guarita;RS;-27.192;-53.710
+Nova Alvorada;RS;-28.678;-52.166
+Novo Horizonte do Norte;MT;-11.413;-57.352
+Quartel Geral;MG;-19.274;-45.557
+Cordislândia;MG;-21.793;-45.701
+Westfália;RS;-29.417;-51.765
+Faria Lemos;MG;-20.808;-42.030
+Mira Estrela;SP;-19.979;-50.137
+Mato Rico;PR;-24.705;-52.146
+Vale Verde;RS;-29.787;-52.184
+Chácara;MG;-21.672;-43.222
+Magda;SP;-20.644;-50.226
+Aurilândia;GO;-16.682;-50.465
+Mar Vermelho;AL;-9.448;-36.388
+Rio Bom;PR;-23.762;-51.411
+Estrela do Norte;GO;-13.868;-49.073
+Mampituba;RS;-29.211;-49.935
+Lamim;MG;-20.790;-43.474
+Sebastianópolis do Sul;SP;-20.655;-49.921
+Sebastião Barros;PI;-10.817;-44.834
+Taquaruçu do Sul;RS;-27.400;-53.467
+Dom Viçoso;MG;-22.254;-45.161
+Elisiário;SP;-21.166;-49.112
+Lagoa dos Patos;MG;-16.983;-44.582
+Jaguaraçu;MG;-19.649;-42.750
+Capão do Cipó;RS;-28.925;-54.692
+Ourizona;PR;-23.383;-52.183
+Algodão de Jandaíra;PB;-6.816;-35.922
+Gastão Vidigal;SP;-20.799;-50.187
+Maurilândia do Tocantins;TO;-5.953;-47.506
+Chapada da Natividade;TO;-11.617;-47.751
+Presidente Kubitschek;MG;-18.614;-43.562
+Presidente Lucena;RS;-29.519;-51.178
+São Francisco;PB;-6.619;-38.094
+Dois Lajeados;RS;-28.984;-51.836
+Pitangueiras;PR;-23.231;-51.586
+Ribeira;SP;-24.621;-49.028
+Serra da Raiz;PB;-6.687;-35.444
+Imigrante;RS;-29.355;-51.777
+Morro do Pilar;MG;-19.216;-43.376
+Portelândia;GO;-17.354;-52.679
+Alto Feliz;RS;-29.392;-51.312
+São Geraldo da Piedade;MG;-18.836;-42.288
+São Geraldo do Baixio;MG;-18.900;-41.360
+São Pedro do Butiá;RS;-28.124;-54.887
+Jumirim;SP;-23.084;-47.788
+Nova Candelária;RS;-27.607;-54.107
+Galvão;SC;-26.455;-52.686
+Dona Francisca;RS;-29.623;-53.356
+Morrinhos do Sul;RS;-29.365;-49.935
+Buritinópolis;GO;-14.479;-46.408
+Diamante do Sul;PR;-25.043;-52.680
+Cajazeiras do Piauí;PI;-6.766;-42.392
+General Maynard;SE;-10.689;-36.984
+Erebango;RS;-27.855;-52.302
+Santa Tereza de Goiás;GO;-13.714;-49.015
+Estrela Velha;RS;-29.177;-53.159
+Morro Grande;SC;-28.801;-49.721
+Simão Pereira;MG;-21.964;-43.312
+Catas Altas da Noruega;MG;-20.690;-43.498
+Nova Bréscia;RS;-29.214;-52.028
+Porto Estrela;MT;-15.327;-57.224
+São Gonçalo do Rio Preto;MG;-18.004;-43.391
+Nova Belém;MG;-18.475;-41.017
+Ernestina;RS;-28.499;-52.573
+Nova Iguaçu de Goiás;GO;-14.289;-49.389
+Tenório;PB;-6.942;-36.629
+Palestina de Goiás;GO;-16.733;-51.533
+Prata do Piauí;PI;-5.667;-42.207
+Planalto Alegre;SC;-27.070;-52.866
+Princesa;SC;-26.442;-53.598
+Aparecida do Rio Doce;GO;-18.299;-51.145
+Santo Expedito;SP;-21.851;-51.392
+Chapadão do Lageado;SC;-27.591;-49.554
+Serra Grande;PB;-7.215;-38.370
+Caseiros;RS;-28.269;-51.690
+Desterro do Melo;MG;-21.147;-43.518
+Emilianópolis;SP;-21.833;-51.483
+Camargo;RS;-28.587;-52.202
+Alto Paraíso;PR;-23.508;-53.728
+Parisi;SP;-20.278;-50.036
+Trombas;GO;-13.509;-48.740
+Guarará;MG;-21.732;-43.038
+Platina;SP;-22.638;-50.204
+Tamboril do Piauí;PI;-8.400;-42.914
+Senhora do Porto;MG;-18.892;-43.084
+Vale de São Domingos;MT;-15.294;-59.061
+Fernando Pedroza;RN;-5.761;-36.392
+Peritiba;SC;-27.373;-51.904
+Pinhal;RS;-27.511;-53.215
+Itacurubi;RS;-28.787;-55.251
+Mathias Lobato;MG;-18.574;-41.914
+Águas Frias;SC;-26.880;-52.859
+João Costa;PI;-8.511;-42.414
+São Gonçalo do Gurguéia;PI;-10.030;-45.303
+Albertina;MG;-22.201;-46.616
+Água Nova;RN;-6.209;-38.297
+Pajeú do Piauí;PI;-7.856;-42.822
+Porto Barreiro;PR;-25.547;-52.408
+São João da Mata;MG;-21.930;-45.929
+Avelinópolis;GO;-16.466;-49.758
+Onça de Pitangui;MG;-19.730;-44.807
+Emas;PB;-7.108;-37.716
+Santa Mercedes;SP;-21.351;-51.755
+Arantina;MG;-21.911;-44.256
+Ouro Velho;PB;-7.620;-37.152
+Rafael Godeiro;RN;-6.076;-37.717
+Figueirópolis D'Oeste;MT;-15.445;-58.740
+Lagoinha do Piauí;PI;-5.831;-42.623
+Perolândia;GO;-17.529;-52.064
+Capitão;RS;-29.269;-51.989
+Santa Cruz de Goiás;GO;-17.316;-48.482
+Nova Roma;GO;-13.742;-46.880
+Glaucilândia;MG;-16.850;-43.697
+Marzagão;GO;-17.981;-48.641
+Francisco Macedo;PI;-7.331;-40.788
+Presidente Kennedy;TO;-8.539;-48.506
+Sítio d'Abadia;GO;-14.805;-46.253
+Iomerê;SC;-27.004;-51.242
+Três Ranchos;GO;-18.354;-47.783
+São Bonifácio;SC;-27.901;-48.929
+Pilões;RN;-6.269;-38.043
+São Jorge;RS;-28.499;-51.703
+Venha-Ver;RN;-6.326;-38.484
+Santa Cruz do Xingu;MT;-10.155;-52.392
+Anahy;PR;-24.644;-53.135
+Ipiranga de Goiás;GO;-15.170;-49.671
+Vila Nova do Piauí;PI;-7.136;-40.940
+Farol;PR;-24.100;-52.623
+Porto Alegre do Tocantins;TO;-11.609;-47.049
+Cândido Rodrigues;SP;-21.325;-48.631
+Mateiros;TO;-10.548;-46.421
+Salvador das Missões;RS;-28.126;-54.835
+Pedra Dourada;MG;-20.830;-42.154
+Cumari;GO;-18.263;-48.151
+Muitos Capões;RS;-28.314;-51.182
+Córrego Danta;MG;-19.824;-45.904
+Águas de São Pedro;SP;-22.599;-47.876
+Jaupaci;GO;-16.178;-50.953
+Riachão;PB;-6.550;-35.646
+Caranaíba;MG;-20.876;-43.739
+Santa Tereza do Tocantins;TO;-10.282;-47.808
+Bom Jesus;SC;-26.734;-52.394
+Alvinlândia;SP;-22.444;-49.763
+Lizarda;TO;-9.594;-46.673
+Frei Martinho;PB;-6.403;-36.456
+São Martinho da Serra;RS;-29.538;-53.855
+Sul Brasil;SC;-26.736;-52.965
+Coronel Barros;RS;-28.383;-54.066
+Tesouro;MT;-16.079;-53.553
+Angico;TO;-6.390;-47.865
+Córrego Novo;MG;-19.832;-42.396
+Godoy Moreira;PR;-24.177;-51.924
+Novo Santo Antônio;PI;-5.288;-41.933
+Arenópolis;GO;-16.386;-51.560
+Barra do Jacaré;PR;-23.115;-50.181
+São Félix do Piauí;PI;-5.933;-42.114
+Chiador;MG;-22.003;-43.058
+Celso Ramos;SC;-27.634;-51.336
+Cássia dos Coqueiros;SP;-21.283;-47.170
+Rio dos Índios;RS;-27.300;-52.841
+Pedranópolis;SP;-20.247;-50.110
+Amorinópolis;GO;-16.619;-51.094
+Glória D'Oeste;MT;-15.768;-58.356
+Rio dos Bois;TO;-9.293;-48.466
+Dilermando de Aguiar;RS;-29.706;-54.208
+Cruzmaltina;PR;-24.013;-51.459
+São José do Mantimento;MG;-20.005;-41.745
+Piau;MG;-21.509;-43.323
+Campanário;MG;-18.239;-41.729
+Goiabeira;MG;-18.982;-41.223
+Conceição das Pedras;MG;-22.160;-45.455
+Vista Gaúcha;RS;-27.291;-53.702
+Camacho;MG;-20.625;-45.157
+Pedrinhas Paulista;SP;-22.815;-50.794
+Victor Graeff;RS;-28.560;-52.748
+Alagoa;MG;-22.171;-44.642
+Castelândia;GO;-18.091;-50.201
+Luzinópolis;TO;-6.182;-47.856
+Santa Rosa de Goiás;GO;-16.085;-49.495
+Boa Vista do Sul;RS;-29.351;-51.676
+Gabriel Monteiro;SP;-21.531;-50.555
+Borebi;SP;-22.569;-48.938
+Pinhal de São Bento;PR;-26.030;-53.483
+Três Forquilhas;RS;-29.537;-50.064
+Buriti de Goiás;GO;-16.181;-50.431
+São Domingos do Sul;RS;-28.531;-51.888
+Pedra Mole;SE;-10.617;-37.687
+Santana do Seridó;RN;-6.771;-36.733
+Fernandes Tourinho;MG;-19.154;-42.082
+Santa Rita d'Oeste;SP;-20.143;-50.833
+São Miguel do Fidalgo;PI;-7.586;-42.370
+Charrua;RS;-27.952;-52.015
+Nova Luzitânia;SP;-20.856;-50.262
+Mormaço;RS;-28.692;-52.692
+Comendador Gomes;MG;-19.698;-49.081
+Derrubadas;RS;-27.265;-53.861
+Várzea;PB;-6.772;-36.992
+Aroeiras do Itaim;PI;-7.280;-41.563
+Matos Costa;SC;-26.473;-51.148
+Uirapuru;GO;-14.285;-49.922
+Pindoba;AL;-9.475;-36.290
+Pinto Bandeira;RS;-29.098;-51.450
+União do Oeste;SC;-26.761;-52.855
+Zacarias;SP;-21.052;-50.051
+Coronel Pacheco;MG;-21.588;-43.266
+Centenário;RS;-27.761;-51.999
+Urupema;SC;-28.037;-49.907
+Manfrinópolis;PR;-26.144;-53.311
+Ribeirãozinho;MT;-16.485;-52.692
+Formosa do Sul;SC;-26.649;-52.796
+Francisco Dantas;RN;-6.078;-38.119
+Damolândia;GO;-16.253;-49.370
+Estrela do Norte;SP;-22.488;-51.660
+Sede Nova;RS;-27.635;-53.946
+Cascalho Rico;MG;-18.576;-47.877
+Cristal do Sul;RS;-27.454;-53.246
+Cajazeirinhas;PB;-6.961;-37.806
+Jupiá;SC;-26.398;-52.728
+Umburatiba;MG;-17.256;-40.573
+Floreal;SP;-20.677;-50.145
+Rubiácea;SP;-21.301;-50.727
+São Pedro do Paraná;PR;-22.824;-53.220
+Ivolândia;GO;-16.602;-50.794
+Entre Rios do Sul;RS;-27.528;-52.733
+Ibituruna;MG;-21.153;-44.748
+Senador Salgado Filho;RS;-28.031;-54.543
+Garruchos;RS;-28.184;-55.639
+Coxilha;RS;-28.127;-52.296
+Flórida;PR;-23.087;-51.954
+Belmonte;SC;-26.841;-53.576
+São Bernardino;SC;-26.475;-52.964
+Santo André;PB;-7.218;-36.633
+Santa Clara d'Oeste;SP;-20.089;-50.954
+Vista Alegre;RS;-27.367;-53.490
+Olho D'Água do Piauí;PI;-5.841;-42.575
+Riacho da Cruz;RN;-5.936;-37.946
+São João do Polêsine;RS;-29.614;-53.446
+Santa Maria do Tocantins;TO;-8.797;-47.795
+Argirita;MG;-21.610;-42.836
+Carmésia;MG;-19.089;-43.142
+São Domingos do Cariri;PB;-7.636;-36.433
+Itati;RS;-29.489;-50.105
+Lutécia;SP;-22.340;-50.392
+Nantes;SP;-22.621;-51.237
+Abreulândia;TO;-9.621;-49.151
+Fama;MG;-21.406;-45.829
+Eugênio de Castro;RS;-28.525;-54.149
+Palmeira;SC;-27.583;-50.159
+Estrela do Indaiá;MG;-19.522;-45.788
+Santo Hipólito;MG;-18.297;-44.223
+Ivatuba;PR;-23.619;-52.221
+Arapuá;MG;-19.034;-46.156
+Lajeado do Bugre;RS;-27.689;-53.182
+Santa Margarida do Sul;RS;-30.340;-54.080
+São José do Povo;MT;-16.465;-54.255
+Novo Horizonte;SC;-26.444;-52.834
+Arroio do Padre;RS;-31.443;-52.422
+Arvoredo;SC;-27.074;-52.456
+Taquaral;SP;-21.072;-48.410
+Cafeara;PR;-22.793;-51.716
+Mairipotaba;GO;-17.299;-49.491
+Luciara;MT;-11.222;-50.669
+Bento de Abreu;SP;-21.271;-50.812
+Capão Alto;SC;-27.937;-50.512
+Teresina de Goiás;GO;-13.776;-47.265
+Três Arroios;RS;-27.499;-52.147
+Ingaí;MG;-21.401;-44.917
+Lagoa de Velhos;RN;-6.004;-35.872
+Abdon Batista;SC;-27.611;-51.023
+São João das Duas Pontes;SP;-20.389;-50.378
+Olímpio Noronha;MG;-22.068;-45.264
+Fagundes Varela;RS;-28.881;-51.698
+Mimoso de Goiás;GO;-15.056;-48.161
+Saldanha Marinho;RS;-28.393;-53.095
+Dom Pedro de Alcântara;RS;-29.369;-49.850
+São Francisco;SP;-20.359;-50.697
+São Domingos;PB;-6.814;-37.942
+Mato Castelhano;RS;-28.278;-52.192
+Rancho Alegre D'Oeste;PR;-24.307;-52.954
+Joca Claudino;PB;-6.490;-38.476
+Monte Belo do Sul;RS;-29.163;-51.632
+Brejo Alegre;SP;-21.167;-50.186
+Herveiras;RS;-29.407;-52.653
+Passagem;PB;-7.138;-37.049
+Vargem;SC;-27.489;-50.975
+Toropi;RS;-29.478;-54.228
+São Valério do Sul;RS;-27.787;-53.937
+Tigrinhos;SC;-26.688;-53.158
+Pracinha;SP;-21.851;-51.087
+Mato Grosso;PB;-6.534;-37.725
+Santa Rita do Novo Destino;GO;-15.135;-49.120
+Faxinalzinho;RS;-27.424;-52.673
+Barra Funda;RS;-27.923;-53.039
+Quevedos;RS;-29.353;-54.072
+Rio Doce;MG;-20.244;-42.897
+Mirim Doce;SC;-27.196;-50.077
+Monte Santo do Tocantins;TO;-10.004;-48.995
+Dezesseis de Novembro;RS;-28.213;-55.068
+Óleo;SP;-22.941;-49.342
+Sagrada Família;RS;-27.707;-53.136
+Sagres;SP;-21.884;-50.956
+Maratá;RS;-29.549;-51.554
+Morro Agudo de Goiás;GO;-15.321;-50.057
+Pedro Laurentino;PI;-8.068;-42.285
+Santa Terezinha do Progresso;SC;-26.619;-53.202
+Talismã;TO;-12.795;-49.093
+Oscar Bressane;SP;-22.318;-50.281
+Pedra Preta;RN;-5.583;-36.105
+Israelândia;GO;-16.318;-50.908
+Jardim de Angicos;RN;-5.654;-35.969
+Santa Helena;SC;-26.938;-53.619
+Timburi;SP;-23.205;-49.607
+Colinas;RS;-29.388;-51.870
+São José do Inhacorá;RS;-27.725;-54.129
+Itaporã do Tocantins;TO;-8.571;-48.689
+Santo Antônio do Caiuá;PR;-22.735;-52.342
+Santa Terezinha do Tocantins;TO;-6.434;-47.673
+Inajá;PR;-22.749;-52.198
+Frei Rogério;SC;-27.175;-50.805
+São José do Sul;RS;-29.531;-51.482
+Forquetinha;RS;-29.382;-52.091
+Cerro Grande;RS;-27.606;-53.167
+Timbaúba dos Batistas;RN;-6.465;-37.274
+Córrego do Ouro;GO;-16.294;-50.548
+Lucianópolis;SP;-22.431;-49.523
+Rio Rufino;SC;-27.861;-49.779
+Morro da Garça;MG;-18.547;-44.603
+Panamá;GO;-18.177;-49.354
+Taboleiro Grande;RN;-5.930;-38.045
+Silveirânia;MG;-21.159;-43.215
+Pontes Gestal;SP;-20.167;-49.703
+Boa Esperança do Iguaçu;PR;-25.636;-53.212
+Brunópolis;SC;-27.306;-50.868
+Floresta do Piauí;PI;-7.469;-41.794
+Sem-Peixe;MG;-20.109;-42.839
+São José das Missões;RS;-27.780;-53.122
+São Sebastião do Rio Verde;MG;-22.218;-44.976
+Santo Expedito do Sul;RS;-27.908;-51.645
+Nova Pádua;RS;-29.029;-51.307
+Biquinhas;MG;-18.784;-45.502
+Nova América;GO;-15.022;-49.896
+Rochedo de Minas;MG;-21.630;-43.020
+Porto Alegre do Piauí;PI;-6.967;-44.182
+Santo Afonso;MT;-14.498;-57.002
+Wenceslau Braz;MG;-22.534;-45.363
+Nacip Raydan;MG;-18.459;-42.249
+Carrapateira;PB;-7.039;-38.344
+Bodó;RN;-5.988;-36.413
+Arapeí;SP;-22.674;-44.449
+Presidente Nereu;SC;-27.277;-49.390
+Senador Cortes;MG;-21.801;-42.946
+Monte das Gameleiras;RN;-6.441;-35.783
+Ariranha do Ivaí;PR;-24.386;-51.585
+Embaúba;SP;-20.983;-48.836
+Ermo;SC;-28.983;-49.644
+Amparo;PB;-7.568;-37.064
+Zabelê;PB;-8.076;-37.098
+Rolador;RS;-28.258;-54.818
+Cachoeira Dourada;MG;-18.515;-49.501
+São Salvador do Tocantins;TO;-12.744;-48.236
+Paranapoema;PR;-22.634;-52.098
+Bom Jesus;PB;-6.817;-38.650
+Passa Vinte;MG;-22.209;-44.234
+Boa Vista do Incra;RS;-28.819;-53.387
+Iracema do Oeste;PR;-24.428;-53.355
+Juarina;TO;-8.119;-49.065
+São Vendelino;RS;-29.369;-51.377
+Pimenteiras do Oeste;RO;-13.482;-61.047
+Lacerdópolis;SC;-27.260;-51.556
+Santa Rita do Tocantins;TO;-10.861;-48.914
+Tanque do Piauí;PI;-6.600;-42.282
+Curral Velho;PB;-7.581;-38.198
+Pinhal da Serra;RS;-27.874;-51.170
+São João do Pau d'Alho;SP;-21.268;-51.666
+São Miguel da Baixa Grande;PI;-5.864;-42.186
+Lagoa Bonita do Sul;RS;-29.489;-53.014
+Boa Vista do Cadeado;RS;-28.607;-53.815
+Adelândia;GO;-16.415;-50.166
+São Luis do Piauí;PI;-6.825;-41.324
+Casa Grande;MG;-20.793;-43.930
+Palmelo;GO;-17.324;-48.424
+Dolcinópolis;SP;-20.123;-50.513
+Pirapó;RS;-28.045;-55.199
+São Valentim do Sul;RS;-29.047;-51.765
+Coqueiros do Sul;RS;-28.119;-52.783
+Bom Jesus do Oeste;SC;-26.690;-53.098
+Mirador;PR;-23.258;-52.776
+Novo Jardim;TO;-11.824;-46.628
+Carmolândia;TO;-7.033;-48.396
+Poço das Antas;RS;-29.450;-51.671
+Pilar de Goiás;GO;-14.764;-49.578
+Araçaí;MG;-19.199;-44.248
+Marema;SC;-26.802;-52.625
+Pugmil;TO;-10.424;-48.894
+São Patrício;GO;-15.350;-49.818
+Guaporema;PR;-23.343;-52.779
+Vargem Bonita;MG;-20.424;-46.326
+Painel;SC;-27.929;-50.105
+Amparo do São Francisco;SE;-10.134;-36.930
+Nova Ramada;RS;-28.064;-53.697
+Bozano;RS;-28.368;-53.771
+Piraquê;TO;-6.774;-48.297
+Travesseiro;RS;-29.294;-52.055
+Ouro Verde;SC;-26.694;-52.312
+Paulo Bento;RS;-27.703;-52.421
+Nova Guataporanga;SP;-21.334;-51.644
+Novo Tiradentes;RS;-27.563;-53.182
+Monjolos;MG;-18.325;-44.119
+São Manoel do Paraná;PR;-23.403;-52.644
+Água Comprida;MG;-20.056;-48.109
+Estrela Dalva;MG;-21.742;-42.461
+Porto Mauá;RS;-27.575;-54.668
+Santa Cruz da Esperança;SP;-21.291;-47.430
+Santo Antônio dos Milagres;PI;-6.047;-42.710
+Santana do Garambéu;MG;-21.601;-44.104
+Paulistânia;SP;-22.578;-49.403
+Itambé do Mato Dentro;MG;-19.414;-43.321
+Senador José Bento;MG;-22.164;-46.179
+Galinhos;RN;-5.114;-36.280
+Guaraíta;GO;-15.614;-50.024
+Iguatu;PR;-24.717;-53.084
+Indiavaí;MT;-15.494;-58.573
+Guarinos;GO;-14.732;-49.702
+Santo Antônio do Planalto;RS;-28.396;-52.691
+Santa Rosa de Lima;SC;-28.039;-49.128
+Santo Antônio do Palma;RS;-28.497;-52.025
+Nova Aurora;GO;-18.059;-48.255
+Bom Progresso;RS;-27.544;-53.866
+Dois Irmãos das Missões;RS;-27.659;-53.531
+Vila Lângaro;RS;-28.107;-52.144
+Ponte Branca;MT;-16.764;-52.833
+Benjamin Constant do Sul;RS;-27.510;-52.598
+Cruzália;SP;-22.736;-50.794
+Jesúpolis;GO;-15.951;-49.374
+Pedras Altas;RS;-31.733;-53.584
+Taipas do Tocantins;TO;-12.188;-46.989
+Aracitaba;MG;-21.343;-43.378
+Irati;SC;-26.656;-52.892
+Arco-Íris;SP;-21.773;-50.465
+Ipueira;RN;-6.814;-37.199
+Nova Boa Vista;RS;-27.994;-52.979
+Sério;RS;-29.383;-52.269
+Centenário;TO;-8.951;-47.336
+Uniflor;PR;-23.087;-52.157
+Riacho de Santo Antônio;PB;-7.693;-36.157
+Cunhataí;SC;-26.969;-53.093
+Protásio Alves;RS;-28.757;-51.473
+Santo Antônio do Paraíso;PR;-23.494;-50.646
+Ibiam;SC;-27.181;-51.237
+Jacuizinho;RS;-29.034;-53.059
+Silveira Martins;RS;-29.642;-53.586
+João Dias;RN;-6.274;-37.796
+Oliveira Fortes;MG;-21.339;-43.456
+Nova Canaã Paulista;SP;-20.386;-50.949
+Torre de Pedra;SP;-23.244;-48.195
+Gramado dos Loureiros;RS;-27.444;-52.918
+Inhacorá;RS;-27.883;-54.017
+Unistalda;RS;-29.047;-55.150
+Vanini;RS;-28.478;-51.845
+Tupirama;TO;-8.973;-48.188
+Novo Santo Antônio;MT;-12.290;-50.968
+Serranos;MG;-21.890;-44.510
+Ribeirão dos Índios;SP;-21.837;-51.604
+Ubiretama;RS;-28.046;-54.681
+Miraselva;PR;-22.966;-51.455
+Paial;SC;-27.252;-52.498
+Areia de Baraúnas;PB;-7.123;-36.941
+Brasilândia do Tocantins;TO;-8.388;-48.481
+Almirante Tamandaré do Sul;RS;-28.113;-52.909
+Guarani d'Oeste;SP;-20.075;-50.339
+Mesópolis;SP;-19.966;-50.638
+Olaria;MG;-21.861;-43.937
+Nicolau Vergueiro;RS;-28.536;-52.464
+Serra Nova Dourada;MT;-12.092;-51.402
+Reserva do Cabaçal;MT;-15.080;-58.466
+Cachoeirinha;TO;-6.122;-47.922
+Aloândia;GO;-17.728;-49.480
+Boa Vista das Missões;RS;-27.663;-53.314
+Itapuca;RS;-28.780;-52.172
+Ivorá;RS;-29.520;-53.581
+Diorama;GO;-16.234;-51.256
+Coronel Martins;SC;-26.512;-52.669
+Lourdes;SP;-20.967;-50.224
+Monções;SP;-20.850;-50.092
+São José do Herval;RS;-29.044;-52.296
+Doutor Ricardo;RS;-29.086;-51.992
+São Félix do Tocantins;TO;-10.168;-46.659
+Viçosa;RN;-5.994;-37.944
+Coxixola;PB;-7.627;-36.606
+Flor do Sertão;SC;-26.778;-53.347
+Mariano Moro;RS;-27.354;-52.147
+São João de Iracema;SP;-20.513;-50.352
+Sete de Setembro;RS;-28.131;-54.463
+Davinópolis;GO;-18.153;-47.562
+Aspásia;SP;-20.159;-50.728
+Tupiratins;TO;-8.394;-48.116
+Douradoquara;MG;-18.431;-47.609
+Seritinga;MG;-21.909;-44.519
+Pedro Teixeira;MG;-21.706;-43.746
+Santo Antônio do Rio Abaixo;MG;-19.228;-43.254
+Marinópolis;SP;-20.441;-50.823
+Vespasiano Corrêa;RS;-29.068;-51.859
+Esperança Nova;PR;-23.724;-53.811
+Alto Alegre;RS;-28.773;-52.990
+Alto Bela Vista;SC;-27.458;-51.879
+Mato Queimado;RS;-28.256;-54.616
+Rio da Conceição;TO;-11.400;-46.883
+Turiúba;SP;-20.933;-50.108
+Água Limpa;GO;-18.074;-48.762
+Vitória Brasil;SP;-20.197;-50.484
+Relvado;RS;-29.111;-52.072
+São João da Paraúna;GO;-16.815;-50.410
+Jardinópolis;SC;-26.722;-52.860
+Quixaba;PB;-7.031;-37.149
+Lajeado Grande;SC;-26.858;-52.567
+Novo Alegre;TO;-12.931;-46.574
+Macieira;SC;-26.856;-51.378
+Queluzito;MG;-20.740;-43.884
+São Pedro das Missões;RS;-27.771;-53.255
+Gentil;RS;-28.430;-52.036
+Lagoa dos Três Cantos;RS;-28.571;-52.858
+Pouso Novo;RS;-29.171;-52.208
+Capão Bonito do Sul;RS;-28.128;-51.395
+São Miguel da Boa Vista;SC;-26.690;-53.251
+Muliterno;RS;-28.329;-51.768
+São José do Brejo do Cruz;PB;-6.213;-37.352
+Santiago do Sul;SC;-26.639;-52.685
+Ipiranga do Sul;RS;-27.937;-52.426
+Parari;PB;-7.321;-36.656
+Santa Inês;PR;-22.638;-51.903
+Trabiju;SP;-22.042;-48.336
+Barra do Rio Azul;RS;-27.409;-52.410
+Linha Nova;RS;-29.468;-51.201
+Santa Cecília do Sul;RS;-28.162;-51.925
+Presidente Castello Branco;SC;-27.223;-51.807
+Santana da Ponte Pensa;SP;-20.253;-50.797
+Santa Salete;SP;-20.245;-50.688
+Fernão;SP;-22.359;-49.521
+Floriano Peixoto;RS;-27.861;-52.084
+Tapiraí;MG;-19.888;-46.020
+Canudos do Vale;RS;-29.323;-52.234
+Moiporá;GO;-16.546;-50.739
+Lavandeira;TO;-12.789;-46.506
+Novo Xingu;RS;-27.747;-53.055
+Turmalina;SP;-20.052;-50.476
+Cruzaltense;RS;-27.668;-52.649
+Coronel Pilar;RS;-29.273;-51.687
+Dirce Reis;SP;-20.466;-50.606
+União Paulista;SP;-20.887;-49.897
+Barra Bonita;SC;-26.654;-53.440
+Ipueiras;TO;-11.241;-48.444
+Vista Alegre do Prata;RS;-28.809;-51.790
+Ponte Preta;RS;-27.654;-52.488
+Passabém;MG;-19.353;-43.136
+Chapada de Areia;TO;-10.144;-49.140
+Sucupira;TO;-11.993;-48.971
+Porto Vera Cruz;RS;-27.736;-54.901
+Quatro Irmãos;RS;-27.821;-52.439
+Consolação;MG;-22.551;-45.921
+Antônio Prado de Minas;MG;-21.016;-42.109
+Montauri;RS;-28.652;-52.070
+Santa Tereza;RS;-29.169;-51.735
+Doresópolis;MG;-20.287;-45.903
+Crixás do Tocantins;TO;-11.100;-48.919
+Paiva;MG;-21.289;-43.416
+Flora Rica;SP;-21.676;-51.384
+Lagoa Santa;GO;-19.183;-51.391
+Guabiju;RS;-28.541;-51.690
+Grupiara;MG;-18.494;-47.722
+Uru;SP;-21.784;-49.281
+Cachoeira de Goiás;GO;-16.668;-50.647
+Tupanci do Sul;RS;-27.925;-51.536
+Carlos Gomes;RS;-27.718;-51.914
+Miguel Leão;PI;-5.681;-42.739
+Jardim Olinda;PR;-22.549;-52.061
+Nova Aliança do Ivaí;PR;-23.177;-52.602
+Engenho Velho;RS;-27.708;-52.913
+Coqueiro Baixo;RS;-29.178;-52.093
+Oliveira de Fátima;TO;-10.708;-48.907
+São Sebastião do Rio Preto;MG;-19.292;-43.174
+União da Serra;RS;-28.795;-52.037
+André da Rocha;RS;-28.631;-51.571
+Cedro do Abaeté;MG;-19.148;-45.711
+Nova Castilho;SP;-20.763;-50.343
+Araguainha;MT;-16.856;-53.033
+Borá;SP;-22.271;-50.545
+Anhanguera;GO;-18.337;-48.219
+Serra da Saudade;MG;-19.438;-45.796

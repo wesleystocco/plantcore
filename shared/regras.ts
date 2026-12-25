@@ -1,5 +1,6 @@
 // Regras de negócio puras, usadas pelo servidor e pelo aplicativo.
 import turfArea from '@turf/area'
+import type { DiaAgua } from './agua.ts'
 
 export const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100
 
@@ -189,21 +190,38 @@ export interface HoraClima {
   umidade: number
   vento: number
   chuva: number
-  probChuva: number
+  /** Chuva prevista para as seis horas seguintes, em mm. */ chuvaDepois: number
   /** De onde o vento vem, em graus. */ rumo?: number
   /** Código do tempo da OMM. */ codigo?: number
   /** O sol já se pôs nesta hora. */ noite?: boolean
+  /** Preenchida entre duas previsões de seis em seis horas. */ estimada?: boolean
+}
+export interface DiaClima {
+  data: string
+  max: number
+  min: number
+  chuva: number
+  codigo: number
+  vento: number
+}
+export interface Clima {
+  /** Chuva e consumo por dia, de três meses atrás até o fim da previsão. Vazio quando não dá para calcular. */
+  agua: DiaAgua[]
+  horas: HoraClima[]
+  /** Sete dias. O primeiro é hoje e conta só daqui em diante. */
+  dias: DiaClima[]
 }
 export type Condicao = 'boa' | 'atencao' | 'ruim'
-/** Condição para pulverizar: vento 3–10 km/h, até 30 °C, umidade acima de 55 % e sem chuva. */
+/** Condição para pulverizar: vento 3–10 km/h, até 30 °C, umidade acima de 55 % e sem chuva na hora nem nas seis seguintes. */
 export function condicaoPulverizar(h: HoraClima): { condicao: Condicao; motivo: string } {
-  if (h.chuva > 0.1 || h.probChuva >= 60) return { condicao: 'ruim', motivo: 'chuva' }
+  if (h.chuva > 0.1) return { condicao: 'ruim', motivo: 'chuva' }
   if (h.vento > 15) return { condicao: 'ruim', motivo: 'vento forte' }
   if (h.temp > 34 || h.umidade < 45) return { condicao: 'ruim', motivo: 'ar quente e seco' }
+  if (h.chuvaDepois >= 5) return { condicao: 'ruim', motivo: 'chuva em até 6 horas' }
   if (h.vento < 3) return { condicao: 'atencao', motivo: 'vento parado, risco de inversão' }
   if (h.vento > 10) return { condicao: 'atencao', motivo: 'vento no limite' }
   if (h.temp > 30 || h.umidade < 55) return { condicao: 'atencao', motivo: 'evaporação alta' }
-  if (h.probChuva >= 35) return { condicao: 'atencao', motivo: 'pode chover' }
+  if (h.chuvaDepois >= 1) return { condicao: 'atencao', motivo: 'pode chover em até 6 horas' }
   return { condicao: 'boa', motivo: 'dentro do recomendado' }
 }
 
@@ -220,14 +238,14 @@ export const hojeISO = (d = new Date()) => {
   const l = new Date(d.getTime() - d.getTimezoneOffset() * 60_000)
   return l.toISOString().slice(0, 10)
 }
+/** O dia de hoje no Brasil. No servidor, use este: as hospedagens contam o tempo em outro fuso, onde à noite já é amanhã. */
+export const hojeNoBrasil = (d = new Date()) => new Intl.DateTimeFormat('sv-SE', { timeZone: FUSO }).format(d)
 export const somarDias = (d: string, n: number) => new Date(Date.parse(d) + n * 86_400_000).toISOString().slice(0, 10)
 export const diasEntre = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000)
 
 // ───────────── Permissões ─────────────
 export const PAPEIS = ['proprietario', 'gerente', 'agronomo', 'almoxarife', 'operador', 'financeiro'] as const
 export type Papel = (typeof PAPEIS)[number]
-/** Dono da fazenda de demonstração: é por ele que o sistema reconhece a conta aberta ao público. */
-export const EMAIL_DEMO = 'demonstracao@plantcore.local'
 export type Acao =
   'areas' | 'planejar' | 'operar' | 'executar' | 'monitorar' | 'estoque' | 'maquinas' | 'colheita' | 'financeiro' | 'documentos' | 'equipe'
 const REGRAS: Record<Papel, readonly Acao[]> = {

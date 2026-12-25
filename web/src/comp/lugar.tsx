@@ -8,7 +8,6 @@ import { api } from '../dados.tsx'
 export interface Lugar {
   nome: string
   uf: string
-  municipio: string
   lat: number
   lng: number
 }
@@ -75,8 +74,7 @@ export function BuscaLugar({ ir, gps }: { ir(lng: number, lat: number, zoom: num
                 <button type="button" onClick={() => ir(l.lng, l.lat, 12)}>
                   <MapPin size={17} strokeWidth={1.7} aria-hidden />
                   <span>
-                    {[l.nome, l.uf].filter(Boolean).join(', ')}
-                    {l.municipio && <small>{l.municipio}</small>}
+                    {l.nome}, {l.uf}
                   </span>
                 </button>
               </li>
@@ -88,7 +86,7 @@ export function BuscaLugar({ ir, gps }: { ir(lng: number, lat: number, zoom: num
             <p className="fraco">
               {error
                 ? 'Sem internet para buscar. Use a coordenada ou aproxime no mapa.'
-                : 'Nenhum lugar com esse nome. Tente o município ou cole a coordenada do Google Maps.'}
+                : 'Nenhum município com esse nome. Confira a escrita ou cole a coordenada do Google Maps.'}
             </p>
           )
         )}

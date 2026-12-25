@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { aguaNoSolo, deltaT, diasDeReserva, kc, reservaDoSolo } from '../shared/agua.ts'
+import { aguaNoSolo, deltaT, diasDeReserva, et0, kc, reservaDoSolo } from '../shared/agua.ts'
 import { vigorAbaixo } from '../shared/regras.ts'
 import {
   alqueires,
@@ -8,6 +8,7 @@ import {
   calagem,
   classificarCarga,
   condicaoPulverizar,
+  hojeNoBrasil,
   necessidadeInsumos,
   pode,
   resultadoCultivo,
@@ -147,12 +148,27 @@ describe('agronomia, clima e máquinas', () => {
     expect(calagem(45, 65, 12, 80)).toBe(3)
     expect(calagem(70, 65, 12)).toBe(0)
   })
-  const h = { hora: '', temp: 24, umidade: 70, vento: 7, chuva: 0, probChuva: 5 }
+  const h = { hora: '', temp: 24, umidade: 70, vento: 7, chuva: 0, chuvaDepois: 0 }
   it('classifica janela de pulverização', () => {
     expect(condicaoPulverizar(h).condicao).toBe('boa')
     expect(condicaoPulverizar({ ...h, vento: 1 }).condicao).toBe('atencao')
     expect(condicaoPulverizar({ ...h, vento: 20 }).condicao).toBe('ruim')
     expect(condicaoPulverizar({ ...h, chuva: 2 }).motivo).toBe('chuva')
+  })
+  it('chuva logo depois da aplicação lava o produto: pouca pede cuidado, muita não deixa', () => {
+    expect(condicaoPulverizar({ ...h, chuvaDepois: 0.6 }).condicao).toBe('boa')
+    expect(condicaoPulverizar({ ...h, chuvaDepois: 2 })).toEqual({ condicao: 'atencao', motivo: 'pode chover em até 6 horas' })
+    expect(condicaoPulverizar({ ...h, chuvaDepois: 6 })).toEqual({ condicao: 'ruim', motivo: 'chuva em até 6 horas' })
+  })
+  it('calcula o consumo de água do dia como no exemplo 18 do manual da FAO', () => {
+    const bruxelas = { data: '2026-07-06', lat: 50.8, altitude: 100, max: 21.5, min: 12.3, umidade: 70.56, vento: 2.078, sol: 22.07 }
+    expect(et0(bruxelas)).toBeCloseTo(3.88, 1)
+    // Sem a medida do sol, a diferença entre a máxima e a mínima dá um valor próximo.
+    expect(Math.abs(et0({ ...bruxelas, sol: undefined }) - 3.88)).toBeLessThan(0.5)
+  })
+  it('o dia de hoje é o do Brasil, não o do relógio do servidor', () => {
+    expect(hojeNoBrasil(new Date('2026-12-25T01:30:00Z'))).toBe('2026-12-24')
+    expect(hojeNoBrasil(new Date('2026-12-25T03:00:00Z'))).toBe('2026-12-25')
   })
   it('avisa revisão', () => {
     expect(revisao(1260, 1000, 250).estado).toBe('vencida')

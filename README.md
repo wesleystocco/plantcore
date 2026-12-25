@@ -76,17 +76,17 @@ As tabelas são criadas na primeira vez que o servidor liga. Coloque o servidor 
 
 Tudo é opcional no computador. Copie `.env.example` para `.env` e preencha só o que precisar.
 
-| Variável            | Para que serve                                                                                                |
-| ------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`      | Endereço do PostgreSQL. Sem ela, usa o banco embutido.                                                        |
-| `PASTA_DADOS`       | Pasta do banco embutido. O padrão é `./dados`.                                                                |
-| `PORT`              | Porta do servidor. O padrão é 8787.                                                                           |
-| `NODE_ENV`          | `production` exige https no login e esconde a demonstração.                                                   |
-| `DEMO`              | `1` mostra a fazenda de demonstração em produção. Ela é compartilhada pelos visitantes e recomeça a cada dia. |
-| `CABECALHO_IP`      | Cabeçalho com o endereço do visitante, para limitar tentativas de senha.                                      |
-| `OPENMETEO_CHAVE`   | Chave paga da previsão do tempo, para uso comercial.                                                          |
-| `VITE_SATELITE_URL` | Imagens de satélite de um provedor contratado, no formato `https://.../{z}/{y}/{x}`.                          |
-| `VITE_RELEVO_URL`   | Relevo de outro provedor, no mesmo esquema.                                                                   |
+| Variável            | Para que serve                                                                                                  |
+| ------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`      | Endereço do PostgreSQL. Sem ela, usa o banco embutido.                                                          |
+| `PASTA_DADOS`       | Pasta do banco embutido. O padrão é `./dados`.                                                                  |
+| `PORT`              | Porta do servidor. O padrão é 8787.                                                                             |
+| `NODE_ENV`          | `production` exige https no login e esconde a demonstração.                                                     |
+| `DEMO`              | `1` mostra a fazenda de demonstração em produção. Os visitantes dividem a mesma, que volta ao original sozinha. |
+| `CABECALHO_IP`      | Cabeçalho com o endereço do visitante, para limitar tentativas de senha.                                        |
+| `CLIMA_CONTATO`     | Endereço do sistema e e-mail, que a MET Norway pede a quem consulta a previsão do tempo.                        |
+| `VITE_SATELITE_URL` | Imagens de satélite de um provedor contratado, no formato `https://.../{z}/{y}/{x}`.                            |
+| `VITE_RELEVO_URL`   | Relevo de outro provedor, no mesmo esquema.                                                                     |
 
 As duas últimas precisam existir na hora do `npm run build` e também no servidor.
 
@@ -120,7 +120,7 @@ Os testes usam um banco temporário na memória. Para repetir em um PostgreSQL d
 ## Antes de vender
 
 - **Imagens de satélite.** O mapa usa o Esri World Imagery, que tem licença própria para uso comercial. Contrate a Esri ou outro provedor e preencha `VITE_SATELITE_URL`.
-- **Previsão do tempo.** O acesso gratuito do Open-Meteo é só para uso não comercial. Contrate um plano e preencha `OPENMETEO_CHAVE`.
+- **Previsão do tempo.** Não precisa contratar nada: a previsão é da MET Norway, a chuva que já caiu é a dos pluviômetros reunidos pela NOAA, e a temperatura, a umidade, o vento e o sol são da NASA POWER. A MET Norway pede crédito, que já aparece na página Clima, e um contato: preencha `CLIMA_CONTATO`.
 - **Vigor das lavouras.** Vem do satélite Sentinel-2, pelo Planetary Computer da Microsoft. Confira os termos de uso antes de crescer.
 - **Conteúdo agronômico.** As faixas de solo seguem o manual do RS e SC e publicações da Embrapa, citadas em `shared/solo.ts`. O consumo de água usa o método da FAO. Roteiro de vistoria, doses e receitas da demonstração são exemplos: quem recomenda é o agrônomo, com a bula do produto.
 - **Dados pessoais.** Em Cadastros, o proprietário baixa todos os dados ou exclui a conta. Falta escrever a política de privacidade e os termos de uso da sua empresa.
@@ -131,6 +131,6 @@ Emissão de nota fiscal, escrituração contábil, assistente de IA, leitura dir
 
 ## Créditos
 
-As fotos são do Unsplash, com autor e licença em [`creditos.json`](web/public/fotos/creditos.json). A fazenda, as pessoas e os números da demonstração são inventados.
+As fotos são do Unsplash, com autor e licença em [`creditos.json`](web/public/fotos/creditos.json). A previsão do tempo é da [MET Norway](https://www.met.no/en), com licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br); a chuva passada, do [centro de previsão climática da NOAA](https://www.cpc.ncep.noaa.gov/); os dados do consumo de água, do projeto [NASA POWER](https://power.larc.nasa.gov/). Os municípios são do IBGE, com a posição da sede pela [Wikidata](https://www.wikidata.org/). A fazenda, as pessoas e os números da demonstração são inventados.
 
 Todos os direitos reservados.

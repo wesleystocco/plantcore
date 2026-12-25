@@ -2,16 +2,18 @@ import { Droplets, Plus, Wind } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { deltaT } from '../../../shared/agua.ts'
-import { condicaoPulverizar } from '../../../shared/regras.ts'
+import { type Clima as DadosClima, condicaoPulverizar } from '../../../shared/regras.ts'
 import { QuadroAgua, useAgua } from '../comp/agua.tsx'
 import { Colunas, csv, Faixa, Secao, useDica, Vazio } from '../comp/base.tsx'
-import { type Clima as DadosClima, IconeTempo, janelaDoDia, proximas, textoTempo, useClima } from '../comp/clima.tsx'
+import { IconeTempo, textoTempo, useClima } from '../comp/clima.tsx'
 import { Formulario } from '../comp/formulario.tsx'
 import { Bussola, Cartao, Curvas, Medida, rumo } from '../comp/vidro.tsx'
 import { useDados, useIndice } from '../dados.tsx'
-import { data, mes, n0, n1, plural, semana } from '../formato.ts'
+import { data, mes, n0, n1, plural, quando, semana } from '../formato.ts'
+import { janelaDoDia, proximas, umDia } from '../previsao.ts'
 
 const CONDICOES = { boa: 'Boa', atencao: 'Com cuidado', ruim: 'Evite' }
+const HORAS_DO_DIA = Array.from({ length: 24 }, (_, n) => n)
 
 export default function Clima() {
   const { data: c, error, dataUpdatedAt } = useClima(),
@@ -31,35 +33,47 @@ export default function Clima() {
             <Agora c={c} />
             <Secao
               titulo="Quando pulverizar"
-              sub="Vento de 3 a 10 km/h, até 30 °C, umidade acima de 55 % e sem chuva. Confira sempre a bula do produto e o vento no local."
+              sub="Vento de 3 a 10 km/h, até 30 °C, umidade acima de 55 % e sem chuva nas seis horas seguintes. Confira sempre a bula do produto e o vento no local."
             >
               <Pulverizar c={c} />
             </Secao>
             {agua.length > 0 && (
               <Secao
                 titulo="Água no solo"
-                sub="Estimada pela chuva, pelo consumo da lavoura e pelo tipo de solo, sem sensor. Antes de irrigar, confira a umidade no campo."
+                sub={
+                  <>
+                    Estimada pela chuva, pelo consumo da lavoura e pelo tipo de solo, sem sensor, com dados da{' '}
+                    <Fonte para="https://www.cpc.ncep.noaa.gov/">NOAA</Fonte> e da{' '}
+                    <Fonte para="https://power.larc.nasa.gov/">NASA POWER</Fonte>. Antes de irrigar, confira a umidade no campo.
+                  </>
+                }
               >
                 <QuadroAgua linhas={agua} />
               </Secao>
             )}
             <Secao
               titulo="Próximos sete dias"
-              sub={`Previsão atualizada às ${new Date(dataUpdatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.`}
+              sub={
+                <>
+                  Previsão da <Fonte para="https://www.met.no/en">MET Norway</Fonte> (
+                  <Fonte para="https://creativecommons.org/licenses/by/4.0/deed.pt-br">CC BY 4.0</Fonte>), resumida por dia. Atualizada às{' '}
+                  {new Date(dataUpdatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.
+                </>
+              }
             >
               <ul className="semana">
                 {c.dias.map((d, i) => (
                   <li key={d.data} data-hoje={!i || undefined}>
                     <b>{i ? semana(d.data) : 'hoje'}</b>
                     <small>{data(d.data)}</small>
-                    <IconeTempo codigo={d.codigo} tam={40} />
+                    <IconeTempo codigo={d.codigo} noite={!i && c.horas[0].noite} tam={40} />
                     <p>
                       {n0(d.max)}°<small>{n0(d.min)}°</small>
                     </p>
-                    <span>{textoTempo(d.codigo)}</span>
+                    <span>{textoTempo(d.codigo, !i && c.horas[0].noite)}</span>
                     <span className="linha">
                       <Droplets size={15} />
-                      {d.chuva >= 0.5 ? `${n0(d.chuva)} mm` : 'seco'}, {n0(d.prob)}%
+                      {d.chuva >= 0.5 ? `${n0(d.chuva)} mm` : 'seco'}
                     </span>
                     <span className="linha">
                       <Wind size={15} />
@@ -95,6 +109,13 @@ export default function Clima() {
   )
 }
 
+/** De onde vem o dado, com o endereço de quem publica. */
+const Fonte = ({ para, children }: { para: string; children: string }) => (
+  <a href={para} target="_blank" rel="noreferrer">
+    {children}
+  </a>
+)
+
 /** O tempo neste momento, para onde o vento leva a gota e como fica nas próximas 48 horas. */
 function Agora({ c }: { c: DadosClima }) {
   const hs = proximas(c, 48),
@@ -104,6 +125,9 @@ function Agora({ c }: { c: DadosClima }) {
   const p = condicaoPulverizar(a),
     dt = deltaT(a.temp, a.umidade),
     temps = hs.map(h => h.temp),
+    dia = umDia(c),
+    chuva = hs.reduce((s, h) => s + h.chuva, 0),
+    forte = hs.reduce((x, h) => (h.chuva > x.chuva ? h : x), a),
     min = Math.floor(Math.min(...temps) / 3) * 3,
     max = min + Math.max(6, Math.ceil((Math.max(...temps) - min) / 3) * 3)
   const hora = (i: number) => (hs[i] ? `${semana(hs[i].hora)} ${Number(hs[i].hora.slice(11, 13))}h` : ''),
@@ -111,7 +135,7 @@ function Agora({ c }: { c: DadosClima }) {
   const numeros: [string, string, string][] = [
     [`${n0(a.umidade)}%`, 'umidade do ar', ''],
     [n1(dt), 'Delta T', dt >= 2 && dt <= 8 ? 'bom' : 'ruim'],
-    [c.dias[0].chuva >= 0.5 ? `${n0(c.dias[0].chuva)} mm` : '0 mm', 'de chuva hoje', ''],
+    [`${n0(dia.chuva)} mm`, 'de chuva em 24 horas', ''],
   ]
   return (
     <div className="clima-topo">
@@ -121,7 +145,7 @@ function Agora({ c }: { c: DadosClima }) {
           <IconeTempo codigo={a.codigo ?? c.dias[0].codigo} noite={a.noite} tam={74} />
         </div>
         <p className="agora-texto">
-          {textoTempo(a.codigo ?? c.dias[0].codigo, a.noite)}, de {n0(c.dias[0].min)}° a {n0(c.dias[0].max)}° hoje
+          {textoTempo(a.codigo ?? c.dias[0].codigo, a.noite)}, de {n0(dia.min)}° a {n0(dia.max)}° nas próximas 24 horas
         </p>
         <dl className="tres-numeros">
           {numeros.map(([v, t, s]) => (
@@ -159,11 +183,15 @@ function Agora({ c }: { c: DadosClima }) {
           pontos={false}
           rotulo="Temperatura nas próximas 48 horas"
         />
-        <h4>Chance de chuva</h4>
-        <div className="chances" role="img" aria-label="Chance de chuva, hora a hora">
+        <h4>
+          {chuva < 0.5
+            ? 'Sem chuva prevista'
+            : `Chuva de ${n0(chuva)} mm, mais forte ${quando(forte.hora)} às ${Number(forte.hora.slice(11, 13))}h`}
+        </h4>
+        <div className="chuva48" role="img" aria-label="Chuva prevista, hora a hora">
           {hs.map((h, i) => (
-            <i key={h.hora} {...dica(`${hora(i)}: ${n0(h.probChuva)}% de chance${h.chuva >= 0.1 ? `, ${n1(h.chuva)} mm` : ''}`)}>
-              <b style={{ height: `${Math.max(3, h.probChuva)}%` }} />
+            <i key={h.hora} {...dica(`${hora(i)}: ${h.chuva >= 0.1 ? `${n1(h.chuva)} mm` : 'sem chuva'}`)}>
+              <b style={{ height: `${Math.max(3, (h.chuva / Math.max(4, forte.chuva)) * 100)}%` }} />
             </i>
           ))}
         </div>
@@ -190,20 +218,22 @@ function Pulverizar({ c }: { c: DadosClima }) {
           <span>Melhor horário</span>
         </div>
         {c.dias.map((d, i) => {
-          const hs = c.horas.filter(h => h.hora.startsWith(d.data)),
+          const hs = new Map(c.horas.filter(h => h.hora.startsWith(d.data)).map(h => [Number(h.hora.slice(11, 13)), h])),
             j = janelaDoDia(c, d.data)
           return (
             <div className="grade-linha" key={d.data}>
               <span>{d.data === ix.hoje || !i ? 'hoje' : `${semana(d.data)} ${d.data.slice(8)}`}</span>
               <div className="grade-celulas">
-                {hs.map(h => {
+                {HORAS_DO_DIA.map(n => {
+                  const h = hs.get(n)
+                  if (!h || h.hora < agora) return <i key={n} className="passou" />
                   const x = condicaoPulverizar(h)
                   return (
                     <i
-                      key={h.hora}
-                      className={`${x.condicao} ${h.hora < agora ? 'passou' : ''}`}
+                      key={n}
+                      className={h.estimada ? `${x.condicao} estimada` : x.condicao}
                       {...dica(
-                        `${semana(d.data)}, ${Number(h.hora.slice(11, 13))}h: ${CONDICOES[x.condicao].toLowerCase()}, ${x.motivo}\nVento ${n0(h.vento)} km/h, ${n0(h.temp)} °C, umidade ${n0(h.umidade)} %\nChuva: ${n0(h.probChuva)} % de chance`,
+                        `${semana(d.data)}, ${n}h: ${CONDICOES[x.condicao].toLowerCase()}, ${x.motivo}\nVento ${n0(h.vento)} km/h, ${n0(h.temp)} °C, umidade ${n0(h.umidade)} %${h.chuva >= 0.1 ? `\nChuva: ${n1(h.chuva)} mm` : ''}${h.estimada ? '\nEstimada entre duas previsões' : ''}`,
                       )}
                     />
                   )
@@ -221,6 +251,7 @@ function Pulverizar({ c }: { c: DadosClima }) {
             <span>{n}</span>
           </li>
         ))}
+        {c.horas.some(h => h.estimada) && <li>As horas menores são estimadas: a previsão delas vem de 6 em 6 horas</li>}
       </ul>
     </div>
   )

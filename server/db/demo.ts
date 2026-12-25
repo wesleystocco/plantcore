@@ -1,6 +1,6 @@
 // Fazenda de demonstração. Usa as mesmas ações do sistema, então saldos, custos e silos fecham de verdade.
 import { readFile } from 'node:fs/promises'
-import { areaHa, diasEntre, EMAIL_DEMO, hojeISO, type Papel } from '../../shared/regras.ts'
+import { areaHa, diasEntre, hojeNoBrasil, type Papel } from '../../shared/regras.ts'
 import { acoes, type Ctx } from '../acoes.ts'
 import { criarConta } from '../app.ts'
 import { apagarConta } from '../conta.ts'
@@ -9,47 +9,59 @@ import { AREAS_DEMO, poligonoDemo } from './demo-areas.ts'
 import type { Banco, Db } from './banco.ts'
 import { papelDemo } from './demo-papel.ts'
 
-let criando: Promise<string> | null = null
+const PARADA = 12 * 60_000 // o plano gratuito da Render desliga o servidor depois de 15 minutos sem visitas
+/** A fazenda que recebe os visitantes, com a última mudança registrada nela. */
+const atual = async (b: Db) =>
+  (
+    await b.q<{ id: string; criado_em: Date; mudou_em: Date }>(
+      'select id,criado_em,(select em from auditoria where org_id=orgs.id order by id desc limit 1) mudou_em from orgs where demo order by criado_em desc limit 1',
+    )
+  )[0]
+const idade = (f: { criado_em: Date }) => diasEntre(hojeNoBrasil(f.criado_em), hojeNoBrasil())
+
 /**
- * Entrega o usuário da demonstração e cria a fazenda na primeira vez. As datas são relativas ao dia da criação,
- * então depois de `validadeDias` ela é refeita, aproveitando as medições de satélite já baixadas.
+ * Entrega alguém da fazenda de demonstração com o perfil pedido, para mostrar o que cada função enxerga. As datas são relativas
+ * ao dia em que a fazenda foi feita: com `validadeDias` ou mais, espera uma nova.
  */
 export async function entrarNaDemo(b: Banco, validadeDias = 14, papel: Papel = 'proprietario'): Promise<string> {
-  const dono = await prepararDemo(b, validadeDias)
-  // Para mostrar o que cada função enxerga, entra como alguém da equipe com aquele perfil.
-  const [u] =
-    papel === 'proprietario'
-      ? []
-      : await b.q(
-          "select id from usuarios where org_id=(select org_id from usuarios where id=$1) and papel=$2 and ativo order by (select count(*) from operacoes o where o.operador_id=usuarios.id and o.situacao in ('planejada','em_andamento')) desc, nome limit 1",
-          [dono, papel],
-        )
-  return u?.id ?? dono
+  const f = await atual(b),
+    orgId = f && idade(f) < validadeDias ? f.id : await prepararDemo(b)
+  const [u] = await b.q(
+    "select id from usuarios where org_id=$1 and ativo and papel in ($2,'proprietario') order by papel=$2 desc, (select count(*) from operacoes o where o.operador_id=usuarios.id and o.situacao in ('planejada','em_andamento')) desc, nome limit 1",
+    [orgId, papel],
+  )
+  return u.id
 }
-function prepararDemo(b: Banco, validadeDias: number): Promise<string> {
+
+let criando: Promise<string> | null = null
+/**
+ * Deixa pronta a fazenda de demonstração. Faz outra quando a atual é de um dia anterior ou foi mexida e já está parada, aproveitando
+ * as medições de satélite. Quem está dentro da anterior continua nela.
+ */
+export function prepararDemo(b: Banco): Promise<string> {
   return (criando ??= (async () => {
-    const [u] = await b.q('select u.id,u.org_id,o.criado_em from usuarios u join orgs o on o.id=u.org_id where u.email=$1', [EMAIL_DEMO])
-    if (u && diasEntre(hojeISO(new Date(u.criado_em)), hojeISO()) < validadeDias) return u.id
-    const vigor = u
-      ? await b.q('select a.nome,n.data,n.media,n.p10,n.p90,n.cena from ndvi n join areas a on a.id=n.area_id where n.org_id=$1', [
-          u.org_id,
-        ])
+    const f = await atual(b)
+    if (f && (f.mudou_em > f.criado_em ? Date.now() - f.mudou_em.getTime() < PARADA : idade(f) < 1)) return f.id
+    const vigor = f
+      ? await b.q('select a.nome,n.data,n.media,n.p10,n.p90,n.cena from ndvi n join areas a on a.id=n.area_id where n.org_id=$1', [f.id])
       : []
-    const ids = await b.tx(async db => {
-      if (u) await apagarConta(db, u.org_id)
+    const nova = await b.tx(async db => {
+      // Um e-mail só pode existir uma vez: a equipe da anterior passa a usar outros.
+      if (f) await db.q("update usuarios set email=concat(left(org_id::text,8),'.',email) where org_id=$1", [f.id])
       return semear(db)
     })
     for (const v of vigor)
       await b.q(
         'insert into ndvi (org_id,area_id,data,media,p10,p90,cena) select org_id,id,$3,$4,$5,$6,$7 from areas where org_id=$1 and nome=$2 on conflict do nothing',
-        [ids.orgId, v.nome, v.data, v.media, v.p10, v.p90, v.cena],
+        [nova, v.nome, v.data, v.media, v.p10, v.p90, v.cena],
       )
-    const [f] = await b.q('select id from fazendas where org_id=$1 limit 1', [ids.orgId])
-    void atualizarNdvi(b, ids.orgId, f.id, 240, 16).then(
+    for (const o of await b.q('select id from orgs where demo order by criado_em desc offset 5')) await b.tx(db => apagarConta(db, o.id))
+    const [z] = await b.q('select id from fazendas where org_id=$1 limit 1', [nova])
+    void atualizarNdvi(b, nova, z.id, 240, 16).then(
       r => console.log('NDVI da demonstração:', r),
       e => console.warn('NDVI indisponível:', e.message),
     )
-    return ids.usuarioId
+    return nova
   })().finally(() => {
     criando = null
   }))
@@ -259,9 +271,15 @@ async function semear(db: Db) {
   }
   const entre = (a: number, b: number) => a + ale() * (b - a),
     int = (a: number, b: number) => Math.round(entre(a, b))
-  const hoje = hojeISO(),
+  const hoje = hojeNoBrasil(),
     ano = Number(hoje.slice(0, 4)) - (Number(hoje.slice(5, 7)) < 5 ? 1 : 0)
-  const c: Ctx = await criarConta(db, { empresa: 'Fazenda Santa Maria', nome: 'Helena Bortolini', email: EMAIL_DEMO, senhaHash: null })
+  const c: Ctx = await criarConta(db, {
+    empresa: 'Fazenda Santa Maria',
+    nome: 'Helena Bortolini',
+    email: 'demonstracao@plantcore.local',
+    senhaHash: null,
+  })
+  await db.q('update orgs set demo=true where id=$1', [c.orgId])
   await db.q('update usuarios set custo_hora=0 where id=$1', [c.usuarioId])
   const pessoa = async (nome: string, papel: string, custo: number) =>
     (
@@ -723,5 +741,5 @@ async function semear(db: Db) {
     ) x where em between now() - interval '150 days' and now() order by em`,
     [c.orgId, jonas],
   )
-  return { usuarioId: c.usuarioId, orgId: c.orgId }
+  return c.orgId
 }

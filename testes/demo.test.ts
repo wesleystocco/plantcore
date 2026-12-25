@@ -5,23 +5,37 @@ vi.mock('../server/externo.ts', async o => ({
   atualizarNdvi: async () => ({ novas: 0, falhas: 0 }),
 }))
 import type { Banco } from '../server/db/banco.ts'
-import { entrarNaDemo } from '../server/db/demo.ts'
+import { entrarNaDemo, prepararDemo } from '../server/db/demo.ts'
 import { retrato } from '../server/retrato.ts'
-import { PAPEIS } from '../shared/regras.ts'
+import { diasEntre, hojeNoBrasil, PAPEIS } from '../shared/regras.ts'
 import { bancoDeTeste } from './apoio.ts'
+import { criarConta } from '../server/app.ts'
 
-let b: Banco, r: any, usuarioId: string
+let b: Banco, r: any, usuarioId: string, cliente: string
 const ler = async (id: string) => {
   const [u] = await b.q('select org_id from usuarios where id=$1', [id])
   return retrato(b, { orgId: u.org_id, usuarioId: id, papel: 'proprietario' }) as any
 }
+// O pior caso de data: servidor em UTC, como nas hospedagens, e 22h30 no Brasil. Lá fora já é amanhã.
 beforeAll(async () => {
+  process.env.TZ = 'UTC'
+  vi.useFakeTimers({ toFake: ['Date'], now: Date.parse(`${hojeNoBrasil()}T22:30:00-03:00`) })
   b = await bancoDeTeste()
   usuarioId = await entrarNaDemo(b)
   r = await ler(usuarioId)
 }, 90_000)
 
-afterAll(() => b.fechar())
+afterAll(async () => {
+  vi.useRealTimers()
+  await b.fechar()
+})
+
+it('as datas são as do Brasil, mesmo com o servidor em outro fuso', () => {
+  const hoje = hojeNoBrasil()
+  expect(new Date().toISOString().slice(0, 10) > hoje).toBe(true)
+  expect(r.contratos.map((k: any) => diasEntre(hoje, k.entregaAte))).toContain(38)
+  for (const l of [r.chuvas, r.cargas].flat()) expect(l.data <= hoje, l.data).toBe(true)
+})
 
 it('estoque e silos nunca ficam negativos', () => {
   for (const p of r.produtos) expect(p.saldo, p.nome).toBeGreaterThanOrEqual(-0.001)
@@ -62,14 +76,45 @@ it('mostra a fazenda pelos olhos de cada função, sempre com alguém da mesma e
     expect(u, papel).toEqual({ org_id: r.org.id, papel, ativo: true })
   }
 })
-it('entrar de novo não recria a fazenda; vencida, ela é refeita e guarda o vigor do satélite', async () => {
+
+// ───────────── Renovação ─────────────
+const horas = (n: number) => b.q('update orgs set criado_em = criado_em - make_interval(hours => $1) where demo', [n])
+/** Um visitante registra uma chuva; `minutos` diz há quanto tempo. */
+const mexer = (org: string, minutos: number) =>
+  b.q("insert into auditoria (org_id,acao,em) values ($1,'chuva',now() - make_interval(mins => $2))", [org, minutos])
+
+it('a fazenda pronta serve para todos que entram no mesmo dia', async () => {
+  expect(await prepararDemo(b)).toBe(r.org.id)
   expect(await entrarNaDemo(b)).toBe(usuarioId)
+})
+it('mexida por um visitante, volta ao original quando ele para, e quem está dentro continua na sua', async () => {
+  await horas(2)
+  await mexer(r.org.id, 5)
+  expect(await prepararDemo(b)).toBe(r.org.id)
+  await mexer(r.org.id, 15)
   await b.q("insert into ndvi (org_id,area_id,data,media,cena) values ($1,$2,'2026-11-01',0.7,'cena')", [r.org.id, r.areas[0].id])
-  await b.q("update orgs set criado_em = now() - interval '20 days'")
-  const novo = await entrarNaDemo(b)
-  expect(novo).not.toBe(usuarioId)
-  const r2 = await ler(novo)
+
+  const nova = await prepararDemo(b)
+  expect(nova).not.toBe(r.org.id)
+  const outro = await entrarNaDemo(b),
+    r2 = await ler(outro)
+  expect(r2.org).toMatchObject({ id: nova, demo: true })
+  expect(r2.usuario.email).toBe(r.usuario.email)
   expect(r2.areas).toHaveLength(r.areas.length)
-  expect(r2.ndvi).toMatchObject([{ media: 0.7 }])
-  expect((await b.q('select count(*) n from orgs'))[0].n).toBe(1)
-}, 60_000)
+  expect(r2.ndvi).toMatchObject([{ media: 0.7 }]) // as medições de satélite não precisam ser baixadas de novo
+  expect((await ler(usuarioId)).org).toMatchObject({ id: r.org.id, demo: true })
+}, 30_000)
+it('de um dia anterior, ainda recebe visitas; velha demais, espera a nova', async () => {
+  const org = async (usuario: string) => (await b.q('select org_id from usuarios where id=$1', [usuario]))[0].org_id,
+    antes = await prepararDemo(b)
+  cliente = (await criarConta(b, { empresa: 'Cliente', nome: 'Cliente', email: 'x.demonstracao@plantcore.local', senhaHash: null })).orgId
+  await b.q("insert into orgs (nome,demo,criado_em) select 'antiga',true,now() - make_interval(days => 20 + n) from generate_series(1,6) n")
+  await horas(24)
+  expect(await org(await entrarNaDemo(b, 3))).toBe(antes)
+  await horas(48)
+  expect(await org(await entrarNaDemo(b, 3))).not.toBe(antes)
+}, 30_000)
+it('guarda só as quatro anteriores, e nunca encosta na conta de um cliente', async () => {
+  expect((await b.q('select count(*) n from orgs where demo'))[0].n).toBe(5)
+  expect(await b.q('select nome from orgs where id=$1', [cliente])).toEqual([{ nome: 'Cliente' }])
+})

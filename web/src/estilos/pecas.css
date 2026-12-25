@@ -790,22 +790,6 @@ button.cartao-foto:hover > .foto-cartao img {
   height: 30%;
   align-self: end;
 }
-.dias {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  text-align: center;
-  font-size: 13px;
-  gap: 4px;
-}
-.dias > div {
-  display: grid;
-  gap: 4px;
-  justify-items: center;
-}
-.dias b {
-  font-weight: 500;
-}
-
 /* Barras horizontais: produtividade, orçamento e margem */
 .prod-nome {
   width: 172px;

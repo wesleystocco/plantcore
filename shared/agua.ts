@@ -10,6 +10,47 @@ export interface DiaAgua {
 }
 /** Abaixo da metade da reserva a planta começa a sentir falta de água. */
 export const LIMITE_AGUA = 0.5
+/** Pressão do vapor que cabe no ar, em kPa. */
+const vapor = (t: number) => 0.6108 * Math.exp((17.27 * t) / (t + 237.3))
+/**
+ * Consumo de referência do dia, em mm (FAO 56, Penman-Monteith). Vento em m/s a 2 m e sol em MJ/m²;
+ * sem a medida do sol, ele é estimado pela diferença entre a máxima e a mínima.
+ */
+export function et0(d: {
+  data: string
+  lat: number
+  altitude: number
+  max: number
+  min: number
+  umidade: number
+  vento: number
+  sol?: number
+}) {
+  const ano = (2 * Math.PI * (diasEntre(`${d.data.slice(0, 4)}-01-01`, d.data) + 1)) / 365,
+    lat = (d.lat * Math.PI) / 180,
+    declinacao = 0.409 * Math.sin(ano - 1.39),
+    poente = Math.acos(Math.max(-1, Math.min(1, -Math.tan(lat) * Math.tan(declinacao)))),
+    // Sol no topo da atmosfera, sol com o céu limpo e o que chegou à lavoura.
+    topo =
+      37.586 *
+      (1 + 0.033 * Math.cos(ano)) *
+      (poente * Math.sin(lat) * Math.sin(declinacao) + Math.cos(lat) * Math.cos(declinacao) * Math.sin(poente)),
+    limpo = Math.max(0.1, (0.75 + 2e-5 * d.altitude) * topo),
+    sol = Math.min(limpo, d.sol ?? 0.16 * Math.sqrt(Math.max(0, d.max - d.min)) * topo)
+  const media = (d.max + d.min) / 2,
+    cabe = (vapor(d.max) + vapor(d.min)) / 2,
+    tem = (cabe * Math.min(100, d.umidade)) / 100,
+    curva = (4098 * vapor(media)) / (media + 237.3) ** 2,
+    gama = 0.0673645 * ((293 - 0.0065 * d.altitude) / 293) ** 5.26,
+    perda =
+      4.903e-9 * (((d.max + 273.16) ** 4 + (d.min + 273.16) ** 4) / 2) * (0.34 - 0.14 * Math.sqrt(tem)) * ((1.35 * sol) / limpo - 0.35)
+  return Math.max(
+    0,
+    (0.408 * curva * (0.77 * sol - perda) + ((gama * 900) / (media + 273)) * d.vento * (cabe - tem)) /
+      (curva + gama * (1 + 0.34 * d.vento)),
+  )
+}
+
 const KC_PLENO: [RegExp, number][] = [
   [/milho|sorgo/i, 1.2],
   [/arroz/i, 1.2],

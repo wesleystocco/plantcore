@@ -1,4 +1,4 @@
-import { EMAIL_DEMO, FUSO, pode, veValores } from '../shared/regras.ts'
+import { hojeNoBrasil, pode, veValores } from '../shared/regras.ts'
 import type { Ctx } from './acoes.ts'
 import type { Banco, Linha } from './db/banco.ts'
 
@@ -14,7 +14,7 @@ export async function versaoRetrato(b: Banco, c: Ctx, safra = '') {
   const [v] = await b.q('select (select max(id) from auditoria where org_id=$1) a, (select count(*) from ndvi where org_id=$1) n', [
     c.orgId,
   ])
-  return [FORMATO, c.usuarioId, c.papel, safra, hoje(), v.a ?? 0, v.n].join('.')
+  return [FORMATO, c.usuarioId, c.papel, safra, hojeNoBrasil(), v.a ?? 0, v.n].join('.')
 }
 
 /**
@@ -25,7 +25,8 @@ export async function retrato(b: Banco, c: Ctx, safraPedida?: string) {
   const o = [c.orgId]
   const safras = await b.q('select id,nome,inicio,fim from safras where org_id=$1 order by inicio desc', o)
   const safraId: string | null =
-    (safras.find(s => s.id === safraPedida) ?? safras.find(s => s.inicio <= hoje() && s.fim >= hoje()) ?? safras[0])?.id ?? null
+    (safras.find(s => s.id === safraPedida) ?? safras.find(s => s.inicio <= hojeNoBrasil() && s.fim >= hojeNoBrasil()) ?? safras[0])?.id ??
+    null
   const s = [c.orgId, safraId]
   const $ = veValores(c.papel),
     fin = <T>(q: Promise<T[]>) => ($ ? q : Promise.resolve([] as T[]))
@@ -58,7 +59,7 @@ export async function retrato(b: Banco, c: Ctx, safraPedida?: string) {
     notas,
     versao,
   ] = await Promise.all([
-    b.q('select id,nome,exists(select 1 from usuarios where org_id=orgs.id and email=$2) demo from orgs where id=$1', [...o, EMAIL_DEMO]),
+    b.q('select id,nome,demo from orgs where id=$1', o),
     b.q('select id,nome,email,papel from usuarios where org_id=$1 and id=$2', [c.orgId, c.usuarioId]),
     b.q('select id,nome,municipio,uf,car,matriculas,area_documento_ha from fazendas where org_id=$1 order by nome', o),
     b.q('select id,fazenda_id,nome,tipo,posse,geometria,area_ha from areas where org_id=$1 and not arquivada order by nome', o),
@@ -213,4 +214,3 @@ export async function retrato(b: Banco, c: Ctx, safraPedida?: string) {
     equipe: m(az(equipe), ['custoHora'], pode(c.papel, 'equipe') ? [] : ['email']),
   }
 }
-const hoje = () => new Intl.DateTimeFormat('sv-SE', { timeZone: FUSO }).format()

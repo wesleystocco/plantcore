@@ -411,7 +411,12 @@
   border-radius: 5px;
 }
 .grade-celulas > .passou {
-  opacity: 0.28;
+  background: var(--trilho);
+  opacity: 0.6;
+}
+.grade-celulas > .estimada {
+  height: 18px;
+  align-self: center;
 }
 .grade-celulas > .boa,
 .cond-boa {

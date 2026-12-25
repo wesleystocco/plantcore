@@ -403,23 +403,23 @@
 .horas48 .curvas + h4 {
   margin-top: 6px;
 }
-.chances {
+.chuva48 {
   display: flex;
   gap: 3px;
   height: 58px;
   padding: 0 12px 0 42px;
 }
-.chances i {
+.chuva48 i {
   flex: 1;
   display: flex;
   align-items: flex-end;
 }
-.chances b {
+.chuva48 b {
   width: 100%;
   border-radius: 3px 3px 0 0;
   background: var(--chuva);
 }
-.chances i:hover b {
+.chuva48 i:hover b {
   filter: brightness(1.25);
 }
 
@@ -613,7 +613,7 @@
     grid-auto-flow: column;
     grid-auto-columns: 124px;
   }
-  .chances {
+  .chuva48 {
     gap: 2px;
   }
 }

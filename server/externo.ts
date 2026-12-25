@@ -1,134 +1,26 @@
-// Dados de fora: previsão do tempo (Open-Meteo) e satélite Sentinel-2 (Planetary Computer).
+// Dados de fora: satélite Sentinel-2 (Planetary Computer). O tempo fica em clima.ts.
 import turfBbox from '@turf/bbox'
-import type { DiaAgua } from '../shared/agua.ts'
-import type { HoraClima } from '../shared/regras.ts'
 import type { Banco } from './db/banco.ts'
 
 const cache = new Map<string, { ate: number; v: Promise<unknown> }>()
-function guardar<T>(chave: string, min: number, f: () => Promise<T>): Promise<T> {
+/** Guarda a resposta por alguns minutos, ou até a hora que ela mesma marcar. */
+export function guardar<T>(chave: string, min: number, f: () => Promise<T>, validade?: (v: T) => number | undefined): Promise<T> {
   const c = cache.get(chave)
   if (c && c.ate > Date.now()) return c.v as Promise<T>
   if (cache.size > 2000) cache.clear()
-  const v = f()
-  cache.set(chave, { ate: Date.now() + min * 60_000, v })
-  v.catch(() => cache.delete(chave))
+  const v = f(),
+    item = { ate: Date.now() + min * 60_000, v }
+  cache.set(chave, item)
+  v.then(
+    x => void (item.ate = validade?.(x) || item.ate),
+    () => cache.delete(chave),
+  )
   return v
 }
-async function pedir(url: string, init?: RequestInit) {
-  const r = await fetch(url, { ...init, signal: AbortSignal.timeout(25_000) })
+export async function pedir(url: string, init?: RequestInit) {
+  const r = await fetch(url, { signal: AbortSignal.timeout(25_000), ...init })
   if (!r.ok) throw new Error(`${new URL(url).host} respondeu ${r.status}`)
   return r
-}
-
-export async function clima(lat: number, lng: number) {
-  const la = lat.toFixed(2),
-    ln = lng.toFixed(2)
-  return guardar(`clima${la},${ln}`, 30, async () => {
-    const chave = process.env.OPENMETEO_CHAVE
-    const base = `${chave ? 'https://customer-api.open-meteo.com' : 'https://api.open-meteo.com'}/v1/forecast?latitude=${la}&longitude=${ln}&timezone=auto&forecast_days=7${chave ? `&apikey=${chave}` : ''}`
-    const [j, a] = await Promise.all([
-      pedir(
-        `${base}&hourly=temperature_2m,relative_humidity_2m,precipitation,precipitation_probability,wind_speed_10m,wind_direction_10m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,weather_code,wind_speed_10m_max`,
-      ).then(r => r.json() as any),
-      // Chuva e evapotranspiração dos últimos três meses, para o balanço de água. Se falhar, a previsão segue sem ele.
-      pedir(`${base}&past_days=92&daily=precipitation_sum,et0_fao_evapotranspiration`)
-        .then(r => r.json() as any)
-        .catch(e => void console.warn('Balanço de água:', e.message)),
-    ])
-    const h = j.hourly,
-      d = j.daily,
-      agua: DiaAgua[] = (a?.daily?.time ?? []).map((data: string, i: number) => ({
-        data,
-        chuva: a.daily.precipitation_sum[i] ?? 0,
-        et0: a.daily.et0_fao_evapotranspiration[i] ?? 0,
-      }))
-    return {
-      agua,
-      horas: h.time.map((hora: string, i: number): HoraClima => ({
-        hora,
-        temp: h.temperature_2m[i],
-        umidade: h.relative_humidity_2m[i],
-        vento: h.wind_speed_10m[i],
-        rumo: h.wind_direction_10m[i] ?? 0,
-        chuva: h.precipitation[i],
-        probChuva: h.precipitation_probability[i] ?? 0,
-        codigo: h.weather_code[i] ?? 3,
-        noite: h.is_day?.[i] === 0,
-      })),
-      dias: d.time.map((data: string, i: number) => ({
-        data,
-        max: d.temperature_2m_max[i],
-        min: d.temperature_2m_min[i],
-        chuva: d.precipitation_sum[i],
-        prob: d.precipitation_probability_max[i],
-        codigo: d.weather_code[i],
-        vento: d.wind_speed_10m_max[i],
-      })),
-    }
-  })
-}
-
-const ESTADOS: Record<string, string> = {
-  Acre: 'AC',
-  Alagoas: 'AL',
-  Amapá: 'AP',
-  Amazonas: 'AM',
-  Bahia: 'BA',
-  Ceará: 'CE',
-  'Distrito Federal': 'DF',
-  'Espírito Santo': 'ES',
-  Goiás: 'GO',
-  Maranhão: 'MA',
-  'Mato Grosso': 'MT',
-  'Mato Grosso do Sul': 'MS',
-  'Minas Gerais': 'MG',
-  Pará: 'PA',
-  Paraíba: 'PB',
-  Paraná: 'PR',
-  Pernambuco: 'PE',
-  Piauí: 'PI',
-  'Rio de Janeiro': 'RJ',
-  'Rio Grande do Norte': 'RN',
-  'Rio Grande do Sul': 'RS',
-  Rondônia: 'RO',
-  Roraima: 'RR',
-  'Santa Catarina': 'SC',
-  'São Paulo': 'SP',
-  Sergipe: 'SE',
-  Tocantins: 'TO',
-}
-export interface Lugar {
-  nome: string
-  uf: string
-  municipio: string
-  lat: number
-  lng: number
-}
-/** Cidades e localidades do Brasil pelo nome, as maiores primeiro. */
-export async function buscarLugar(nome: string) {
-  return guardar(`lugar${nome.toLowerCase()}`, 1440, async () => {
-    const chave = process.env.OPENMETEO_CHAVE,
-      p = new URLSearchParams({
-        name: nome,
-        count: '12',
-        language: 'pt',
-        format: 'json',
-        countryCode: 'BR',
-        ...(chave && { apikey: chave }),
-      })
-    const j = (await (
-      await pedir(`${chave ? 'https://customer-geocoding-api.open-meteo.com' : 'https://geocoding-api.open-meteo.com'}/v1/search?${p}`)
-    ).json()) as any
-    return ((j.results ?? []) as any[])
-      .filter(x => /^(PPL|ADM)/.test(x.feature_code))
-      .map((x): Lugar => ({
-        nome: x.name,
-        uf: ESTADOS[x.admin1] ?? '',
-        municipio: x.admin2 && x.admin2 !== x.name ? x.admin2 : '',
-        lat: x.latitude,
-        lng: x.longitude,
-      }))
-  })
 }
 
 const PC = 'https://planetarycomputer.microsoft.com/api'

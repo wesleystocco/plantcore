@@ -7,7 +7,7 @@ import { oQueOlhar } from '../../../shared/vistoria.ts'
 import { useChuva } from '../comp/agua.tsx'
 import { ListaAvisos, PrimeirosPassos, useAvisos, useEmDia } from '../comp/avisos.tsx'
 import { Foto, Silhueta } from '../comp/base.tsx'
-import { Horas, IconeTempo, melhorJanela, proximas, useClima } from '../comp/clima.tsx'
+import { Horas, IconeTempo, useClima } from '../comp/clima.tsx'
 import { Comeco } from '../comp/comeco.tsx'
 import { DesenhoFazenda } from '../comp/desenho.tsx'
 import { focoDaFoto } from '../comp/foco.ts'
@@ -16,6 +16,7 @@ import { Anel, Bussola, Cartao, CartaoFoto, Curvas, fotoCultura, fotoMaquina, Me
 import { corNdvi, ndviTxt } from '../comp/vigor.ts'
 import { COR_TIPO, corArea, custoDireto, useDados, useIndice } from '../dados.tsx'
 import { data, fino, ha as txtHa, iniciais, n0, n1, plural, quando, reaisCurto, semana } from '../formato.ts'
+import { melhorJanela, proximas, umDia } from '../previsao.ts'
 import type { Area, Cultivo } from '../tipos.ts'
 
 const DIA = 86_400_000
@@ -637,14 +638,15 @@ function Tempo() {
         <p className="fraco">A previsão aparece quando houver internet.</p>
       </Cartao>
     )
-  const agora = condicaoPulverizar(a)
+  const agora = condicaoPulverizar(a),
+    dia = umDia(c)
   return (
     <Cartao titulo="Tempo na fazenda" para="/clima" className="tempo">
       <div className="tempo-topo">
         <div>
           <p className="numero-enorme">{n0(a.temp)}°</p>
           <p className="linha">
-            <IconeTempo codigo={c.dias[0].codigo} tam={20} /> {n0(c.dias[0].min)}° a {n0(c.dias[0].max)}° hoje
+            <IconeTempo codigo={a.codigo ?? c.dias[0].codigo} noite={a.noite} tam={20} /> {n0(dia.min)}° a {n0(dia.max)}° em 24 horas
           </p>
           <p className="linha fraco">
             <Droplets size={16} strokeWidth={1.7} /> {n0(a.umidade)}% de umidade
