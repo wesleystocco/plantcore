@@ -7,8 +7,9 @@ export default function Entrar() {
   const q = useQueryClient()
   const [novo, setNovo] = useState(false),
     [erro, setErro] = useState(''),
+    [exemplo, setExemplo] = useState(false),
     [ocupado, setOcupado] = useState<'' | 'form' | 'demo'>('')
-  const { data: config } = useQuery({ queryKey: ['config'], queryFn: () => api<{ demo: boolean }>('/config') })
+  const { data: config } = useQuery({ queryKey: ['config'], queryFn: () => api<{ demo: boolean; exemplo: boolean }>('/config') })
   useEffect(() => {
     document.title = 'Entrar | Plantcore'
   }, [])
@@ -17,7 +18,8 @@ export default function Entrar() {
     setErro('')
     setOcupado(oque)
     try {
-      await api(rota, { corpo })
+      // Montar a fazenda de exemplo pode levar meio minuto em um servidor pequeno.
+      await api(rota, { corpo, espera: 90_000 })
       sessionStorage.removeItem('safra')
       await q.resetQueries({ queryKey: ['retrato'] })
     } catch (e) {
@@ -27,7 +29,8 @@ export default function Entrar() {
   }
   const enviar = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    void entrar(novo ? '/conta' : '/entrar', Object.fromEntries(new FormData(e.currentTarget)), 'form')
+    const dados = Object.fromEntries(new FormData(e.currentTarget))
+    void entrar(novo ? '/conta' : '/entrar', novo ? { ...dados, exemplo } : dados, 'form')
   }
   const campo = (nome: string, rotulo: string, tipo: string, completar: string) => (
     <div className="campo">
@@ -63,9 +66,18 @@ export default function Entrar() {
             {campo('email', 'E-mail', 'email', 'email')}
             {campo('senha', novo ? 'Senha, com 10 caracteres ou mais' : 'Senha', 'password', novo ? 'new-password' : 'current-password')}
           </div>
+          {novo && config?.exemplo && (
+            <label className="porta-exemplo">
+              <input type="checkbox" checked={exemplo} onChange={e => setExemplo(e.target.checked)} />
+              <span>
+                Começar com uma fazenda de exemplo
+                <small>Talhões, estoque, máquinas, colheita e contas já preenchidos. Leva cerca de meio minuto.</small>
+              </span>
+            </label>
+          )}
           <div role="alert">{erro && <p className="recado erro">{erro}</p>}</div>
           <button className="bt canola" disabled={!!ocupado}>
-            {ocupado === 'form' ? 'Aguarde' : novo ? 'Criar conta' : 'Entrar'}
+            {ocupado === 'form' ? (novo && exemplo ? 'Preparando a fazenda' : 'Aguarde') : novo ? 'Criar conta' : 'Entrar'}
           </button>
           {config?.demo && !novo && (
             <button type="button" className="bt vidrado" disabled={!!ocupado} onClick={() => entrar('/demonstracao', {}, 'demo')}>

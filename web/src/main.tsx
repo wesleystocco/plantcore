@@ -149,7 +149,7 @@ function Moldura() {
             key={p}
             aria-pressed={p === r.usuario.papel}
             onClick={async () => {
-              await api('/demonstracao', { corpo: { papel: p } })
+              await api('/demonstracao', { corpo: { papel: p }, espera: 90_000 })
               await limparAparelho(cliente)
               location.reload()
             }}

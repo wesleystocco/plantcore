@@ -25,7 +25,7 @@ export const CULTURAS_PADRAO = [
   ['Canola', '#4489C9', 60, 9, 135],
 ] as const
 
-export async function criarConta(db: Db, d: { empresa: string; nome: string; email: string; senhaHash: string | null }) {
+export async function criarConta(db: Db, d: NovaConta) {
   const [org] = await db.q('insert into orgs (nome) values ($1) returning id', [d.empresa])
   const [u] = await db.q("insert into usuarios (org_id,nome,email,senha_hash,papel) values ($1,$2,$3,$4,'proprietario') returning id", [
     org.id,
@@ -64,7 +64,14 @@ function limitador(max: number, minutos: number) {
   }
 }
 
-export function criarApp(b: Banco, opc: { demo?: (b: Banco, papel?: Papel) => Promise<string>; producao?: boolean } = {}) {
+type NovaConta = { empresa: string; nome: string; email: string; senhaHash: string | null }
+interface Opcoes {
+  demo?: (b: Banco, papel?: Papel) => Promise<string>
+  /** Cria uma conta que já começa com a fazenda de exemplo e devolve o dono. */
+  exemplo?: (b: Banco, d: NovaConta) => Promise<string>
+  producao?: boolean
+}
+export function criarApp(b: Banco, opc: Opcoes = {}) {
   const app = new Hono<{ Variables: { ctx: Ctx } }>().basePath('/api')
   const comum = bodyLimit({ maxSize: 8 * 1024 * 1024 }),
     comArquivo = bodyLimit({ maxSize: 15 * 1024 * 1024 })
@@ -87,7 +94,8 @@ export function criarApp(b: Banco, opc: { demo?: (b: Banco, papel?: Papel) => Pr
   const falhas = limitador(8, 10),
     falhasIp = limitador(60, 10),
     falhasEmail = limitador(50, 10),
-    criacoes = limitador(20, 60)
+    criacoes = limitador(20, 60),
+    exemplos = limitador(5, 60)
   // Só confia no cabeçalho que a própria hospedagem preenche. Em uma lista, o último item é o que ela acrescentou; o resto quem escreve é o visitante.
   const ip = (c: Context) =>
     (process.env.CABECALHO_IP && c.req.header(process.env.CABECALHO_IP)?.split(',').at(-1)?.trim()) ||
@@ -103,7 +111,7 @@ export function criarApp(b: Banco, opc: { demo?: (b: Banco, papel?: Papel) => Pr
     setCookie(c, 'plantcore', t, { httpOnly: true, sameSite: 'Lax', secure: !!opc.producao, path: '/', maxAge: DIAS * 86400 })
     return c.json({ ok: true })
   }
-  app.get('/config', c => c.json({ demo: !!opc.demo }))
+  app.get('/config', c => c.json({ demo: !!opc.demo, exemplo: !!opc.exemplo }))
   // A hospedagem consulta este endereço para saber se o servidor e o banco estão de pé.
   app.get('/saude', async c => {
     await b.q('select 1')
@@ -130,6 +138,12 @@ export function criarApp(b: Banco, opc: { demo?: (b: Banco, papel?: Papel) => Pr
     const d = E.conta.parse(await c.req.json()),
       senhaHash = await gerarHash(d.senha)
     criacoes.somar(ip(c))
+    if (d.exemplo && opc.exemplo) {
+      // Milhares de registros por conta: o limite é menor.
+      if (exemplos.cheio(ip(c))) return c.json({ erro: 'Muitas contas com exemplo criadas deste endereço. Tente mais tarde.' }, 429)
+      exemplos.somar(ip(c))
+      return abrir(c, await opc.exemplo(b, { ...d, senhaHash }))
+    }
     return abrir(c, (await b.tx(db => criarConta(db, { ...d, senhaHash }))).usuarioId)
   })
   if (opc.demo) app.post('/demonstracao', async c => abrir(c, await opc.demo!(b, E.demonstracao.parse(await c.req.json()).papel)))

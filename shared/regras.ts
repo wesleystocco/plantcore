@@ -1,6 +1,6 @@
 // Regras de negócio puras, usadas pelo servidor e pelo aplicativo.
 import turfArea from '@turf/area'
-import type { DiaAgua } from './agua.ts'
+import { deltaT, type DiaAgua } from './agua.ts'
 
 export const r2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100
 
@@ -212,7 +212,7 @@ export interface Clima {
   dias: DiaClima[]
 }
 export type Condicao = 'boa' | 'atencao' | 'ruim'
-/** Condição para pulverizar: vento 3–10 km/h, até 30 °C, umidade acima de 55 % e sem chuva na hora nem nas seis seguintes. */
+/** Condição para pulverizar: vento 3–10 km/h, até 30 °C, umidade acima de 55 % com Delta T de 2 ou mais e sem chuva na hora nem nas seis seguintes. */
 export function condicaoPulverizar(h: HoraClima): { condicao: Condicao; motivo: string } {
   if (h.chuva > 0.1) return { condicao: 'ruim', motivo: 'chuva' }
   if (h.vento > 15) return { condicao: 'ruim', motivo: 'vento forte' }
@@ -221,6 +221,7 @@ export function condicaoPulverizar(h: HoraClima): { condicao: Condicao; motivo: 
   if (h.vento < 3) return { condicao: 'atencao', motivo: 'vento parado, risco de inversão' }
   if (h.vento > 10) return { condicao: 'atencao', motivo: 'vento no limite' }
   if (h.temp > 30 || h.umidade < 55) return { condicao: 'atencao', motivo: 'evaporação alta' }
+  if (deltaT(h.temp, h.umidade) < 2) return { condicao: 'atencao', motivo: 'ar úmido demais, a gota demora a secar' }
   if (h.chuvaDepois >= 1) return { condicao: 'atencao', motivo: 'pode chover em até 6 horas' }
   return { condicao: 'boa', motivo: 'dentro do recomendado' }
 }

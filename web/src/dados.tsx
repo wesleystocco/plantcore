@@ -24,10 +24,10 @@ export class ErroApi extends Error {
     this.status = s
   }
 }
-export async function api<T = any>(url: string, init?: { corpo?: unknown; chave?: string }): Promise<T> {
+export async function api<T = any>(url: string, init?: { corpo?: unknown; chave?: string; espera?: number }): Promise<T> {
   const body = init && JSON.stringify(init.corpo ?? {})
   // Sinal fraco: desiste depois de 20 s, com folga proporcional ao tamanho para fotos.
-  const signal = AbortSignal.timeout(20_000 + (body?.length ?? 0) / 20)
+  const signal = AbortSignal.timeout((init?.espera ?? 20_000) + (body?.length ?? 0) / 20)
   const headers = { 'content-type': 'application/json', ...(init?.chave ? { 'x-envio': init.chave } : {}) }
   const r = await fetch('/api' + url, init ? { method: 'POST', headers, body, signal } : { signal })
   const d = await r.json().catch(() => null)

@@ -155,6 +155,9 @@ describe('agronomia, clima e máquinas', () => {
     expect(condicaoPulverizar({ ...h, vento: 20 }).condicao).toBe('ruim')
     expect(condicaoPulverizar({ ...h, chuva: 2 }).motivo).toBe('chuva')
   })
+  it('com o ar úmido demais (Delta T abaixo de 2), pede cuidado', () => {
+    expect(condicaoPulverizar({ ...h, umidade: 98 })).toEqual({ condicao: 'atencao', motivo: 'ar úmido demais, a gota demora a secar' })
+  })
   it('chuva logo depois da aplicação lava o produto: pouca pede cuidado, muita não deixa', () => {
     expect(condicaoPulverizar({ ...h, chuvaDepois: 0.6 }).condicao).toBe('boa')
     expect(condicaoPulverizar({ ...h, chuvaDepois: 2 })).toEqual({ condicao: 'atencao', motivo: 'pode chover em até 6 horas' })

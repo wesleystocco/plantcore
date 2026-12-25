@@ -519,6 +519,26 @@
 .porta-caixa .campos {
   margin-bottom: 20px;
 }
+.porta-exemplo {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  cursor: pointer;
+}
+.porta-exemplo input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  accent-color: var(--canola);
+}
+.porta-exemplo small {
+  display: block;
+  margin-top: 3px;
+  font-size: 13.5px;
+  opacity: 0.8;
+}
 .porta-caixa .recado {
   margin-bottom: 16px;
 }

@@ -5,11 +5,11 @@ vi.mock('../server/externo.ts', async o => ({
   atualizarNdvi: async () => ({ novas: 0, falhas: 0 }),
 }))
 import type { Banco } from '../server/db/banco.ts'
-import { entrarNaDemo, prepararDemo } from '../server/db/demo.ts'
+import { contaComExemplo, entrarNaDemo, prepararDemo } from '../server/db/demo.ts'
 import { retrato } from '../server/retrato.ts'
 import { diasEntre, hojeNoBrasil, PAPEIS } from '../shared/regras.ts'
-import { bancoDeTeste } from './apoio.ts'
-import { criarConta } from '../server/app.ts'
+import { bancoDeTeste, SENHA } from './apoio.ts'
+import { criarApp, criarConta } from '../server/app.ts'
 
 let b: Banco, r: any, usuarioId: string, cliente: string
 const ler = async (id: string) => {
@@ -103,6 +103,28 @@ it('mexida por um visitante, volta ao original quando ele para, e quem está den
   expect(r2.areas).toHaveLength(r.areas.length)
   expect(r2.ndvi).toMatchObject([{ media: 0.7 }]) // as medições de satélite não precisam ser baixadas de novo
   expect((await ler(usuarioId)).org).toMatchObject({ id: r.org.id, demo: true })
+}, 30_000)
+it('conta nova pode começar com a fazenda de exemplo, separada da demonstração', async () => {
+  const app = criarApp(b, { exemplo: contaComExemplo }),
+    conta = { empresa: 'Sítio Novo', nome: 'Dona Nova', email: 'nova@exemplo.com', senha: SENHA }
+  const criar = (corpo: object) =>
+    app.request('/api/conta', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) })
+  expect((await criar({ ...conta, exemplo: true })).status).toBe(200)
+  const [u] = await b.q("select id from usuarios where email='nova@exemplo.com'"),
+    n = await ler(u.id)
+  expect(n.org).toMatchObject({ nome: 'Sítio Novo', demo: false })
+  expect(n.usuario).toMatchObject({ nome: 'Dona Nova', papel: 'proprietario' })
+  expect(n.fazendas.map((f: any) => f.nome)).toEqual(['Sítio Novo'])
+  expect(n.areas).toHaveLength(r.areas.length)
+  expect(n.operacoes).toHaveLength(r.operacoes.length)
+  expect(n.ndvi).toMatchObject([{ media: 0.7 }])
+  expect((await criar({ ...conta, exemplo: true })).status).toBe(409)
+  const entrada = await app.request('/api/entrar', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email: conta.email, senha: SENHA }),
+  })
+  expect(entrada.status).toBe(200)
 }, 30_000)
 it('de um dia anterior, ainda recebe visitas; velha demais, espera a nova', async () => {
   const org = async (usuario: string) => (await b.q('select org_id from usuarios where id=$1', [usuario]))[0].org_id,

@@ -33,7 +33,7 @@ export default function Clima() {
             <Agora c={c} />
             <Secao
               titulo="Quando pulverizar"
-              sub="Vento de 3 a 10 km/h, até 30 °C, umidade acima de 55 % e sem chuva nas seis horas seguintes. Confira sempre a bula do produto e o vento no local."
+              sub="Vento de 3 a 10 km/h, até 30 °C, umidade acima de 55 %, Delta T de 2 ou mais e sem chuva nas seis horas seguintes. Confira sempre a bula do produto e o vento no local."
             >
               <Pulverizar c={c} />
             </Secao>
